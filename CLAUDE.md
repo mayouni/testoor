@@ -30,6 +30,17 @@ zig build test         # 210 tests, every golden case byte for byte, about 20 s
 Run a build under the estate's memory cap (`jobcap.py`, in stzlib's `engine/tools/`). Measured 2026-12-21: peak
 committed 2,167 MB.
 
+## A release
+
+1. Set `pub const version` in `build.zig` to the version `testoor version` prints, and commit.
+2. From a clean checkout of that commit, `tools/release.sh`: `zig build release -j1` (five platforms, one at a
+   time, about 5 minutes, peak about 1.4 GB), then one archive each and `dist/SHA256SUMS`.
+3. Run what this machine can run: the Windows program here, the x86-64 Linux program in WSL (Ubuntu); the core's
+   tests on Linux are `zig test src/testoor.zig -target x86_64-linux-musl -lc -OReleaseSafe --test-no-exec
+   -femit-bin=zig-out/linux-tests/testoor-tests`, run in WSL with `TESTOOR_GOLDEN` set to `golden/`.
+4. `git tag vX.Y.Z <commit>`, push the tag, `gh release create vX.Y.Z --verify-tag` with the notes and every file
+   of `dist/`; download one file back and compare its SHA-256.
+
 ## Rules local to this repository
 
 1. **A golden case is compared byte for byte.** `golden/.gitattributes` turns off line-ending conversion; never

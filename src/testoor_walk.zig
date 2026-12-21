@@ -224,8 +224,11 @@ fn remainingNs(start: std.time.Instant, timeout_ns: u64) u64 {
     return if (used >= timeout_ns) 0 else timeout_ns - used;
 }
 
-/// the exit code of a child whose output has ended, within `ms`; null when it is still running
-fn waitExit(child: *std.process.Child, ms: u32) ?i64 {
+/// the exit code of a child whose output has ended, within `ms`; null when it is still running.
+/// On Linux and macOS a program that could not be started is known only here: `spawn` has forked, and
+/// `wait` answers the error that `exec` met in the child, which `failed` receives (on Windows `spawn` itself
+/// answers it, and `walk` says why before it ever waits)
+fn waitExit(child: *std.process.Child, ms: u32, failed: *?anyerror) ?i64 {
     if (builtin.os.tag == .windows) {
         const w = std.os.windows;
         w.WaitForSingleObject(child.id, ms) catch |e| {
@@ -236,7 +239,10 @@ fn waitExit(child: *std.process.Child, ms: u32) ?i64 {
         if (w.kernel32.GetExitCodeProcess(child.id, &code) == 0) return -1;
         return @intCast(code);
     }
-    const term = child.wait() catch return -1;
+    const term = child.wait() catch |e| {
+        failed.* = e;
+        return -1;
+    };
     return switch (term) {
         .Exited => |c| c,
         else => -1,
@@ -295,6 +301,7 @@ pub fn walk(a: Allocator, spec: Spec) !Walked {
     var deadline_ns: u64 = if (spec.start_ms <= 0) timeout_ns else nsOf(spec.start_ms);
     var hung = false;
     var exit: i64 = -2;
+    var start_failed: ?anyerror = null;
     out.first.timedWait(remainingNs(start, deadline_ns)) catch {
         hung = true;
     };
@@ -305,7 +312,7 @@ pub fn walk(a: Allocator, spec: Spec) !Walked {
     };
     if (!hung) {
         const left_ms: u32 = @intCast(@min(remainingNs(start, deadline_ns) / std.time.ns_per_ms + 1, std.math.maxInt(u32) - 1));
-        if (waitExit(&child, left_ms)) |code| {
+        if (waitExit(&child, left_ms, &start_failed)) |code| {
             exit = code;
         } else {
             hung = true;
@@ -327,7 +334,7 @@ pub fn walk(a: Allocator, spec: Spec) !Walked {
     const err_joined = finish(t_err, err);
     if (!out_joined) _ = leaked_readers.fetchAdd(1, .acq_rel);
     if (!err_joined) _ = leaked_readers.fetchAdd(1, .acq_rel);
-    const wall_ms = @floor(@as(f64, @floatFromInt((try std.time.Instant.now()).since(start))) / 1.0e6);
+    var wall_ms = @floor(@as(f64, @floatFromInt((try std.time.Instant.now()).since(start))) / 1.0e6);
 
     // the answer, copied out of the threads' state into the caller's allocator
     var lines: std.ArrayList(V.Line) = .empty;
@@ -341,6 +348,11 @@ pub fn walk(a: Allocator, spec: Spec) !Walked {
         err.mutex.lock();
         defer err.mutex.unlock();
         stderr_text = try a.dupe(u8, err.raw.items);
+    }
+    // a program that never started has no wall time, and the record says why, as on Windows
+    if (start_failed) |e| {
+        wall_ms = 0;
+        if (stderr_text.len == 0) stderr_text = try std.fmt.allocPrint(a, "could not start {s}: {s}", .{ if (spec.argv.len > 0) spec.argv[0] else "(no program)", @errorName(e) });
     }
     if (out_joined) {
         for (out.lines.items) |l| gpa.free(l.text);
@@ -435,6 +447,7 @@ test "a child that cannot be started answers -1 and says why" {
     try testing.expectEqual(@as(i64, -1), w.exit);
     try testing.expect(!w.hung);
     try testing.expect(std.mem.indexOf(u8, w.stderr, "could not start") != null);
+    try testing.expectEqual(@as(f64, 0), w.wall_ms);
 }
 
 test "the environment is the parent's plus what the spec adds" {

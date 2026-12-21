@@ -1,0 +1,2 @@
+# a shell script keeps LF line ends on every system, or bash cannot read it
+*.sh text eol=lf

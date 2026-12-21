@@ -21,7 +21,43 @@ program itself, tries small changes to see whether the tests notice them, and gi
 The name comes from Testour, a village in the north of Tunisia. The clock of its Great Mosque turns the other way
 round and tells the right time.
 
-## Build
+## Install
+
+Testoor is one program, with nothing else to install. Download the file for your system from the
+[latest release](https://github.com/mayouni/testoor/releases/latest), unpack it, and put `testoor` on your `PATH`.
+
+| System | File |
+|---|---|
+| Windows, x86-64 | `testoor-3.5.0-x86_64-windows.zip` |
+| Linux, x86-64 | `testoor-3.5.0-x86_64-linux.tar.gz` |
+| Linux, ARM 64-bit | `testoor-3.5.0-aarch64-linux.tar.gz` |
+| macOS, Apple silicon | `testoor-3.5.0-aarch64-macos.tar.gz` |
+| macOS, Intel | `testoor-3.5.0-x86_64-macos.tar.gz` |
+
+On Linux or macOS, in a terminal (the Linux programs are static, so they run on any distribution):
+
+```
+curl -LO https://github.com/mayouni/testoor/releases/download/v3.5.0/testoor-3.5.0-x86_64-linux.tar.gz
+tar xzf testoor-3.5.0-x86_64-linux.tar.gz
+mv testoor-3.5.0-x86_64-linux/testoor ~/.local/bin/
+testoor version
+```
+
+On macOS, a file downloaded with `curl` runs as it is; one downloaded with a browser runs after
+`xattr -d com.apple.quarantine testoor`.
+
+On Windows, in PowerShell:
+
+```
+Invoke-WebRequest https://github.com/mayouni/testoor/releases/download/v3.5.0/testoor-3.5.0-x86_64-windows.zip -OutFile testoor.zip
+Expand-Archive testoor.zip -DestinationPath .
+.\testoor-3.5.0-x86_64-windows\testoor.exe version
+```
+
+Each release carries `SHA256SUMS`, the SHA-256 of every file; `sha256sum -c SHA256SUMS --ignore-missing` checks
+the files you downloaded.
+
+## Build from the source
 
 You need [Zig 0.15.2](https://ziglang.org/download/).
 

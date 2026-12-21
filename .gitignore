@@ -2,3 +2,4 @@ zig-out/
 .zig-cache/
 # private to this machine, never published
 .central/PATHS.local.md
+dist/
