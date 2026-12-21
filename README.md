@@ -97,6 +97,9 @@ testoor graph --lines shop.lines.txt --out shop.graph.json
 testoor run shop-python/manifest.json --graph shop.graph.json --ladder --prose
 ```
 
+On a system where Python's command is `python3` (most of Linux, and macOS), write `python3` in the third
+command and in the two `argv` of `shop-python/manifest.json`.
+
 The last command runs the two tests that the manifest lists and prints:
 
 ```
