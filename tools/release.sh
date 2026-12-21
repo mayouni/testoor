@@ -42,6 +42,6 @@ for dir in zig-out/release/*/; do
   )
 done
 
-(cd dist && sha256sum ./*.zip ./*.tar.gz | sed 's| \./| |' > SHA256SUMS)
+(cd dist && sha256sum ./*.zip ./*.tar.gz | sed -E 's|^([0-9a-f]+) [ *]\./|\1  |' > SHA256SUMS)
 echo "testoor $version from $commit"
 cat dist/SHA256SUMS
