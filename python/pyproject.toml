@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pytest-testoor"
-version = "0.1.0"
+version = "0.2.0"
 description = "Run a pytest suite as Testoor's tours: each test a claim, and every function of the program that the run reaches."
 readme = "README.md"
 license = "MIT"
@@ -26,4 +26,4 @@ Book = "https://mayouni.github.io/ayouni/books/testoor/en/"
 pytest_testoor = "pytest_testoor"
 
 [tool.setuptools]
-py-modules = ["pytest_testoor"]
+py-modules = ["pytest_testoor", "testoor_graph"]

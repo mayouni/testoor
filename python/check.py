@@ -14,6 +14,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 checked = []
@@ -107,6 +108,52 @@ def cases(watch):
           b["end"] == "broke" and any("can be collected" in k for k in claims(b)))
 
 
+def tool(*args, cwd):
+    done = subprocess.run(list(args), cwd=cwd, env=dict(os.environ, PYTHONPATH=HERE), capture_output=True, text=True)
+    return done.stdout + done.stderr
+
+
+def graph():
+    """The graph of example/, and what Testoor answers with it."""
+    cwd = os.path.join(HERE, "example")
+    with tempfile.TemporaryDirectory() as tmp:
+        lines, graph_file, book = (os.path.join(tmp, n) for n in ("lines.txt", "graph.json", "run.json"))
+        tool(sys.executable, "-m", "pytest_testoor", "graph", "--out", lines, cwd=cwd)
+        check("the graph is complete", "complete: the tool" in tool(testoor(), "graph", "--lines", lines, "--out",
+                                                                    graph_file, cwd=cwd))
+        with open(os.path.join(tmp, "tours.json"), "w", encoding="utf-8") as f:
+            f.write(tool(sys.executable, "-m", "pytest_testoor", "manifest", "tests", cwd=cwd))
+        said = tool(testoor(), "run", f.name, "--graph", graph_file, "--ladder", "--prose", cwd=cwd)
+        check("every function that a tour ran is one of the graph's: 8 of 10 graded exemplified",
+              "8 exemplified, 0 observed, 2 named, of 10 owned" in said)
+        done = subprocess.run([testoor(), "run", f.name, "--graph", graph_file, "--json"], cwd=cwd,
+                              env=dict(os.environ, PYTHONPATH=HERE), capture_output=True)
+        with open(book, "wb") as f:
+            f.write(done.stdout)
+        said = tool(testoor(), "recall", book, "--graph", graph_file, cwd=cwd)
+        check("recall names the one function that only a fixture calls",
+              "1 lie beyond them" in said and '"entries":[{"id":"shop.config.load_settings"' in said)
+
+        def impact(*change):
+            said = tool(testoor(), "impact", graph_file, *change, "--tours", "tests", "--suffix", ".py", cwd=cwd)
+            return json.loads(next(x for x in said.splitlines() if x.startswith("{")))
+
+        check("a change to total selects the test that only posts to /orders",
+              impact("--changed", "shop.orders.total")["selected"] == ["test_orders.py"])
+        check("a change to code run at import selects every test", impact("--changed", "shop.app.make_app")["skipped"] == [])
+        diff = os.path.join(tmp, "change.diff")
+
+        def change(path, line):
+            with open(diff, "w", encoding="utf-8") as f:
+                f.write("diff --git a/{0} b/{0}\n--- a/{0}\n+++ b/{0}\n@@ -{1},1 +{1},1 @@\n-x = 1\n+x = 2\n".format(path, line))
+            return impact("--diff", diff, "--repo", ".")
+
+        r = change("shop/orders.py", 5)
+        check("a changed line inside total is total's", r["changed"] == ["shop.orders.total"] and r["complete"])
+        r = change("shop/routes.py", 22)
+        check("a changed line outside every function selects every test", not r["complete"] and r["skipped"] == [])
+
+
 def main():
     import pytest
     print("pytest-testoor check: Python %s, pytest %s, %s" % (sys.version.split()[0], pytest.__version__, testoor()))
@@ -116,6 +163,8 @@ def main():
         example(watch)
         print("check_cases/ watched by %s" % watch)
         cases(watch)
+    print("the graph of example/")
+    graph()
     print("check: %d of %d" % (len(checked), len(checked) + len(failed)))
     return 1 if failed else 0
 

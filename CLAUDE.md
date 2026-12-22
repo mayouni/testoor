@@ -32,8 +32,9 @@ committed 2,167 MB.
 
 ## The pytest plugin (`python/`)
 
-`python/pytest_testoor.py` is one file, with no dependency but pytest. Its check is `python python/check.py`:
-44 checks, `example/` and `check_cases/` run as tours by the `testoor` program, with the `sys.monitoring` watcher
+`python/pytest_testoor.py` is one file, with no dependency but pytest; `python/testoor_graph.py` is the graph tool,
+with none but Python, checked by `python python/check_graph.py` (74 checks, 1 s). The plugin's check is
+`python python/check.py`: 51 checks, `example/` and `check_cases/` run as tours by the `testoor` program, with the `sys.monitoring` watcher
 and the `sys.setprofile` one, about 11 s. A test environment with pytest 9.1.1 is named in `.central/PATHS.local.md`
 (machine-local, never in this repository). A change to the plugin runs the check before its commit.
 

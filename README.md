@@ -118,7 +118,8 @@ they are *exemplified*; the fourth, `receipt`, is run by no test, so it stays *n
 
 [`python/`](python/README.md) holds **pytest-testoor**, a pytest plugin that runs an existing suite as
 Testoor's tours, with no test changed: each test file a tour, each test a claim, and every function of the
-program that the tour reaches, on every thread, recorded by its module and name.
+program that the tour reaches, on every thread, recorded by its module and name. With it comes a tool that writes
+the program's graph, for the grades and for choosing the tests that a change concerns.
 
 ```
 pip install "git+https://github.com/mayouni/testoor#subdirectory=python"

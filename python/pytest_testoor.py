@@ -29,7 +29,7 @@ import threading
 
 import pytest
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 # The standard output as the process received it, taken when pytest loads the plugin (before it captures
 # anything), so that Testoor's lines reach Testoor whatever pytest does with the output of a test.
@@ -402,11 +402,15 @@ def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     if argv[:1] == ["manifest"]:
         return manifest(argv[1:])
+    if argv[:1] == ["graph"]:
+        import testoor_graph
+        return testoor_graph.main(argv[1:])
     if argv[:1] == ["version"]:
         print("pytest-testoor %s" % __version__)
         return 0
     sys.stderr.write("usage: python -m pytest_testoor manifest [PATH ...] [--python EXE] [--src DIR] "
-                     "[--unwatched PATTERN] [--by NAME] [--topic T]\n       python -m pytest_testoor version\n")
+                     "[--unwatched PATTERN] [--by NAME] [--topic T]\n       python -m pytest_testoor graph "
+                     "[SRC ...] [--root DIR] [--out FILE]\n       python -m pytest_testoor version\n")
     return 2
 
 

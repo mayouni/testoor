@@ -10,7 +10,8 @@ import to the last teardown. Your tests stay as they are.
 pip install "git+https://github.com/mayouni/testoor#subdirectory=python"
 ```
 
-The plugin is one file, `pytest_testoor.py`; a copy of it on your `PYTHONPATH` works as well. You also need the
+The package is two files, the plugin `pytest_testoor.py` and the graph tool `testoor_graph.py`; copies of them on
+your `PYTHONPATH` work as well. You also need the
 `testoor` program: see [Install](../README.md#install). Python 3.11 or later, pytest 7 or later.
 
 With `--testoor` the plugin speaks to Testoor. Without it, the plugin does nothing, so every other run of
@@ -41,6 +42,58 @@ owned 3 tours, run 3 (two figures, never summed)
 `testoor run tours.json --json > run.json` writes the same record as JSON. Each tour's `nodes` lists the
 functions it reached, such as `shop.orders.create_order`: the module, then the function's name inside it
 (`shop.routes.Client.post` for a method), so two functions of the same name in two modules stay two.
+
+## The graph of your program
+
+Testoor sees a program as a graph: its functions, and the calls between them. The graph tool reads your files,
+without running them, and writes that graph:
+
+```
+python -m pytest_testoor graph --out program.lines.txt
+testoor graph --lines program.lines.txt --out program.graph.json
+```
+
+A function has the same name in the graph and in a run, so the two can be read together. Three questions then have
+an answer:
+
+```
+testoor run tours.json --graph program.graph.json --ladder --prose
+testoor run tours.json --graph program.graph.json --json > run.json
+testoor recall run.json --graph program.graph.json
+git diff main > change.diff
+testoor impact program.graph.json --diff change.diff --tours tests --suffix .py
+```
+
+- **Which functions does no test run?** The ladder of the first command. For the `example/` folder: `8 exemplified,
+  0 observed, 2 named, of 10 owned`: the two *named* functions were run by no watched test.
+- **Does the graph explain what the tests ran?** `recall` lists each function that a test ran and that the words of
+  the test do not lead to, such as one that only a fixture calls.
+  Name that function in a comment of the test file, `# testoor reaches: load_settings`, and `impact` leads to it.
+- **Which tests does my change concern?** `impact` follows the changed functions to everything that calls them, then
+  to the tests that name one of those. In `example/`, a change to `total` selects `test_orders.py`.
+
+How the tool reads a call:
+
+| In the code | In the graph |
+|---|---|
+| `total(xs)`, `orders.total(xs)`, a name imported from another file | a call to that function |
+| `self.step()` | the method of the class, of its parents, or of a class derived from it |
+| `x.save()`, where the text does not say what `x` is | a call to every method of the program named `save` |
+| `map(half, xs)`, `Depends(get_db)`, `TABLE = {"half": half}` | a function handed on is called by whoever names it, or reads the table |
+| `a + b`, `with a:`, `a.tax` for a property | the methods that Python calls for them |
+| `@router.post("/orders")` above a function, `APP = make_app()` | import-time code: a change that reaches it selects every test |
+| `getattr(x, name)`, `eval(text)` | a place the tool reports, with its file and line |
+
+While one place of the last kind remains, `impact` selects every test, which is always safe. When you know what the
+line calls, say it there, and the graph is complete:
+
+```python
+handler = getattr(self, name)      # testoor calls: shop.routes.Client.post
+value = getattr(row, field)        # testoor calls: none
+```
+
+The tool finds your modules through pytest's `pythonpath` setting, a `src` folder, and the project's root;
+`--root DIR` names another folder that they are imported from. Naming folders after `graph` reads only those.
 
 ## How a test's ending reads
 
@@ -92,7 +145,8 @@ The watcher stops while that test runs; the functions only it reaches are not in
 ## The check
 
 `python check.py` runs `example/` and `check_cases/` as Testoor's tours, with each of the two watchers, and
-prints each of its 44 checks. `example/` is a small shop with a route served on another thread, two functions
+then the graph of `example/`, and prints each of its 51 checks. `python check_graph.py` holds the graph tool to 74 calls
+that small programs make or do not make. `example/` is a small shop with a route served on another thread, two functions
 of the same name in two modules, a function that only a fixture runs, an application made when `conftest.py`
 imports it, and a test that measures time. `check_cases/` holds a test for each way a test can end.
 
