@@ -114,6 +114,18 @@ owned 2 tours, run 2 (two figures, never summed)
 Both tests kept their claims. Three of the program's four functions were run by a test that kept its claims, so
 they are *exemplified*; the fourth, `receipt`, is run by no test, so it stays *named*.
 
+## A suite of pytest tests
+
+[`python/`](python/README.md) holds **pytest-testoor**, a pytest plugin that runs an existing suite as
+Testoor's tours, with no test changed: each test file a tour, each test a claim, and every function of the
+program that the tour reaches, on every thread, recorded by its module and name.
+
+```
+pip install "git+https://github.com/mayouni/testoor#subdirectory=python"
+python -m pytest_testoor manifest tests > tours.json
+testoor run tours.json --prose --values
+```
+
 ## The main commands
 
 `testoor` with no argument prints every command and its options.
@@ -139,6 +151,7 @@ they are *exemplified*; the fourth, `receipt`, is run by no test, so it stays *n
 | `haro/` | Testoor's classes for programs written in Haro |
 | `doc/` | the protocol (`TESTOOR_PROTOCOL_3.md` is the current one), the ladder of grades, and the design |
 | `study/` | studies of Testoor on Haro's own tests |
+| `python/` | pytest-testoor, the plugin that runs a pytest suite as tours, with its example and its check |
 
 ## The book
 

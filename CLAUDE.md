@@ -30,6 +30,13 @@ zig build test         # 210 tests, every golden case byte for byte, about 20 s
 Run a build under the estate's memory cap (`jobcap.py`, in stzlib's `engine/tools/`). Measured 2026-12-21: peak
 committed 2,167 MB.
 
+## The pytest plugin (`python/`)
+
+`python/pytest_testoor.py` is one file, with no dependency but pytest. Its check is `python python/check.py`:
+44 checks, `example/` and `check_cases/` run as tours by the `testoor` program, with the `sys.monitoring` watcher
+and the `sys.setprofile` one, about 11 s. A test environment with pytest 9.1.1 is named in `.central/PATHS.local.md`
+(machine-local, never in this repository). A change to the plugin runs the check before its commit.
+
 ## A release
 
 1. Set `pub const version` in `build.zig` to the version `testoor version` prints, and commit.

@@ -3,3 +3,5 @@ zig-out/
 # private to this machine, never published
 .central/PATHS.local.md
 dist/
+__pycache__/
+.pytest_cache/

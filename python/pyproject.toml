@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pytest-testoor"
+version = "0.1.0"
+description = "Run a pytest suite as Testoor's tours: each test a claim, and every function of the program that the run reaches."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = ["pytest>=7"]
+authors = [{ name = "Mansour Ayouni" }]
+keywords = ["pytest", "testing", "code graph", "test selection", "testoor"]
+classifiers = [
+    "Framework :: Pytest",
+    "Programming Language :: Python :: 3",
+    "Topic :: Software Development :: Testing",
+]
+
+[project.urls]
+Homepage = "https://github.com/mayouni/testoor/tree/main/python"
+Book = "https://mayouni.github.io/ayouni/books/testoor/en/"
+
+[project.entry-points.pytest11]
+pytest_testoor = "pytest_testoor"
+
+[tool.setuptools]
+py-modules = ["pytest_testoor"]

@@ -1,0 +1,99 @@
+# pytest-testoor
+
+A pytest plugin that runs your suite as Testoor's tours. Each test file is one tour, each test is one claim,
+and the plugin records every function of your program that the tour reaches: on every thread, from the first
+import to the last teardown. Your tests stay as they are.
+
+## Install
+
+```
+pip install "git+https://github.com/mayouni/testoor#subdirectory=python"
+```
+
+The plugin is one file, `pytest_testoor.py`; a copy of it on your `PYTHONPATH` works as well. You also need the
+`testoor` program: see [Install](../README.md#install). Python 3.11 or later, pytest 7 or later.
+
+With `--testoor` the plugin speaks to Testoor. Without it, the plugin does nothing, so every other run of
+pytest stays as it was.
+
+## Run your suite with Testoor
+
+From the root of your project:
+
+```
+python -m pytest_testoor manifest tests > tours.json
+testoor run tours.json --prose --values
+```
+
+The first command writes a manifest with one tour for each test file, run by the Python that ran the command
+(your virtual environment's, if it is active). The second runs the tours and prints the record; for the
+`example/` folder beside this file:
+
+```
+KEPT        tests/test_limiter.py  1 stops: 1 kept  (0.87 s)
+KEPT        tests/test_orders.py  1 stops: 3 kept  (0.90 s)
+KEPT        tests/test_settings.py  1 stops: 2 kept  (0.80 s)
+owned 3 tours, run 3 (two figures, never summed)
+  claims: 6 kept, 0 diverged, 0 unreached, 0 unjudged
+  tours: 3 finished, 0 finished-timed, 0 not-started, 0 broke, 0 hung, 0 unreadable
+```
+
+`testoor run tours.json --json > run.json` writes the same record as JSON. Each tour's `nodes` lists the
+functions it reached, such as `shop.orders.create_order`: the module, then the function's name inside it
+(`shop.routes.Client.post` for a method), so two functions of the same name in two modules stay two.
+
+## How a test's ending reads
+
+| The test | Testoor's claim |
+|---|---|
+| passed | kept |
+| an `assert` was false | not kept; *expected* the comparison to be true, *got* the comparison, such as `assert 2.0 == 3` |
+| raised an error | not kept; *expected* no error, *got* the error, such as `ZeroDivisionError: division by zero` |
+| a fixture failed | not kept; *expected* the setup of the test to pass |
+| marked `xfail`, and failed | kept: it failed as its author said |
+| marked `xfail`, and passed | not kept |
+| skipped | no claim: Testoor counts a planned claim that it could not judge |
+| its file cannot be imported | the tour is BROKE, with a claim that says why |
+
+A failed test is a claim that is false, so its tour still finishes; a tour is BROKE only when pytest cannot
+run it.
+
+## Where the plugin looks
+
+- **The program's functions** are those in files under the project's root folder, outside the Python
+  installation and its packages, and outside the test files and `conftest.py`. `--testoor-src src` (or the
+  ini option `testoor_src`) narrows them to a folder.
+- **Every thread.** A test client that serves a route on a thread of its own, as FastAPI's does, is watched
+  there too.
+- **From the first import.** Code that runs when `conftest.py` imports your application, and code that only a
+  fixture runs, is reached by the tour like the test's own calls.
+- **Its output.** Under `--testoor`, Testoor's lines go to the standard output and pytest's own report goes to
+  the error stream, so your options (`-q`, `-v`, `-r`) keep their meaning. Node lines go to the file Testoor
+  names by `TESTOOR_NODES`.
+
+## What watching costs
+
+On Python 3.12 and later the plugin uses `sys.monitoring`, and reports each function the first time it starts,
+then no more: a test that calls one function a million times took 0.05 s, as it did without Testoor. On
+Python 3.11 it uses `sys.setprofile`, which sees every call: the same test took 0.39 s. For a test that
+measures time, mark it, or name it without touching it:
+
+```python
+@pytest.mark.testoor_unwatched
+def test_a_burst_is_cut_at_the_limit(): ...
+```
+
+```
+python -m pytest_testoor manifest tests --unwatched "tests/test_limits.py::test_quote_path_floods_into_429"
+```
+
+The watcher stops while that test runs; the functions only it reaches are not in the tour's nodes.
+
+## The check
+
+`python check.py` runs `example/` and `check_cases/` as Testoor's tours, with each of the two watchers, and
+prints each of its 44 checks. `example/` is a small shop with a route served on another thread, two functions
+of the same name in two modules, a function that only a fixture runs, an application made when `conftest.py`
+imports it, and a test that measures time. `check_cases/` holds a test for each way a test can end.
+
+The plugin is MIT, as Testoor is.

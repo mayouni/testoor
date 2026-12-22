@@ -1,0 +1,124 @@
+"""The check of pytest-testoor: both folders run as Testoor's tours, with each of the two watchers.
+
+    python check.py                # needs pytest, and testoor on PATH or TESTOOR=path/to/testoor
+
+`example/` is a small shop whose tests all pass, and whose run must show what a team meets in a real
+project: a route that a test client serves on another thread, two functions of the same name in two modules,
+code that only a fixture runs, code run when conftest.py imports the application, and a test that measures
+time, run with the watcher stopped. `check_cases/` holds a test for each way a pytest test can end, and a
+file that cannot be imported. The check prints one line for each claim it makes and ends with their count.
+"""
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+checked = []
+failed = []
+
+
+def check(text, ok):
+    (checked if ok else failed).append(text)
+    print("  %s  %s" % ("ok  " if ok else "FAIL", text))
+
+
+def testoor():
+    given = os.environ.get("TESTOOR")
+    if given:
+        return given
+    for name in ("testoor.exe", "testoor"):
+        built = os.path.join(HERE, "..", "zig-out", "bin", name)
+        if os.path.isfile(built):
+            return built
+    return shutil.which("testoor") or sys.exit("check: no testoor program (set TESTOOR)")
+
+
+def run(folder, watch):
+    env = dict(os.environ, PYTHONPATH=HERE + os.pathsep + os.environ.get("PYTHONPATH", ""), TESTOOR_WATCH=watch)
+    cwd = os.path.join(HERE, folder)
+    manifest = subprocess.run([sys.executable, "-m", "pytest_testoor", "manifest", "tests"], cwd=cwd, env=env,
+                              capture_output=True, text=True, check=True).stdout
+    with open(os.path.join(cwd, "tours.json"), "w", encoding="utf-8") as f:
+        f.write(manifest)
+    done = subprocess.run([testoor(), "run", "tours.json", "--json", "--values"], cwd=cwd, env=env,
+                          capture_output=True, text=True)
+    os.remove(os.path.join(cwd, "tours.json"))
+    record = json.loads(done.stdout)
+    return done.returncode, record, {t["file"]: t for t in record["tours"]}
+
+
+def claims(tour):
+    return {c["claim"]: c for s in tour["stops"] for c in s["claims"]}
+
+
+def nodes(tour):
+    return {n["id"] for n in tour.get("nodes", [])}
+
+
+def example(watch):
+    code, record, tours = run("example", watch)
+    check("the run ends with 0", code == 0)
+    check("three tours, each finished and kept",
+          len(tours) == 3 and all(t["end"] == "finished" and t["state"] == "kept" for t in tours.values()))
+    check("six claims kept, none other", record["claims"] == {"kept": 6, "diverged": 0, "unreached": 0, "unjudged": 0})
+    orders = nodes(tours["tests/test_orders.py"])
+    check("the route that the client serves on another thread is reached",
+          {"shop.routes.Client.post", "shop.routes.post_order", "shop.orders.create_order"} <= orders)
+    check("the two estimate_eta are two nodes, one for each module",
+          {"shop.orders.estimate_eta", "shop.routes.estimate_eta"} <= orders)
+    check("the application made when conftest.py imports it is reached", "shop.app.make_app" in orders)
+    check("the function that only a fixture runs is reached",
+          "shop.config.load_settings" in nodes(tours["tests/test_settings.py"]))
+    limiter = nodes(tours["tests/test_limiter.py"])
+    check("the test run unwatched records none of its functions, and is kept",
+          not any(n.startswith("shop.limiter.") for n in limiter)
+          and tours["tests/test_limiter.py"]["state"] == "kept")
+    every = set().union(*(nodes(t) for t in tours.values()))
+    check("every node is the program's: none from the tests, pytest or Python",
+          all(n.startswith("shop.") for n in every))
+    check("a node is a function, never a class's body: no node named shop.routes.Client",
+          "shop.routes.Client" not in every)
+
+
+def cases(watch):
+    code, record, tours = run("check_cases", watch)
+    check("the run ends with 1: a claim is false", code == 1)
+    t = tours["tests/test_cases.py"]
+    c = claims(t)
+    check("the tour of test_cases.py finished: a failed test is a claim, not a broken tour", t["end"] == "finished")
+    check("4 kept, 4 diverged, 1 unjudged", (t["kept"], t["diverged"], t["unjudged"]) == (4, 4, 1))
+    check("a false comparison says what was compared",
+          c["test_compares_false"]["got"] == "assert 2.0 == 3"
+          and c["test_compares_false"]["expected"] == "the comparison to be true")
+    check("an error says it was not expected, and names it",
+          c["test_raises"]["expected"] == "no error" and c["test_raises"]["got"].startswith("ZeroDivisionError"))
+    check("a test that fails as its author said is kept", c["test_expected_to_fail"]["state"] == "kept")
+    check("a test said to fail that passes is not kept", c["test_said_to_fail_and_passes"]["state"] == "diverged")
+    check("a fixture that fails is the setup's claim", c["test_setup_fails"]["expected"] == "the setup of the test to pass")
+    check("a parametrised test keeps its parameters in its name",
+          c["test_ratio[1-2-0.5]"]["state"] == "kept" and c["test_ratio[3-4-0.75]"]["state"] == "kept")
+    check("the skipped test is the one claim Testoor could not judge", c["(planned claim 9)"]["state"] == "unjudged")
+    check("the functions the cases ran are reached", {"calc.half", "calc.ratio"} <= nodes(t))
+    b = tours["tests/test_broken.py"]
+    check("a file that cannot be imported is a broken tour, and says why",
+          b["end"] == "broke" and any("can be collected" in k for k in claims(b)))
+
+
+def main():
+    import pytest
+    print("pytest-testoor check: Python %s, pytest %s, %s" % (sys.version.split()[0], pytest.__version__, testoor()))
+    watchers = ["monitoring", "profile"] if hasattr(sys, "monitoring") else ["profile"]
+    for watch in watchers:
+        print("example/ watched by %s" % watch)
+        example(watch)
+        print("check_cases/ watched by %s" % watch)
+        cases(watch)
+    print("check: %d of %d" % (len(checked), len(checked) + len(failed)))
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
