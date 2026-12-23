@@ -58,7 +58,7 @@ pub fn build(b: *std.Build) void {
 }
 
 /// The version of a release, the same as the first word after `testoor` in `testoor version`.
-pub const version = "3.7.0";
+pub const version = "3.7.1";
 
 const release_targets = [_]std.Target.Query{
     .{ .cpu_arch = .x86_64, .os_tag = .windows },

@@ -1475,7 +1475,9 @@ not flaky.
 | a tour's own file; in Python a test file that the logbook does not hold | that file |
 | another file outside the unit, such as a page of text | none; the record lists it in `diff.outside` |
 
-A tour whose record is not whole is selected by its names as before (section 6.7), or by what its record does hold.
+A tour whose record is not whole is selected at every change. In a Haro unit it is selected by its names as before
+(section 6.7), or by what its record does hold. Until 3.7.1 every language had the rule of a Haro unit: a Python test run
+unwatched was left out after a change to a constructor, since its words name the class and not `__init__`.
 The impact record gains `"ran":{"tours":N,"whole":N,"every":"why every tour is concerned, or empty","never_ran":[ids]}`.
 `--list` prints the selected files alone, one a line.
 
@@ -1503,8 +1505,7 @@ language's tool may use them:
 `testoor impact --logbook` reads a tour's `tests` as it reads its `nodes`: a changed test selects the tours that ran it,
 and a new one those that ran another test of its file, or every tour when none did. For the language `rust`,
 `Cargo.toml`, `Cargo.lock`, `rust-toolchain` and `.cargo/config` concern every test, as does a Rust file outside the
-graph (a build script, a macro crate). A tour whose record is not whole and whose text cannot be read is always selected.
-
+graph (a build script, a macro crate). 
 A wide change over a large graph took minutes, each new function followed through the graph on its own; they are
 followed together (a diff of 14,000 lines over 42,000 edges: 1.8 s).
 
@@ -1529,7 +1530,7 @@ Written by hand from section 2 before the code, and reproduced by the core on it
 | `protocol3/logbook/L11_ladder_properties` | 20, 21 and 22 against a graph of four: one node exhausted, one generalised by the property that held, one observed where the property failed, one named; the counts of grades 3 and 4 written; exit 1 |
 | `protocol3/logbook/L12_properties_no_ladder` | 20 and 22 with no ladder asked: the tours' `properties` alone make the log protocol 3; no `ladder` key; exit 0 |
 | `protocol3/impact/04_reach_widened_capped` | the ladder page's graph: the reach as ids, the open template filler widened in, the renderer and the filler capped |
-| `protocol3/impact/05_by_what_each_tour_ran` | 6.25: a change to `total`: a whole tour that names its caller and did not run it is skipped, one that ran it and names nothing is selected; of two records that are not whole, the names decide |
+| `protocol3/impact/05_by_what_each_tour_ran` | 6.25: a change to `total`: a whole tour that names its caller and did not run it is skipped, one that ran it and names nothing is selected; two whose records are not whole are both selected |
 | `protocol3/judge/23`, `24`, `25` | three tours over that graph: two exhaust their nodes, one generalises one node and exemplifies two |
 | `protocol3/logbook/L13_floor_grade_refused` | an `:llm` floor of `exhausted` over the impact set: 3 of 6 below, the first named in order; exit 1 though every tour is kept |
 | `protocol3/logbook/L14_floor_grade_met` | the same walk under `exemplified`, the ladder not asked: met, because a cap does not bite at grade 2; exit 0 |

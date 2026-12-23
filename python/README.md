@@ -121,7 +121,7 @@ get the whole record.
 | a test file | that file |
 
 A test file is skipped only when its record is **whole**: it ran to its end, no test ran with the watcher stopped, and
-no test started another process. The others are chosen by the words of their text as well. Files that are no part of the
+no test started another process. Any other test file is selected every time. Files that are no part of the
 program, such as data that a test reads, are listed under `outside` for you to judge. When your main branch moves on,
 record it again.
 
@@ -175,7 +175,7 @@ The watcher stops while that test runs; the functions only it reaches are not in
 ## The check
 
 `python check.py` runs `example/` and `check_cases/` as Testoor's tours, with each of the two watchers, and
-then the graph of `example/`, and prints each of its 63 checks. `python check_graph.py` holds the graph tool to 74 calls
+then the graph of `example/`, and prints each of its 64 checks. `python check_graph.py` holds the graph tool to 74 calls
 that small programs make or do not make. `example/` is a small shop with a route served on another thread, two functions
 of the same name in two modules, a function that only a fixture runs, an application made when `conftest.py`
 imports it, and a test that measures time. `check_cases/` holds a test for each way a test can end.

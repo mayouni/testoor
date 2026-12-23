@@ -4,7 +4,10 @@
 //! A run's logbook knows more: the functions each tour ran. A tour that ran none of the changed functions did, before the
 //! change, exactly what it does after it, since nothing it executed is different; so it need not run again. That holds
 //! only for a tour whose record is WHOLE: the watcher says that it watched all of it (`[testoor watched all]`), it ran to
-//! its end, and its walks agreed. A tour whose record is not whole keeps the rule of the names, joined with its record.
+//! its end, and its walks agreed. A tour whose record is not whole is selected at every change. In a unit written in
+//! Haro, whose tests are read as Haro reads them and whose probe says nothing of what it watched, it keeps the rule of
+//! the names, joined with its record. (Until 3.7 that was so for every language; the words of a Python test name neither
+//! a constructor, `__init__`, nor what a fixture runs, so a test could be left out.)
 //!
 //! What a changed id obliges:
 //!   some tour ran it                     the tours that ran it
@@ -112,7 +115,7 @@ pub fn select(a: Allocator, g: G.Graph, ch: Change, tours: []const Tour) !Chosen
     for (tours) |t| {
         if (has(.none, ch.gone, t.file)) continue;
         if (t.whole) whole += 1;
-        var hit = every.len > 0 or has(.none, ch.touched, t.file) or (!t.whole and t.by_names);
+        var hit = every.len > 0 or has(.none, ch.touched, t.file) or (!t.whole and (t.by_names or !std.mem.eql(u8, g.language, "haro")));
         for (t.ran) |id| {
             if (hit) break;
             hit = targets.contains(try key(a, g.fold, id)) or g.indexOf(id) == null;
@@ -172,7 +175,7 @@ test "BY WHAT EACH TOUR RAN: a tour that ran no changed function is skipped, wha
     try testing.expectEqual(@as(usize, 3), r.selected.len);
 }
 
-test "A RECORD THAT IS NOT WHOLE keeps the names' rule, joined with what it holds" {
+test "A RECORD THAT IS NOT WHOLE is no reason to skip a tour; in Haro it keeps the names' rule, joined with what it holds" {
     var arena = std.heap.ArenaAllocator.init(testing.allocator);
     defer arena.deinit();
     const a = arena.allocator();
@@ -182,7 +185,10 @@ test "A RECORD THAT IS NOT WHOLE keeps the names' rule, joined with what it hold
         .{ .file = "ran", .ran = &.{"m.b"}, .whole = false, .by_names = false },
         .{ .file = "neither", .ran = &.{"m.c"}, .whole = false, .by_names = false },
     };
-    const r = try select(a, g, .{ .changed = &.{"m.b"} }, &tours);
+    var h = g;
+    h.language = "haro";
+    try testing.expectEqual(@as(usize, 3), (try select(a, g, .{ .changed = &.{"m.b"} }, &tours)).selected.len);
+    const r = try select(a, h, .{ .changed = &.{"m.b"} }, &tours);
     try expectSel(&.{ "named", "ran" }, r.selected);
     try testing.expectEqual(@as(usize, 0), r.whole);
 }

@@ -125,7 +125,7 @@ const Gd = @import("testoor_golden.zig");
 const Ev = @import("testoor_evidence.zig");
 const Gt = @import("testoor_gate.zig");
 
-const version_line = "testoor 3.7 (protocol 2; the Zig core)";
+const version_line = "testoor 3.7.1 (protocol 2; the Zig core)";
 
 const Mode = enum { auto, json, prose };
 
@@ -712,8 +712,8 @@ fn impact(a: std.mem.Allocator, args: []const []const u8) !void {
         const never = (rv.get("never_ran") orelse unreachable).items();
         const whole = (rv.get("whole") orelse unreachable).int_();
         const every = (rv.get("every") orelse unreachable).str_();
-        line = try std.fmt.allocPrint(a, "testoor impact: selected {d} tour(s), skipped {d}, by what the {d} recorded tours ran; {d} record(s) are whole, and the other tours are chosen by their names too; {d} node(s) changed, {d} of them run by no tour", .{
-            sel, (doc.get("skipped") orelse unreachable).items().len, n_tours, whole, (doc.get("changed") orelse unreachable).items().len, never.len,
+        line = try std.fmt.allocPrint(a, "testoor impact: selected {d} tour(s), skipped {d}, by what the {d} recorded tours ran; {d} record(s) are whole, and a tour whose record is not {s}; {d} node(s) changed, {d} of them run by no tour", .{
+            sel, (doc.get("skipped") orelse unreachable).items().len, n_tours, whole, if (haro_unit) "is chosen by its names too" else "is always selected", (doc.get("changed") orelse unreachable).items().len, never.len,
         });
         if (every.len > 0) line = try std.fmt.allocPrint(a, "{s}; every tour is selected: {s}", .{ line, every });
         if (doc.get("diff")) |dv| {

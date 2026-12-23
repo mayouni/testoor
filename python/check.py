@@ -160,10 +160,12 @@ def graph():
             return json.loads(next(x for x in said.splitlines() if x.startswith("{")))
 
         r = by_run("--changed", "shop.config.load_settings")
-        check("by what they ran, a function that only a fixture calls selects its test, and only it",
-              r["selected"] == ["tests/test_settings.py"] and r["ran"]["whole"] == 2)
+        check("by what they ran, a function that only a fixture calls selects its test, beside the file whose record is not whole",
+              r["selected"] == ["tests/test_limiter.py", "tests/test_settings.py"] and r["ran"]["whole"] == 2)
         r = by_run("--changed", "shop.limiter.Limiter.allow")
-        check("a test that ran unwatched is still chosen by its words", r["selected"] == ["tests/test_limiter.py"])
+        check("a file with a test that ran unwatched is selected at every change", r["selected"] == ["tests/test_limiter.py"])
+        r = by_run("--changed", "shop.limiter.Limiter.__init__")
+        check("a change to a constructor that no text names selects it too", r["selected"] == ["tests/test_limiter.py"])
         r = change("shop/orders.py", 5)
         check("a changed line inside total is total's", r["changed"] == ["shop.orders.total"] and r["complete"])
         r = change("shop/routes.py", 22)
