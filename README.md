@@ -28,18 +28,18 @@ Testoor is one program, with nothing else to install. Download the file for your
 
 | System | File |
 |---|---|
-| Windows, x86-64 | `testoor-3.5.0-x86_64-windows.zip` |
-| Linux, x86-64 | `testoor-3.5.0-x86_64-linux.tar.gz` |
-| Linux, ARM 64-bit | `testoor-3.5.0-aarch64-linux.tar.gz` |
-| macOS, Apple silicon | `testoor-3.5.0-aarch64-macos.tar.gz` |
-| macOS, Intel | `testoor-3.5.0-x86_64-macos.tar.gz` |
+| Windows, x86-64 | `testoor-3.6.0-x86_64-windows.zip` |
+| Linux, x86-64 | `testoor-3.6.0-x86_64-linux.tar.gz` |
+| Linux, ARM 64-bit | `testoor-3.6.0-aarch64-linux.tar.gz` |
+| macOS, Apple silicon | `testoor-3.6.0-aarch64-macos.tar.gz` |
+| macOS, Intel | `testoor-3.6.0-x86_64-macos.tar.gz` |
 
 On Linux or macOS, in a terminal (the Linux programs are static, so they run on any distribution):
 
 ```
-curl -LO https://github.com/mayouni/testoor/releases/download/v3.5.0/testoor-3.5.0-x86_64-linux.tar.gz
-tar xzf testoor-3.5.0-x86_64-linux.tar.gz
-mv testoor-3.5.0-x86_64-linux/testoor ~/.local/bin/
+curl -LO https://github.com/mayouni/testoor/releases/download/v3.6.0/testoor-3.6.0-x86_64-linux.tar.gz
+tar xzf testoor-3.6.0-x86_64-linux.tar.gz
+mv testoor-3.6.0-x86_64-linux/testoor ~/.local/bin/
 testoor version
 ```
 
@@ -49,9 +49,9 @@ On macOS, a file downloaded with `curl` runs as it is; one downloaded with a bro
 On Windows, in PowerShell:
 
 ```
-Invoke-WebRequest https://github.com/mayouni/testoor/releases/download/v3.5.0/testoor-3.5.0-x86_64-windows.zip -OutFile testoor.zip
+Invoke-WebRequest https://github.com/mayouni/testoor/releases/download/v3.6.0/testoor-3.6.0-x86_64-windows.zip -OutFile testoor.zip
 Expand-Archive testoor.zip -DestinationPath .
-.\testoor-3.5.0-x86_64-windows\testoor.exe version
+.\testoor-3.6.0-x86_64-windows\testoor.exe version
 ```
 
 Each release carries `SHA256SUMS`, the SHA-256 of every file; `sha256sum -c SHA256SUMS --ignore-missing` checks
