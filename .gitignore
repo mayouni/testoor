@@ -5,3 +5,4 @@ zig-out/
 dist/
 __pycache__/
 .pytest_cache/
+target/

@@ -9,6 +9,10 @@
 //!   FILE|path                      the file the following lines belong to; the first one is the record's subject
 //!   FUNC|name|line                 a node `name`, kind function
 //!   METHOD|class|name|line         a node `class.name`, kind method, named `name`
+//!   NODE|id|name|line              a node `id`, kind function, named `name`: a language that names a function another way
+//!                                  than `class.name` (Rust's `shop::orders::total`)
+//!   TEST|id|name|line              a node `id`, kind test: a test function that stands in the program's own files. It is no
+//!                                  function of the program: no count and no grade takes it
 //!   CALL|from|to|static            an edge, kind call: the compiler bound the call to that one function
 //!   CALL|from|name|dynamic|n       an edge, kind dispatch, to EVERY method of the unit named `name` -- the compiler could only
 //!                                  dispatch it by name, so each candidate is a callee. Exact as a set of possible callees, and
@@ -287,6 +291,18 @@ pub fn fromLinesWith(a: Allocator, text: []const u8, root: ?[]const u8, opts: Op
             if (nodes.items.len > before) {
                 const k = try fold(a, ascii, name);
                 const gop = try by_name.getOrPut(k);
+                if (!gop.found_existing) gop.value_ptr.* = .empty;
+                try gop.value_ptr.append(a, before);
+            }
+            if (files.items.len > 0) try files.items[files.items.len - 1].defs.append(a, .{ .line = lineNo(field(fs.items, 3)), .node = index.get(try fold(a, ascii, id)) });
+        } else if (std.mem.eql(u8, tag, "NODE") or std.mem.eql(u8, tag, "TEST")) {
+            const id = field(fs.items, 1);
+            const name = field(fs.items, 2);
+            const test_fn = tag[0] == 'T';
+            const before = nodes.items.len;
+            try add.node(a, ascii, &nodes, &index, .{ .id = id, .name = name, .kind = if (test_fn) "test" else "function", .file = file, .line = lineNo(field(fs.items, 3)) });
+            if (nodes.items.len > before and !test_fn) {
+                const gop = try by_name.getOrPut(try fold(a, ascii, name));
                 if (!gop.found_existing) gop.value_ptr.* = .empty;
                 try gop.value_ptr.append(a, before);
             }
@@ -645,4 +661,20 @@ test "a unit in another language compares names as they are spelled, and a late 
     // a call by a built name in a function that no line lists: the record cannot be complete
     const lost = try fromLines(a, "LANG|python\nLOOKED|late\nFILE|shop.py\nFUNC|total|1\nCALL|pick|*|late|1\n", null);
     try testing.expect(std.mem.indexOf(u8, lost, "\"complete\":false,\"why\":\"1 call(s) by a name built at run time in a function that the lines do not list; the first: pick\"") != null);
+}
+
+test "NODE AND TEST: a function under its language's own name, and a test that is no function of the program" {
+    var arena = std.heap.ArenaAllocator.init(testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const G = @import("testoor_graph.zig");
+    const J = @import("testoor_json.zig");
+    const r = try fromLines(a, "LANG|rust\nLOOKED|late\nFILE|src/o.rs\nNODE|shop::o::total|total|3\nNODE|shop::o::Cart::total|total|7\nTEST|shop::o::tests::adds|adds|20\nCALL|shop::o::Cart::total|total|dynamic|1\n", null);
+    const g = try G.fromValue(a, try J.parse(a, r));
+    try testing.expect(g.complete);
+    try testing.expectEqual(@as(usize, 3), g.nodes.len);
+    try testing.expectEqual(@as(usize, 2), G.functionCount(g));
+    try testing.expectEqualStrings("total", g.nodes[1].name);
+    try testing.expectEqualStrings("test", g.nodes[2].kind);
+    try testing.expectEqual(@as(usize, 2), g.edges.len);
 }

@@ -368,8 +368,13 @@ pub fn widenedReach(a: Allocator, g: Graph, changed: []const []const u8) !Widene
         try addCallers(a, g, ix, &seen, &out, out.items.len - 1);
     }
     var capped: std.ArrayList(Cap) = .empty;
-    for (out.items) |id| {
-        if (try openCause(a, g, id)) |by| try capped.append(a, .{ .id = id, .by = by });
+    // no open node caps nothing: asked node by node, a wide change over a large graph took minutes
+    var any_open = false;
+    for (g.nodes) |n| any_open = any_open or n.open;
+    if (any_open) {
+        for (out.items) |id| {
+            if (try openCause(a, g, id)) |by| try capped.append(a, .{ .id = id, .by = by });
+        }
     }
     return .{ .reach = out.items, .widened = widened.items, .capped = capped.items };
 }
@@ -379,12 +384,18 @@ pub fn isTop(n: Node) bool {
     return std.mem.eql(u8, n.kind, "top");
 }
 
+/// a test that stands in the program's own files (kind `test`): a change to it concerns the tours that run it, and no
+/// count, grade, mutant or suspect takes it
+pub fn isTest(n: Node) bool {
+    return std.mem.eql(u8, n.kind, "test");
+}
+
 /// the graph's functions and methods: every node but a file's own statements, which every tour that loads the file
 /// runs and no tour is owed
 pub fn functionCount(g: Graph) usize {
     var n: usize = 0;
     for (g.nodes) |x| {
-        if (!isTop(x)) n += 1;
+        if (!isTop(x) and !isTest(x)) n += 1;
     }
     return n;
 }
@@ -394,7 +405,7 @@ pub fn functionCount(g: Graph) usize {
 pub fn functionsOnly(a: Allocator, g: Graph) !Graph {
     var nodes: std.ArrayList(Node) = .empty;
     for (g.nodes) |n| {
-        if (!isTop(n)) try nodes.append(a, n);
+        if (!isTop(n) and !isTest(n)) try nodes.append(a, n);
     }
     if (nodes.items.len == g.nodes.len) return g;
     var out = g;

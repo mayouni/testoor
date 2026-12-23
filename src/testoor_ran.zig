@@ -56,6 +56,10 @@ fn isTopId(g: G.Graph, id: []const u8) bool {
     return if (g.indexOf(id)) |i| G.isTop(g.nodes[i]) else std.mem.startsWith(u8, id, "<top>");
 }
 
+fn isTestId(g: G.Graph, id: []const u8) bool {
+    return if (g.indexOf(id)) |i| G.isTest(g.nodes[i]) else false;
+}
+
 pub fn select(a: Allocator, g: G.Graph, ch: Change, tours: []const Tour) !Chosen {
     var every = ch.every;
     var targets: std.StringHashMapUnmanaged(void) = .empty;
@@ -67,6 +71,7 @@ pub fn select(a: Allocator, g: G.Graph, ch: Change, tours: []const Tour) !Chosen
     var recorded: std.StringHashMapUnmanaged(void) = .empty;
     for (tours) |t| for (t.ran) |id| try recorded.put(a, try key(a, g.fold, id), {});
     var never: std.ArrayList([]const u8) = .empty;
+    var new_ids: std.ArrayList([]const u8) = .empty;
     for (ch.changed) |c| {
         if (isTopId(g, c)) {
             if (every.len == 0) every = try std.fmt.allocPrint(a, "{s}, a file's own statements, changed", .{c});
@@ -75,14 +80,31 @@ pub fn select(a: Allocator, g: G.Graph, ch: Change, tours: []const Tour) !Chosen
         const k = try key(a, g.fold, c);
         if (recorded.contains(k)) {
             try targets.put(a, k, {});
-        } else if (has(g.fold, ch.fresh, c)) {
-            const w = try G.widenedReach(a, g, &.{c});
-            for (w.reach) |id| {
-                if (isTopId(g, id)) {
-                    if (every.len == 0) every = try std.fmt.allocPrint(a, "{s} is new and a file's own statements reach it", .{c});
-                } else try targets.put(a, try key(a, g.fold, id), {});
+        } else if (has(g.fold, ch.fresh, c) and isTestId(g, c)) {
+            // a new test: the tours that ran the other tests of its file; with none, its file is a tour nobody recorded
+            const file = g.nodes[g.indexOf(c).?].file;
+            var found = false;
+            for (g.nodes) |n| {
+                if (!G.isTest(n) or !std.mem.eql(u8, n.file, file)) continue;
+                const kn = try key(a, g.fold, n.id);
+                if (!recorded.contains(kn)) continue;
+                found = true;
+                try targets.put(a, kn, {});
             }
+            if (!found and every.len == 0) every = try std.fmt.allocPrint(a, "{s} is a new test in a file that no recorded tour tests", .{c});
+        } else if (has(g.fold, ch.fresh, c)) {
+            try new_ids.append(a, c);
         } else try never.append(a, c);
+    }
+    // the new functions, all at once: what can reach one of them, an open node among it
+    if (new_ids.items.len > 0) {
+        const first = new_ids.items[0];
+        for (g.nodes) |n| if (n.open) try new_ids.append(a, n.id);
+        for (try G.reach(a, g, new_ids.items)) |id| {
+            if (isTopId(g, id)) {
+                if (every.len == 0) every = try std.fmt.allocPrint(a, "{s} is new, and a file's own statements reach it or another new one", .{first});
+            } else try targets.put(a, try key(a, g.fold, id), {});
+        }
     }
     var sel: std.ArrayList([]const u8) = .empty;
     var skip: std.ArrayList([]const u8) = .empty;

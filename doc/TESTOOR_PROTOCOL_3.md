@@ -1488,6 +1488,30 @@ of every test. No test file whose results changed was left out. For the 65 chang
 selected on average and 5.7 had a changed result; the other 93 (a constant, a definition removed, a method added over an
 inherited one) selected all 20. The first run of that measure found the rule for a definition removed.
 
+### 6.26 Rust: `NODE`, `TEST`, `[testoor test ID]`, and a line that concerns its own file (2026-12-23)
+
+`cargo-testoor` (`rust/cargo-testoor`) runs a Rust project's tests as tours. Four things were added for it, and any
+language's tool may use them:
+
+| the line | what it says |
+|---|---|
+| `NODE|id|name|line` | a function whose id is no `class.name`: Rust's `shop::orders::total`, named `total` |
+| `TEST|id|name|line` | a test that stands in the program's own files: a node of kind `test`. No count, grade, mutant, suspect or draft takes it |
+| `CLASS|<file>:PATH||line` | lines that give names to their own file alone, such as a private `use`: a change to one is a change to every function and test of the file |
+| `[testoor test ID]` | printed, or written to the side file: this test ran. The logbook's tour carries them in `tests` |
+
+`testoor impact --logbook` reads a tour's `tests` as it reads its `nodes`: a changed test selects the tours that ran it,
+and a new one those that ran another test of its file, or every tour when none did. For the language `rust`,
+`Cargo.toml`, `Cargo.lock`, `rust-toolchain` and `.cargo/config` concern every test, as does a Rust file outside the
+graph (a build script, a macro crate). A tour whose record is not whole and whose text cannot be read is always selected.
+
+A wide change over a large graph took minutes, each new function followed through the graph on its own; they are
+followed together (a diff of 14,000 lines over 42,000 edges: 1.8 s).
+
+**Measured**: `semver` (4 tours) and `bytes` (14 tours, 1,080 tests), 81 changes made one at a time with every test run
+after each: no tour whose results changed was left out. Four crates of Softanza's own engine: 37 tests kept, as
+`cargo test` passes them.
+
 ## 7. Conformance
 
 Written by hand from section 2 before the code, and reproduced by the core on its first run (`zig build test-testoor`).

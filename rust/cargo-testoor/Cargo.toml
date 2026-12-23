@@ -1,0 +1,23 @@
+[package]
+name = "cargo-testoor"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.74"
+license = "MIT"
+authors = ["Mansour Ayouni"]
+description = "Run a Rust project's tests as Testoor's tours: each test a claim, every function that the tests run recorded, and the program's graph."
+repository = "https://github.com/mayouni/testoor"
+readme = "README.md"
+keywords = ["testing", "test-selection", "code-graph", "testoor"]
+categories = ["development-tools::testing", "development-tools::cargo-plugins"]
+
+[dependencies]
+syn = { version = "2.0.119", features = ["full", "visit", "extra-traits"] }
+proc-macro2 = { version = "1.0.107", features = ["span-locations"] }
+quote = "1.0.47"
+serde_json = "1.0.157"
+
+[workspace]
+
+[profile.release]
+strip = true

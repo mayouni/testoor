@@ -365,7 +365,7 @@ pub fn candidates(a: Allocator, g: G.Graph, runs: []const Ran, max_tours: usize)
     }
     var out: std.ArrayList(Candidate) = .empty;
     for (g.nodes) |n| {
-        if (G.isTop(n) or n.file.len == 0 or n.line < 1) continue;
+        if (G.isTop(n) or G.isTest(n) or n.file.len == 0 or n.line < 1) continue;
         const ts = tours_of.getContext(n.id, ctx) orelse continue;
         if (ts.items.len == 0 or ts.items.len > max_tours) continue;
         var froms = std.HashMapUnmanaged([]const u8, void, G.IdCtx, 80){};

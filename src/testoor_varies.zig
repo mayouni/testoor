@@ -118,7 +118,7 @@ pub const Result = struct {
 };
 
 fn isFunction(n: G.Node) bool {
-    return !G.isTop(n);
+    return !G.isTop(n) and !G.isTest(n);
 }
 
 /// Callers first: from each node that touches the world, every node that reaches it, by the shortest chain of calls,

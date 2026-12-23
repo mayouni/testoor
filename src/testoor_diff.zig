@@ -227,6 +227,15 @@ fn pythonSetting(p: []const u8) bool {
     return std.ascii.startsWithIgnoreCase(n, "requirements") and std.mem.endsWith(u8, n, ".txt");
 }
 
+/// a file that every test of a Rust project is built under
+fn rustSetting(p: []const u8) bool {
+    const n = std.fs.path.basename(p);
+    for ([_][]const u8{ "Cargo.toml", "Cargo.lock", "rust-toolchain", "rust-toolchain.toml" }) |x| {
+        if (std.mem.eql(u8, n, x)) return true;
+    }
+    return std.mem.indexOf(u8, p, ".cargo/config") != null;
+}
+
 /// What a changed file that is neither the unit's nor a tour given obliges, when tours are chosen by what they ran.
 const Outside = enum { nothing, every, itself };
 
@@ -234,6 +243,7 @@ fn outsideRule(g: G.Graph, fc: FileChange, renamed_tour: bool) Outside {
     const named = if (fc.new.len > 0) fc.new else fc.old;
     const python = std.mem.eql(u8, g.language, "python");
     if (python and pythonSetting(named)) return .every;
+    if (std.mem.eql(u8, g.language, "rust") and rustSetting(named)) return .every;
     var code = false;
     for (g.files) |f| {
         if (std.ascii.eqlIgnoreCase(extOf(f), extOf(named))) code = true;
@@ -444,6 +454,11 @@ pub fn map(a: Allocator, g: G.Graph, changes: []const FileChange, root: []const 
                 continue;
             }
             var reached = false;
+            if (best_class) |k| if (std.mem.startsWith(u8, g.classes[k].name, "<file>:")) {
+                // lines that give names to their own file alone (6.26): every function and test of the file
+                for (g.nodes) |n| if (!G.isTop(n) and samePath(n.file, path)) try put.id(a, g.fold, &changed, n.id);
+                continue;
+            };
             if (best_class) |k| {
                 // the class and every class deriving from it, as far as they go; then their methods
                 var family: std.ArrayList([]const u8) = .empty;

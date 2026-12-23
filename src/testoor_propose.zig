@@ -74,7 +74,7 @@ pub fn propose(a: Allocator, g: G.Graph, sentence: []const u8, top: usize) ![]co
     const ws = try wordsOf(a, sentence);
     var out: std.ArrayList(Proposal) = .empty;
     for (g.nodes) |n| {
-        if (G.isTop(n)) continue;
+        if (G.isTop(n) or G.isTest(n)) continue;
         const short = if (std.mem.lastIndexOfScalar(u8, n.id, '.')) |d| n.id[d + 1 ..] else n.id;
         const parts = try partsOf(a, short);
         var shared: std.ArrayList([]const u8) = .empty;

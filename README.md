@@ -69,7 +69,7 @@ zig-out/bin/testoor version
 ```
 
 `zig build` writes the program to `zig-out/bin/testoor`, and `testoor version` prints
-`testoor 3.6 (protocol 2; the Zig core)`. `zig build test` runs the core's 214 tests, including every golden case,
+`testoor 3.7 (protocol 2; the Zig core)`. `zig build test` runs the core's 215 tests, including every golden case,
 each compared byte for byte.
 
 ## A first run, on a program in Python
@@ -127,6 +127,19 @@ python -m pytest_testoor manifest tests > tours.json
 testoor run tours.json --prose --values
 ```
 
+## A Rust project
+
+[`rust/cargo-testoor/`](rust/cargo-testoor/README.md) holds **cargo-testoor**, which does the same for `cargo test`:
+each module of tests a tour, each test a claim, every function that a tour runs recorded, and the program's graph.
+
+```
+cargo install --git https://github.com/mayouni/testoor cargo-testoor
+cargo testoor manifest --out tours.json
+testoor run tours.json --prose --values
+```
+
+It needs Testoor 3.7 or later, which you can [build from the source](#build-from-the-source).
+
 ## The main commands
 
 `testoor` with no argument prints every command and its options.
@@ -152,6 +165,7 @@ testoor run tours.json --prose --values
 | `haro/` | Testoor's classes for programs written in Haro |
 | `doc/` | the protocol (`TESTOOR_PROTOCOL_3.md` is the current one), the ladder of grades, and the design |
 | `study/` | studies of Testoor on Haro's own tests |
+| `rust/` | cargo-testoor, the command that runs a Rust project's tests as tours, with its example and its check |
 | `python/` | pytest-testoor, the plugin that runs a pytest suite as tours, with its example and its check |
 
 ## The book

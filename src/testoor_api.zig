@@ -113,6 +113,7 @@ pub fn tourFromValue(a: Allocator, v: J.Value) Error!V.Tour {
         .weather = weather.items,
         .routes = routes.items,
         .nodes = nodes.items,
+        .tests = try strings(a, v.get("tests")),
         .watched = if (v.get("watched")) |x| x.truthy() else false,
         .properties = props.items,
         .run = .{
@@ -201,7 +202,8 @@ pub fn impactJson(a: Allocator, request: []const u8) Error![]u8 {
                 .file = file,
                 .ran = try strings(a, x),
                 .whole = if (t.get("whole")) |y| y.truthy() else false,
-                .by_names = false,
+                // a record that is not whole, of a tour whose text nobody could read, is never a reason to skip it
+                .by_names = if (t.get("unread")) |y| y.truthy() else false,
             });
         }
     }

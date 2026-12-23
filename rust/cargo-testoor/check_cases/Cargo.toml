@@ -1,0 +1,11 @@
+[package]
+name = "cases"
+version = "1.2.3"
+edition = "2021"
+publish = false
+
+[[test]]
+name = "whole"
+harness = false
+
+[workspace]

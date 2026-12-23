@@ -1,0 +1,98 @@
+# cargo-testoor
+
+A `cargo` command that runs a Rust project's tests as Testoor's tours. Each module of unit tests is one tour, and so
+is each file of `tests/`; each test is one claim; and the tool records every function of your program that a tour
+runs. Your files stay as they are.
+
+## Install
+
+```
+cargo install --git https://github.com/mayouni/testoor cargo-testoor
+```
+
+You also need the `testoor` program, version 3.7 or later: see [Install](../../README.md#install). Nothing else: the
+tool asks for no other version of Rust and no extra component.
+
+## Run your tests with Testoor
+
+From the root of your project:
+
+```
+cargo testoor manifest --out tours.json
+testoor run tours.json --prose --values
+```
+
+The first command builds the tests and lists the tours; the second runs them and prints the record. For the `example/`
+folder beside this file, with one expected price made wrong:
+
+```
+KEPT        shop::orders::tests  1 stops: 2 kept  (0.10 s)
+KEPT        shop::price::tests  1 stops: 1 kept  (0.09 s)
+DIVERGED    tests/web.rs  1 stops: 1 kept, 1 diverged, 1 unjudged  seed 6388  (0.10 s)
+    diverged  tests/web.rs  (0 s)
+        diverged  an_order_is_posted
+            expected: the assertion to hold
+            got:      assertion `left == right` failed (left: (Price(14), 25), right: (Price(15), 25))
+        unjudged  (planned claim 3)
+```
+
+An ignored test is the claim that could not be judged. A test program that stops before its tests end is a BROKE tour.
+Options after `--` go to cargo: `cargo testoor manifest --out tours.json -- -p shop --features web`.
+
+## The tests that a change concerns
+
+A test that ran none of the functions you changed does the same after your change as before it, so it can wait. Record
+one run on the code you start from, such as your main branch:
+
+```
+cargo testoor manifest --out tours.json
+testoor run tours.json --json > run.json
+```
+
+Change the program, then ask which tours to run again, and run them:
+
+```
+git add --intent-to-add .
+git diff main > change.diff
+cargo testoor graph --out program.lines.txt
+testoor graph --lines program.lines.txt --out program.graph.json
+testoor impact program.graph.json --diff change.diff --logbook run.json --list
+```
+
+It prints one tour a line, such as `shop::orders::tests` or `tests/web.rs`. `cargo testoor manifest NAME ... --out
+some.json` writes a manifest of those tours only.
+
+| You changed | The tours it selects |
+|---|---|
+| the inside of a function | those that ran it |
+| a function that no test ran | none, and the record names it under `never_ran`: it has no test |
+| a new function | those that ran a function that can now call it |
+| a test, or a new test beside others | the tour it belongs to |
+| a private `use` | those that ran a function of that file |
+| a type, a constant, a `const fn`, a macro, an attribute that may rewrite a function; `Cargo.toml`, a build script | every tour |
+
+Measured on two public libraries, `semver` and `bytes`: 81 changes were made to their code, one at a time, and every
+test was run after each. Every tour whose results changed was among those selected. For changes inside a function of
+`semver`, 1.5 tours of 4 were selected on average, and 1.5 were affected; for `bytes`, 2.5 of 14, and 0.8 were affected.
+
+## How it works
+
+The tool copies your Rust sources to `target/testoor`, puts a mark at the start of each function of the copy, and has
+cargo compile that copy in the place of the sources. A mark says once, the first time its function runs on any thread,
+that it ran. The manifests, the build scripts and the files that your tests read stay where they are, and a path that a
+test prints is your own file's.
+
+A function's name in the record and in the graph is its path: `shop::orders::total`, `shop::price::Price::add@Add` for
+a method that a trait asks for. The graph is made from the names written in the sources, so a name that may be two
+functions is a call to both. A function written by a macro is in no graph: a change to the macro selects every tour.
+
+`cargo test` also runs the examples in your documentation comments; this tool runs the tests of the library, of the
+programs and of `tests/`.
+
+## The check
+
+`cargo test` runs the tool on `example/`, a small shop, and on `check_cases/`: a `no_std` library, a program with its
+own memory allocator, files included in the source, functions written by a macro, and each way a test can end. It needs
+the `testoor` program on the `PATH`, or named by the variable `TESTOOR`.
+
+MIT, as Testoor is.

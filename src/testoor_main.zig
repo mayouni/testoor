@@ -125,7 +125,7 @@ const Gd = @import("testoor_golden.zig");
 const Ev = @import("testoor_evidence.zig");
 const Gt = @import("testoor_gate.zig");
 
-const version_line = "testoor 3.6 (protocol 2; the Zig core)";
+const version_line = "testoor 3.7 (protocol 2; the Zig core)";
 
 const Mode = enum { auto, json, prose };
 
@@ -654,14 +654,20 @@ fn impact(a: std.mem.Allocator, args: []const []const u8) !void {
                     if (k > 0) try b.c(',');
                     try b.js(nm);
                 }
-            } else |_| {}
-            try b.s("],\"ran\":[");
+                try b.s("]");
+            } else |_| try b.s("],\"unread\":true");
+            try b.s(",\"ran\":[");
             var n_ran: usize = 0;
             if (t.get("nodes")) |nv| for (nv.items()) |n| {
                 if (!eq(if (n.get("evidence")) |x| x.str_() else "", "observed")) continue;
                 if (n_ran > 0) try b.c(',');
                 n_ran += 1;
                 try b.js(if (n.get("id")) |x| x.str_() else "");
+            };
+            if (t.get("tests")) |tv| for (tv.items()) |x| {
+                if (n_ran > 0) try b.c(',');
+                n_ran += 1;
+                try b.js(x.str_());
             };
             try b.s("]}");
         }

@@ -166,6 +166,8 @@ pub const Tour = struct {
     routes: []const RRoute,
     /// protocol 2: the nodes this tour reached or named; empty (and absent from the logbook) otherwise
     nodes: []const G.NodeEv = &.{},
+    /// protocol 3 (6.26): the tests that ran in this tour, by the ids a graph gives them
+    tests: []const []const u8 = &.{},
     /// protocol 3 (6.25): the tour's watcher said that it watched all of it, and every id it reported is the graph's
     watched: bool = false,
     /// protocol 3 (V2): the property lines it printed, in order; empty (and absent from the logbook) otherwise
@@ -637,6 +639,7 @@ pub fn verdict(a: Allocator, rec: Record, lines: []const Line, meta: Meta) !Tour
             try weather.append(a, T.sub(t, 18, tn - 18));
         }
     }
+    var tests: std.ArrayList([]const u8) = .empty;
     var watched = false;
     for (lines) |ln| {
         if (std.mem.eql(u8, T.trimSp(ln.text), watched_line)) watched = true;
@@ -646,6 +649,8 @@ pub fn verdict(a: Allocator, rec: Record, lines: []const Line, meta: Meta) !Tour
         const t = T.trimSp(std.mem.trimRight(u8, ln, "\r"));
         if (T.startsWith(t, "[testoor node ")) {
             if (G.parseNodeLine(t)) |h| try hits.append(a, h);
+        } else if (T.startsWith(t, "[testoor test ") and t[t.len - 1] == ']') {
+            try tests.append(a, T.trimSp(t["[testoor test ".len .. t.len - 1]));
         } else if (std.mem.eql(u8, t, watched_line)) watched = true;
     }
     // an id the graph does not own is left out of the record, so the record is not whole
@@ -653,7 +658,7 @@ pub fn verdict(a: Allocator, rec: Record, lines: []const Line, meta: Meta) !Tour
         if (g.indexOf(h.id) == null) watched = false;
     };
     const nodes = try G.nodeEvidence(a, meta.graph, hits.items, meta.names);
-    return .{ .file = r.file, .dialect = r.dialect, .run = run, .flaky = false, .weather = weather.items, .controls = controls, .routes = r.routes, .nodes = nodes, .watched = watched, .properties = props.items };
+    return .{ .file = r.file, .dialect = r.dialect, .run = run, .flaky = false, .weather = weather.items, .controls = controls, .routes = r.routes, .nodes = nodes, .tests = tests.items, .watched = watched, .properties = props.items };
 }
 
 // ── reading the goldens' input formats ───────────────────────

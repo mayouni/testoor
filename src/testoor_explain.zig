@@ -399,7 +399,7 @@ pub fn cells(a: Allocator, log: J.Value, g: G.Graph) ![]const Cell {
     var owned = std.StringHashMap([2]usize).init(a);
     var files: std.ArrayList([]const u8) = .empty;
     for (g.nodes) |n| {
-        if (G.isTop(n) or n.file.len == 0) continue;
+        if (G.isTop(n) or G.isTest(n) or n.file.len == 0) continue;
         const gop = try owned.getOrPut(n.file);
         if (!gop.found_existing) {
             gop.value_ptr.* = .{ 0, 0 };
