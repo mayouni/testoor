@@ -21,6 +21,9 @@ program itself, tries small changes to see whether the tests notice them, and gi
 The name comes from Testour, a village in the north of Tunisia. The clock of its Great Mosque turns the other way
 round and tells the right time.
 
+**See it on its site: [mayouni.github.io/testoor-site](https://mayouni.github.io/testoor-site/)**, where you can click a small
+program's functions and see which tests to run.
+
 ## Install
 
 Testoor is one program, with nothing else to install. Download the file for your system from the
