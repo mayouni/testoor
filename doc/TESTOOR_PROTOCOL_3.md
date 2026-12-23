@@ -1448,6 +1448,46 @@ a UTF-8 file is dropped (`testoor_text.zig`, `asUtf8`; `testoor_main.zig`, `read
 before. A program's source files are read as they are. One test, `testoor_text.zig`: both ends, a letter outside ASCII,
 the UTF-8 mark, a file with none.
 
+### 6.25 Tours chosen by what they ran: `testoor impact --logbook`, and `[testoor watched all]` (2026-12-23)
+
+`testoor impact GRAPH.json (--changed ID | --diff FILE) --logbook RUN.json [--root DIR] [--list]` chooses among the
+tours of a logbook by the functions each one ran, where `--tours` chooses by the names a tour's text mentions.
+
+**Why.** A web route is called by its address, so a graph hangs it from its file's own statements, and a change to
+anything it calls selects every tour. On an outside project (2026-12-23) that was so for 322 of 597 functions. The run
+holds the answer: a tour that ran no changed function does, after the change, what it did before it.
+
+**The statement.** The absence of a node line proves something only when the watcher missed nothing. `[testoor watched
+all]`, printed or written to the side file, is a watcher's word that every function of the program that the tour ran has
+its node line. The logbook's tour then carries `"watched":true`, after `nodes`, unless a node line named an id that the
+run's graph does not own, which is left out of the record. pytest-testoor writes the line when the run ended, no test ran
+with the watcher stopped and no other process was started. A record is **whole** when its tour is watched, finished, and
+not flaky.
+
+| the change | the tours it selects |
+|---|---|
+| a function that some tour ran | those that ran it |
+| one that no tour ran, and that is not new | none; the record lists it in `never_ran` |
+| one that no tour ran, and that may be new (the diff adds its definition's line, or `--changed` names it) | those that ran a function of its widened reach; every tour when the reach holds a file's own statements |
+| a function a tour ran that the graph no longer holds | those that ran it |
+| a file's own statements; a line that no node holds; a module renamed; a code file outside the unit | every tour |
+| in Python also: a definition removed (an import of it fails), `conftest.py`, the project's settings and dependencies | every tour |
+| a tour's own file; in Python a test file that the logbook does not hold | that file |
+| another file outside the unit, such as a page of text | none; the record lists it in `diff.outside` |
+
+A tour whose record is not whole is selected by its names as before (section 6.7), or by what its record does hold.
+The impact record gains `"ran":{"tours":N,"whole":N,"every":"why every tour is concerned, or empty","never_ran":[ids]}`.
+`--list` prints the selected files alone, one a line.
+
+**What the choice rests on.** The logbook is of the code that the change starts from: record it there. A tour is the
+same from one run to the next: a test that depends on the time, on chance or on a service outside is as safe to skip as
+it is to believe.
+
+**Measured** on click 8.1.8 (20 test files): 158 changes made to its code by a program, each followed by a run
+of every test. No test file whose results changed was left out. For the 65 changes inside a function, 7.7 files were
+selected on average and 5.7 had a changed result; the other 93 (a constant, a definition removed, a method added over an
+inherited one) selected all 20. The first run of that measure found the rule for a definition removed.
+
 ## 7. Conformance
 
 Written by hand from section 2 before the code, and reproduced by the core on its first run (`zig build test-testoor`).
@@ -1465,6 +1505,7 @@ Written by hand from section 2 before the code, and reproduced by the core on it
 | `protocol3/logbook/L11_ladder_properties` | 20, 21 and 22 against a graph of four: one node exhausted, one generalised by the property that held, one observed where the property failed, one named; the counts of grades 3 and 4 written; exit 1 |
 | `protocol3/logbook/L12_properties_no_ladder` | 20 and 22 with no ladder asked: the tours' `properties` alone make the log protocol 3; no `ladder` key; exit 0 |
 | `protocol3/impact/04_reach_widened_capped` | the ladder page's graph: the reach as ids, the open template filler widened in, the renderer and the filler capped |
+| `protocol3/impact/05_by_what_each_tour_ran` | 6.25: a change to `total`: a whole tour that names its caller and did not run it is skipped, one that ran it and names nothing is selected; of two records that are not whole, the names decide |
 | `protocol3/judge/23`, `24`, `25` | three tours over that graph: two exhaust their nodes, one generalises one node and exemplifies two |
 | `protocol3/logbook/L13_floor_grade_refused` | an `:llm` floor of `exhausted` over the impact set: 3 of 6 below, the first named in order; exit 1 though every tour is kept |
 | `protocol3/logbook/L14_floor_grade_met` | the same walk under `exemplified`, the ladder not asked: met, because a cap does not bite at grade 2; exit 0 |

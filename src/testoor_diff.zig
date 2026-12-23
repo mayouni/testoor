@@ -76,6 +76,7 @@ pub fn definedName(line: []const u8) ?[]const u8 {
     var j: usize = 0;
     while (j < t.len and std.ascii.isAlphabetic(t[j])) j += 1;
     const w = t[0..j];
+    if (std.mem.eql(u8, w, "async")) return definedName(t[j..]);
     if (!(std.ascii.eqlIgnoreCase(w, "def") or std.ascii.eqlIgnoreCase(w, "func") or std.ascii.eqlIgnoreCase(w, "class"))) return null;
     if (j >= t.len or (t[j] != ' ' and t[j] != '\t')) return null;
     while (j < t.len and (t[j] == ' ' or t[j] == '\t')) j += 1;
@@ -204,7 +205,44 @@ pub const Mapping = struct {
     /// empty, or why the selection cannot rest on the graph: a line no node holds
     why: []const u8,
     summary: G.DiffSummary,
+    /// for a selection by what each tour ran (testoor_ran.zig): the ids whose definition's line the diff adds; why the
+    /// change concerns every test, or empty; the tours whose file is deleted; the test files that are no tour given
+    fresh: []const []const u8 = &.{},
+    every: []const u8 = "",
+    gone: []const []const u8 = &.{},
+    unrecorded: []const []const u8 = &.{},
 };
+
+/// a file's extension with its dot, or ""
+fn extOf(p: []const u8) []const u8 {
+    return std.fs.path.extension(p);
+}
+
+/// a file of a Python project that every test runs under: its shared fixtures, its settings, its dependencies
+fn pythonSetting(p: []const u8) bool {
+    const n = std.fs.path.basename(p);
+    for ([_][]const u8{ "conftest.py", "pyproject.toml", "pytest.ini", ".pytest.ini", "tox.ini", "setup.cfg", "setup.py", "uv.lock", "poetry.lock", "Pipfile.lock" }) |x| {
+        if (std.ascii.eqlIgnoreCase(n, x)) return true;
+    }
+    return std.ascii.startsWithIgnoreCase(n, "requirements") and std.mem.endsWith(u8, n, ".txt");
+}
+
+/// What a changed file that is neither the unit's nor a tour given obliges, when tours are chosen by what they ran.
+const Outside = enum { nothing, every, itself };
+
+fn outsideRule(g: G.Graph, fc: FileChange, renamed_tour: bool) Outside {
+    const named = if (fc.new.len > 0) fc.new else fc.old;
+    const python = std.mem.eql(u8, g.language, "python");
+    if (python and pythonSetting(named)) return .every;
+    var code = false;
+    for (g.files) |f| {
+        if (std.ascii.eqlIgnoreCase(extOf(f), extOf(named))) code = true;
+    }
+    if (!code) return .nothing;
+    // a Python file outside the program is a test file: the program's graph holds every other one
+    if (python and fc.new.len > 0) return if (fc.old.len == 0 or renamed_tour or samePath(fc.old, fc.new)) .itself else .every;
+    return .every;
+}
 
 fn samePath(x: []const u8, y: []const u8) bool {
     return std.ascii.eqlIgnoreCase(x, y);
@@ -290,6 +328,11 @@ pub fn map(a: Allocator, g: G.Graph, changes: []const FileChange, root: []const 
     var file_keys: std.ArrayList([]const u8) = .empty;
     for (g.files) |f| try file_keys.append(a, try key(a, root, f));
 
+    var fresh: std.ArrayList([]const u8) = .empty;
+    var gone: std.ArrayList([]const u8) = .empty;
+    var unrecorded: std.ArrayList([]const u8) = .empty;
+    var every: []const u8 = "";
+
     for (changes) |fc| {
         n_hunks += fc.hunks;
         n_lines += fc.changed;
@@ -315,6 +358,10 @@ pub fn map(a: Allocator, g: G.Graph, changes: []const FileChange, root: []const 
             };
             if (again) continue;
             try put.id(a, g.fold, &removed, r.name);
+            // Python imports a name when a file is loaded: one that is gone can stop a test that never called it
+            if (every.len == 0 and std.mem.eql(u8, g.language, "python")) {
+                every = try std.fmt.allocPrint(a, "{s} is gone from {s}, and a file that imports it no longer loads", .{ r.name, named });
+            }
             for (g.nodes) |n| if (sameName(g.fold, n.name, r.name)) try put.id(a, g.fold, &changed, n.id);
         }
 
@@ -323,8 +370,17 @@ pub fn map(a: Allocator, g: G.Graph, changes: []const FileChange, root: []const 
             tour = t.file;
         };
         if (tour) |t| {
-            if (fc.new.len > 0) try put.id(a, g.fold, &touched, t);
+            if (fc.new.len > 0) try put.id(a, g.fold, &touched, t) else try put.id(a, .none, &gone, t);
             continue;
+        }
+        // a tour under another name now: the old one is gone
+        var renamed_tour = false;
+        if (fc.old.len > 0 and fc.new.len > 0 and !samePath(fc.old, fc.new)) {
+            const k_old = try key(a, repo, fc.old);
+            for (tours) |t| if (samePath(try Hg.normPath(a, t.at), k_old)) {
+                renamed_tour = true;
+                try put.id(a, .none, &gone, t.file);
+            };
         }
         // the graph's own spelling of the file, which its nodes and classes carry
         var gfile: ?[]const u8 = null;
@@ -333,6 +389,17 @@ pub fn map(a: Allocator, g: G.Graph, changes: []const FileChange, root: []const 
         };
         const path = gfile orelse {
             try put.id(a, g.fold, &outside, named);
+            switch (outsideRule(g, fc, renamed_tour)) {
+                .nothing => {},
+                .every => if (every.len == 0) {
+                    every = try std.fmt.allocPrint(a, "{s} changed, and every test runs under it", .{named});
+                },
+                .itself => {
+                    // as the logbook names a tour: from the graph's folder
+                    const under = root.len > 0 and k_path.len > root.len + 1 and samePath(k_path[0..root.len], root);
+                    try put.id(a, .none, &unrecorded, if (under) std.mem.trimLeft(u8, k_path[root.len..], "/") else named);
+                },
+            }
             continue;
         };
         if (fc.new.len == 0) {
@@ -341,6 +408,13 @@ pub fn map(a: Allocator, g: G.Graph, changes: []const FileChange, root: []const 
             continue;
         }
 
+        if (fc.old.len > 0 and !samePath(fc.old, fc.new) and every.len == 0) {
+            every = try std.fmt.allocPrint(a, "{s} was {s}, and a file under another name is loaded under another name", .{ fc.new, fc.old });
+        }
+        for (fc.at.items) |mark| {
+            if (mark.removed) continue;
+            for (g.nodes) |n| if (n.line == mark.line and samePath(n.file, path)) try put.id(a, .none, &fresh, n.id);
+        }
         var unplaced: std.ArrayList(i64) = .empty;
         for (fc.at.items) |mark| {
             if (!changesCode(ls, mark)) continue;
@@ -422,6 +496,10 @@ pub fn map(a: Allocator, g: G.Graph, changes: []const FileChange, root: []const 
     return .{
         .changed = changed.items,
         .why = why.items,
+        .fresh = fresh.items,
+        .every = every,
+        .gone = gone.items,
+        .unrecorded = unrecorded.items,
         .summary = .{
             .files = changes.len,
             .hunks = n_hunks,
@@ -634,4 +712,54 @@ test "a removed definition that was only a comment's text removes nothing" {
     const m = try map(a, g, fs, "", "", &.{}, &.{.{ .path = "inv.haro", .text = "/* kept\n*/\nfunc Gross(n)\n" }});
     try testing.expectEqual(@as(usize, 0), m.summary.removed.len);
     try testing.expectEqual(@as(usize, 2), m.summary.quiet);
+}
+
+test "WHAT A CHANGED FILE OBLIGES when tours are chosen by what they ran: settings, a rename, a name gone, a new test" {
+    var arena = std.heap.ArenaAllocator.init(testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const J = @import("testoor_json.zig");
+    const g = try G.fromValue(a, try J.parse(a,
+        \\{"complete":true,"language":"python","fold":"none","nodes":[{"id":"m.f","name":"f","kind":"method","file":"m.py","line":3},
+        \\{"id":"m.g","name":"g","kind":"method","file":"m.py","line":6}],"edges":[],"files":["m.py"]}
+    ));
+    const tours = [_]Tour{ .{ .file = "tests/test_a.py", .at = "/p/tests/test_a.py" }, .{ .file = "tests/test_b.py", .at = "/p/tests/test_b.py" } };
+    const go = struct {
+        fn go(al: Allocator, gr: G.Graph, ts: []const Tour, old: []const u8, new: []const u8, hunk: []const u8) !Mapping {
+            const o = if (old.len == 0) "/dev/null" else try std.mem.concat(al, u8, &.{ "a/", old });
+            const n = if (new.len == 0) "/dev/null" else try std.mem.concat(al, u8, &.{ "b/", new });
+            const d = try std.fmt.allocPrint(al, "diff --git a/{s} b/{s}\n--- {s}\n+++ {s}\n{s}", .{ if (old.len > 0) old else new, if (new.len > 0) new else old, o, n, hunk });
+            return map(al, gr, try parse(al, d), "/p", "/p", ts, &.{});
+        }
+    }.go;
+    // a line inside a function: that function, not new, and nothing for every test
+    var m = try go(a, g, &tours, "m.py", "m.py", "@@ -4,1 +4,1 @@\n-    x = 1\n+    x = 2\n");
+    try testing.expectEqualStrings("m.f", m.changed[0]);
+    try testing.expectEqual(@as(usize, 0), m.fresh.len);
+    try testing.expectEqualStrings("", m.every);
+    // a definition's own line added, `async` or not: it may be new
+    m = try go(a, g, &tours, "m.py", "m.py", "@@ -5,0 +6,2 @@\n+async def g():\n+    return 1\n");
+    try testing.expectEqualStrings("m.g", m.fresh[0]);
+    try testing.expectEqualStrings("g", definedName("  async def g():").?);
+    // a definition gone: a file that imports it no longer loads
+    m = try go(a, g, &tours, "m.py", "m.py", "@@ -9,2 +8,0 @@\n-def h():\n-    return 1\n");
+    try testing.expect(m.every.len > 0);
+    // the shared fixtures, the settings, a deleted module, a module under another name: every test
+    for ([_][2][]const u8{ .{ "tests/conftest.py", "tests/conftest.py" }, .{ "pyproject.toml", "pyproject.toml" }, .{ "old.py", "" }, .{ "was.py", "m.py" } }) |p| {
+        m = try go(a, g, &tours, p[0], p[1], "@@ -1,1 +1,1 @@\n-x = 1\n+x = 2\n");
+        try testing.expect(m.every.len > 0);
+    }
+    // a test file the logbook does not hold is its own tour; one renamed leaves its old name; one deleted is gone
+    m = try go(a, g, &tours, "", "tests/test_new.py", "@@ -0,0 +1,1 @@\n+x = 2\n");
+    try testing.expectEqualStrings("tests/test_new.py", m.unrecorded[0]);
+    try testing.expectEqualStrings("", m.every);
+    m = try go(a, g, &tours, "tests/test_a.py", "tests/test_c.py", "@@ -1,1 +1,1 @@\n-x = 1\n+x = 2\n");
+    try testing.expectEqualStrings("tests/test_c.py", m.unrecorded[0]);
+    try testing.expectEqualStrings("tests/test_a.py", m.gone[0]);
+    m = try go(a, g, &tours, "tests/test_b.py", "", "@@ -1,1 +0,0 @@\n-x = 1\n");
+    try testing.expectEqualStrings("tests/test_b.py", m.gone[0]);
+    // a text that is no code is listed, and obliges nothing
+    m = try go(a, g, &tours, "README.md", "README.md", "@@ -1,1 +1,1 @@\n-x\n+y\n");
+    try testing.expectEqualStrings("README.md", m.summary.outside[0]);
+    try testing.expectEqualStrings("", m.every);
 }

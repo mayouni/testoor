@@ -53,24 +53,19 @@ python -m pytest_testoor graph --out program.lines.txt
 testoor graph --lines program.lines.txt --out program.graph.json
 ```
 
-A function has the same name in the graph and in a run, so the two can be read together. Three questions then have
-an answer:
+A function has the same name in the graph and in a run, so the two can be read together. Two questions then have
+an answer, and a third in the next section:
 
 ```
 testoor run tours.json --graph program.graph.json --ladder --prose
 testoor run tours.json --graph program.graph.json --json > run.json
 testoor recall run.json --graph program.graph.json
-git diff main > change.diff
-testoor impact program.graph.json --diff change.diff --tours tests --suffix .py
 ```
 
 - **Which functions does no test run?** The ladder of the first command. For the `example/` folder: `8 exemplified,
   0 observed, 2 named, of 10 owned`: the two *named* functions were run by no watched test.
 - **Does the graph explain what the tests ran?** `recall` lists each function that a test ran and that the words of
   the test do not lead to, such as one that only a fixture calls.
-  Name that function in a comment of the test file, `# testoor reaches: load_settings`, and `impact` leads to it.
-- **Which tests does my change concern?** `impact` follows the changed functions to everything that calls them, then
-  to the tests that name one of those. In `example/`, a change to `total` selects `test_orders.py`.
 
 How the tool reads a call:
 
@@ -84,8 +79,7 @@ How the tool reads a call:
 | `@router.post("/orders")` above a function, `APP = make_app()` | import-time code: a change that reaches it selects every test |
 | `getattr(x, name)`, `eval(text)` | a place the tool reports, with its file and line |
 
-While one place of the last kind remains, `impact` selects every test, which is always safe. When you know what the
-line calls, say it there, and the graph is complete:
+While one place of the last kind remains, the graph is not complete. When you know what the line calls, say it there:
 
 ```python
 handler = getattr(self, name)      # testoor calls: shop.routes.Client.post
@@ -94,6 +88,42 @@ value = getattr(row, field)        # testoor calls: none
 
 The tool finds your modules through pytest's `pythonpath` setting, a `src` folder, and the project's root;
 `--root DIR` names another folder that they are imported from. Naming folders after `graph` reads only those.
+
+## The tests that a change concerns
+
+A test that ran none of the functions you changed does the same after your change as before it, so it can wait. Record
+one whole run on the code you start from, such as your main branch:
+
+```
+python -m pytest_testoor manifest tests > tours.json
+testoor run tours.json --json > run.json
+```
+
+Then change the program, and ask which test files to run again (Testoor 3.6 or later):
+
+```
+git add --intent-to-add .
+git diff main > change.diff
+python -m pytest_testoor graph --out program.lines.txt
+testoor graph --lines program.lines.txt --out program.graph.json
+testoor impact program.graph.json --diff change.diff --logbook run.json --list
+```
+
+`git add --intent-to-add .` puts your new files in the diff. `--list` prints the test files, one a line; without it you
+get the whole record.
+
+| You changed | The tests it selects |
+|---|---|
+| the inside of a function | the test files that ran it |
+| a function that no test ran | none, and the record names it under `never_ran`: it has no test |
+| a new function | the test files that ran a function that can now call it |
+| code outside every function, a decorator, `conftest.py`, the project's settings; a function removed, a module renamed | every test file |
+| a test file | that file |
+
+A test file is skipped only when its record is **whole**: it ran to its end, no test ran with the watcher stopped, and
+no test started another process. The others are chosen by the words of their text as well. Files that are no part of the
+program, such as data that a test reads, are listed under `outside` for you to judge. When your main branch moves on,
+record it again.
 
 ## How a test's ending reads
 
@@ -145,7 +175,7 @@ The watcher stops while that test runs; the functions only it reaches are not in
 ## The check
 
 `python check.py` runs `example/` and `check_cases/` as Testoor's tours, with each of the two watchers, and
-then the graph of `example/`, and prints each of its 51 checks. `python check_graph.py` holds the graph tool to 74 calls
+then the graph of `example/`, and prints each of its 63 checks. `python check_graph.py` holds the graph tool to 74 calls
 that small programs make or do not make. `example/` is a small shop with a route served on another thread, two functions
 of the same name in two modules, a function that only a fixture runs, an application made when `conftest.py`
 imports it, and a test that measures time. `check_cases/` holds a test for each way a test can end.

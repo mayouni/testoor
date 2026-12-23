@@ -196,6 +196,7 @@ fn tourJsonIn(b: *Buf, t: V.Tour, detail: bool, v3: bool) !void {
         }
         try b.c(']');
     }
+    if (t.watched) try b.s(",\"watched\":true");
     // protocol 3 (V2): the property lines the tour printed, in the core's key order
     if (t.properties.len > 0) {
         try b.s(",\"properties\":[");

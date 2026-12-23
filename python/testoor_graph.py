@@ -108,7 +108,7 @@ class Func:
         self.id = module.name + "." + qual
         self.owner = self.id[: -len(name) - 1]
         self.nodes = [node]
-        self.line = first_line(node)
+        self.line = node.lineno  # its decorators are not its own lines: they run when the file is imported
 
 
 def first_line(node):
@@ -911,12 +911,15 @@ class Walker(ast.NodeVisitor):
 
 
 def loose_lines(tree):
-    """The lines where statements begin again after a function or a class, in a module's or a class's body."""
+    """The lines where import-time statements begin again after a function or a class, in a module's or a class's
+    body: a function's decorators are among them, since they run when the file is imported."""
     out = []
 
     def body(statements, after):
         for n in statements:
             if isinstance(n, FUNCTION):
+                if n.decorator_list:
+                    out.append(first_line(n))
                 after = True
             elif isinstance(n, ast.ClassDef):
                 body(n.body, True)

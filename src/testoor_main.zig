@@ -125,7 +125,7 @@ const Gd = @import("testoor_golden.zig");
 const Ev = @import("testoor_evidence.zig");
 const Gt = @import("testoor_gate.zig");
 
-const version_line = "testoor 3.5 (protocol 2; the Zig core)";
+const version_line = "testoor 3.6 (protocol 2; the Zig core)";
 
 const Mode = enum { auto, json, prose };
 
@@ -141,7 +141,7 @@ fn say(s: []const u8) void {
 }
 
 fn usage() noreturn {
-    say("usage: testoor run MANIFEST.json [--json | --prose] [--seed N] [--repeat N] [--timeout MS] [--start MS] [--ladder] [--values] [--graph GRAPH.json] [--impact IMPACT.json] [--perceptions REGISTRY.json]\n       testoor walk FOLDER [--suffix S] [--haro PATH] [--json | --prose] [--seed N] [--repeat N] [--timeout MS] [--start MS] [--ladder] [--values] [--graph GRAPH.json] [--perceptions REGISTRY.json]\n       testoor graph FILE.haro [--haro PATH] [--out FILE.json] | --lines LINES.txt [--root DIR] [--out FILE.json]\n       testoor impact GRAPH.json (--changed ID ... | --diff FILE [--root DIR] [--repo DIR]) [--tours FOLDER [--suffix S]] [--protocol 2]\n       testoor probe FOLDER [--into COPY] [--suffix S ...] [--haro PATH] [--out FILE.json]\n       testoor recall LOGBOOK.json --graph GRAPH.json [--out FILE.json]\n       testoor report LOGBOOK.json --graph GRAPH.json [--impact IMPACT.json ...] [--title T] [--stamp LINE ...] [--out FILE.md]\n       testoor mutants LOGBOOK.json --graph GRAPH.json [--root DIR] [--top N] [--max-tours K] [--sites S] [--target ID ...] [--into COPY] [--out PLAN.json]\n       testoor mutate PLAN.json [--haro PATH] [--timeout MS] [--start MS] [--out FILE.json]\n       testoor excursions GRAPH.json [--root DIR] [--class C ...] [--domain CLASS=NAME ...] [--load PATH ...] [--tour FILE.haro] [--input NAME] [--show FUNC] [--out FILE.json]\n       testoor perceptions REGISTRY.json [--today YYYY-MM-DD] [--out FILE.json]\n       testoor perceive REGISTRY.json ID --verdict yes|no|unperceived [--by NAME --said WORDS] [--date D] [--sense S] [--artefact PATH] [--act A] [--due D]\n       testoor inherit FOLDER --subject ENTRY --into COPY [--suffix S] [--library NAME]\n       testoor inherited LIBRARY_LOGBOOK.json SUBJECT_LOGBOOK.json [--out FILE.json]\n       testoor explain LOGBOOK.json --graph GRAPH.json [--root DIR] [--repo DIR] [--top N] [--out FILE.json]\n       testoor incidents STORE.jsonl [--add LOGBOOK.json [--at STAMP]] [--out FILE.json]\n       testoor map LOGBOOK.json --graph GRAPH.json [--title T] [--out FILE.svg]\n       testoor invariants GRAPH.json --rules RULES.json [--root DIR] [--class C ...] [--domain CLASS=NAME ...] [--load PATH ...] [--tour FILE.haro] [--out FILE.json]\n       testoor bind GRAPH.json \"SENTENCE\" [--top N] [--out FILE.json] | --confirm ID --by NAME --store FILE.jsonl\n       testoor draft GRAPH.json --node ID [--root DIR] [--load ENTRY] [--domain CLASS=NAME] [--out FILE.haro]\n       testoor exhaust TOUR.haro --picks N [--depth K] [--seed S] [--haro PATH] [--timeout MS] [--start MS] [--out FILE.json]\n       testoor property TOUR.haro --domain \"NAME KIND ...\" [--tries N] [--seed S] [--id ID] [--haro PATH] [--timeout MS] [--start MS] [--out FILE.json]\n       testoor golden DIR\n       testoor cases FILE.json [--haro PATH] [--twin PATH] [--courts DIR] [--language L] [--timeout MS]\n       testoor gate COURT.haro SENTENCE REFINEMENT.rfn --tours FOLDER --graph GRAPH.json --points POINTS.json [--policy SENTENCE --policy-court COURT.haro] [--option VALUE ...] [--seed N] [--haro PATH] [--out FILE.json] [--logbook FILE.json] | --again EVIDENCE.json\n       testoor varies (FILE.haro [--haro PATH] | --graph GRAPH.json --facts FACTS.json) [--logbook RUN.json] [--out FILE.json]\n       testoor version\n");
+    say("usage: testoor run MANIFEST.json [--json | --prose] [--seed N] [--repeat N] [--timeout MS] [--start MS] [--ladder] [--values] [--graph GRAPH.json] [--impact IMPACT.json] [--perceptions REGISTRY.json]\n       testoor walk FOLDER [--suffix S] [--haro PATH] [--json | --prose] [--seed N] [--repeat N] [--timeout MS] [--start MS] [--ladder] [--values] [--graph GRAPH.json] [--perceptions REGISTRY.json]\n       testoor graph FILE.haro [--haro PATH] [--out FILE.json] | --lines LINES.txt [--root DIR] [--out FILE.json]\n       testoor impact GRAPH.json (--changed ID ... | --diff FILE [--root DIR] [--repo DIR]) [--tours FOLDER [--suffix S] | --logbook RUN.json] [--list] [--protocol 2]\n       testoor probe FOLDER [--into COPY] [--suffix S ...] [--haro PATH] [--out FILE.json]\n       testoor recall LOGBOOK.json --graph GRAPH.json [--out FILE.json]\n       testoor report LOGBOOK.json --graph GRAPH.json [--impact IMPACT.json ...] [--title T] [--stamp LINE ...] [--out FILE.md]\n       testoor mutants LOGBOOK.json --graph GRAPH.json [--root DIR] [--top N] [--max-tours K] [--sites S] [--target ID ...] [--into COPY] [--out PLAN.json]\n       testoor mutate PLAN.json [--haro PATH] [--timeout MS] [--start MS] [--out FILE.json]\n       testoor excursions GRAPH.json [--root DIR] [--class C ...] [--domain CLASS=NAME ...] [--load PATH ...] [--tour FILE.haro] [--input NAME] [--show FUNC] [--out FILE.json]\n       testoor perceptions REGISTRY.json [--today YYYY-MM-DD] [--out FILE.json]\n       testoor perceive REGISTRY.json ID --verdict yes|no|unperceived [--by NAME --said WORDS] [--date D] [--sense S] [--artefact PATH] [--act A] [--due D]\n       testoor inherit FOLDER --subject ENTRY --into COPY [--suffix S] [--library NAME]\n       testoor inherited LIBRARY_LOGBOOK.json SUBJECT_LOGBOOK.json [--out FILE.json]\n       testoor explain LOGBOOK.json --graph GRAPH.json [--root DIR] [--repo DIR] [--top N] [--out FILE.json]\n       testoor incidents STORE.jsonl [--add LOGBOOK.json [--at STAMP]] [--out FILE.json]\n       testoor map LOGBOOK.json --graph GRAPH.json [--title T] [--out FILE.svg]\n       testoor invariants GRAPH.json --rules RULES.json [--root DIR] [--class C ...] [--domain CLASS=NAME ...] [--load PATH ...] [--tour FILE.haro] [--out FILE.json]\n       testoor bind GRAPH.json \"SENTENCE\" [--top N] [--out FILE.json] | --confirm ID --by NAME --store FILE.jsonl\n       testoor draft GRAPH.json --node ID [--root DIR] [--load ENTRY] [--domain CLASS=NAME] [--out FILE.haro]\n       testoor exhaust TOUR.haro --picks N [--depth K] [--seed S] [--haro PATH] [--timeout MS] [--start MS] [--out FILE.json]\n       testoor property TOUR.haro --domain \"NAME KIND ...\" [--tries N] [--seed S] [--id ID] [--haro PATH] [--timeout MS] [--start MS] [--out FILE.json]\n       testoor golden DIR\n       testoor cases FILE.json [--haro PATH] [--twin PATH] [--courts DIR] [--language L] [--timeout MS]\n       testoor gate COURT.haro SENTENCE REFINEMENT.rfn --tours FOLDER --graph GRAPH.json --points POINTS.json [--policy SENTENCE --policy-court COURT.haro] [--option VALUE ...] [--seed N] [--haro PATH] [--out FILE.json] [--logbook FILE.json] | --again EVIDENCE.json\n       testoor varies (FILE.haro [--haro PATH] | --graph GRAPH.json --facts FACTS.json) [--logbook RUN.json] [--out FILE.json]\n       testoor version\n");
     std.process.exit(2);
 }
 
@@ -542,9 +542,16 @@ fn impact(a: std.mem.Allocator, args: []const []const u8) !void {
     var diff_file: ?[]const u8 = null;
     var root_dir: []const u8 = ".";
     var repo_dir: ?[]const u8 = null;
+    var log_file: []const u8 = "";
+    var list = false;
     var i: usize = 3;
     while (i < args.len) : (i += 1) {
-        if (eq(args[i], "--changed") and i + 1 < args.len) {
+        if (eq(args[i], "--logbook") and i + 1 < args.len) {
+            log_file = args[i + 1];
+            i += 1;
+        } else if (eq(args[i], "--list")) {
+            list = true;
+        } else if (eq(args[i], "--changed") and i + 1 < args.len) {
             try changed.append(a, args[i + 1]);
             i += 1;
         } else if (eq(args[i], "--diff") and i + 1 < args.len) {
@@ -568,6 +575,7 @@ fn impact(a: std.mem.Allocator, args: []const []const u8) !void {
         } else usage();
     }
     if (changed.items.len == 0 and diff_file == null) usage();
+    if (log_file.len > 0 and tours_dir.len > 0) fail("testoor impact: --logbook names the tours, so --tours has no place beside it\n");
     const graph_text = readText(a, graph_file, 1 << 30) catch |e|
         fail(try std.fmt.allocPrint(a, "testoor impact: cannot read {s}: {s}" ++ "\n", .{ graph_file, @errorName(e) }));
     const haro_unit = eq(languageOf(a, graph_text), "haro");
@@ -619,6 +627,45 @@ fn impact(a: std.mem.Allocator, args: []const []const u8) !void {
     }
     try b.s(",\"tours\":[");
     var n_tours: usize = 0;
+    // the tours of a logbook, each with what it ran and whether its record is whole (6.25)
+    if (log_file.len > 0) {
+        const log_text = readText(a, log_file, 1 << 30) catch |e|
+            fail(try std.fmt.allocPrint(a, "testoor impact: cannot read {s}: {s}" ++ "\n", .{ log_file, @errorName(e) }));
+        const log = J.parse(a, log_text) catch fail(try std.fmt.allocPrint(a, "testoor impact: {s} is not JSON" ++ "\n", .{log_file}));
+        const no_tours: []const J.Value = &.{};
+        const tours = if (log.get("tours")) |tv| tv.items() else no_tours;
+        if (tours.len == 0) fail(try std.fmt.allocPrint(a, "testoor impact: {s} holds no tour" ++ "\n", .{log_file}));
+        for (tours) |t| {
+            const file = if (t.get("file")) |x| x.str_() else "";
+            const end = if (t.get("end")) |x| x.str_() else "";
+            const flaky = if (t.get("flaky")) |x| x.truthy() else true;
+            const watched = if (t.get("watched")) |x| x.truthy() else false;
+            if (n_tours > 0) try b.c(',');
+            n_tours += 1;
+            try b.s("{\"file\":");
+            try b.js(file);
+            try b.s(",\"at\":");
+            try b.js(try slashes(a, try std.fs.path.resolve(a, &.{ root_dir, file })));
+            try b.s(",\"whole\":");
+            try b.s(if (watched and !flaky and std.mem.startsWith(u8, end, "finished")) "true" else "false");
+            try b.s(",\"names\":[");
+            if (readText(a, try std.fs.path.join(a, &.{ root_dir, file }), 64 * 1024 * 1024)) |src| {
+                for (try tourNames(a, haro_unit, src), 0..) |nm, k| {
+                    if (k > 0) try b.c(',');
+                    try b.js(nm);
+                }
+            } else |_| {}
+            try b.s("],\"ran\":[");
+            var n_ran: usize = 0;
+            if (t.get("nodes")) |nv| for (nv.items()) |n| {
+                if (!eq(if (n.get("evidence")) |x| x.str_() else "", "observed")) continue;
+                if (n_ran > 0) try b.c(',');
+                n_ran += 1;
+                try b.js(if (n.get("id")) |x| x.str_() else "");
+            };
+            try b.s("]}");
+        }
+    }
     if (tours_dir.len > 0) {
         const found = R.discover(a, tours_dir, suffix) catch |e|
             fail(try std.fmt.allocPrint(a, "testoor impact: no such folder: {s} ({s})" ++ "\n", .{ tours_dir, @errorName(e) }));
@@ -644,12 +691,32 @@ fn impact(a: std.mem.Allocator, args: []const []const u8) !void {
     try b.s("]}");
     const record = A.impactJson(a, try b.done()) catch |e|
         fail(try std.fmt.allocPrint(a, "testoor impact: {s} is not a graph record ({s})" ++ "\n", .{ graph_file, @errorName(e) }));
-    say(record);
-    say("\n");
+    if (list) {
+        const d = try J.parse(a, record);
+        for ((d.get("selected") orelse unreachable).items()) |x| say(try std.fmt.allocPrint(a, "{s}\n", .{x.str_()}));
+    } else {
+        say(record);
+        say("\n");
+    }
     // the figures: the reach the compiler bound, then what the open nodes widen it to
     const doc = try J.parse(a, record);
     const sel = (doc.get("selected") orelse unreachable).items().len;
     var line = try std.fmt.allocPrint(a, "testoor impact: selected {d} of {d} tours", .{ sel, n_tours });
+    if (doc.get("ran")) |rv| {
+        const never = (rv.get("never_ran") orelse unreachable).items();
+        const whole = (rv.get("whole") orelse unreachable).int_();
+        const every = (rv.get("every") orelse unreachable).str_();
+        line = try std.fmt.allocPrint(a, "testoor impact: selected {d} tour(s), skipped {d}, by what the {d} recorded tours ran; {d} record(s) are whole, and the other tours are chosen by their names too; {d} node(s) changed, {d} of them run by no tour", .{
+            sel, (doc.get("skipped") orelse unreachable).items().len, n_tours, whole, (doc.get("changed") orelse unreachable).items().len, never.len,
+        });
+        if (every.len > 0) line = try std.fmt.allocPrint(a, "{s}; every tour is selected: {s}", .{ line, every });
+        if (doc.get("diff")) |dv| {
+            const out = (dv.get("outside") orelse unreachable).items().len;
+            if (out > 0) line = try std.fmt.allocPrint(a, "{s}; {d} changed file(s) are outside the program", .{ line, out });
+        }
+        std.fs.File.stderr().writeAll(try std.fmt.allocPrint(a, "{s}" ++ "\n", .{line})) catch {};
+        return;
+    }
     if (doc.get("reach")) |rv| {
         const reach = rv.items();
         const widened = (doc.get("widened") orelse unreachable).items();

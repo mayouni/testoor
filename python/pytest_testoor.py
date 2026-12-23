@@ -29,7 +29,7 @@ import threading
 
 import pytest
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 # The standard output as the process received it, taken when pytest loads the plugin (before it captures
 # anything), so that Testoor's lines reach Testoor whatever pytest does with the output of a test.
@@ -68,9 +68,12 @@ class Watcher:
     def __init__(self, is_program, sink):
         self.is_program = is_program  # a file's path -> whether its functions are the program's
         self.sink = sink              # called once with each new ID
-        self.ids = {}                 # a code object -> its ID, or None when it is not the program's
+        # (file, code object) -> its ID, or None when it is not the program's. The file is part of the key: Python
+        # holds two code objects equal when two files define the same function at the same line
+        self.ids = {}
         self.lock = threading.Lock()
         self.paused = False
+        self.partial = False          # something ran unseen: a test with the watcher stopped, another process
         self.tool = None
         self.mode = None
 
@@ -86,13 +89,14 @@ class Watcher:
         return module + "." + qual
 
     def _seen(self, code, frame):
-        ident = self.ids.get(code, False)
+        key = (code.co_filename, code)
+        ident = self.ids.get(key, False)
         if ident is False:
             ident = self._ident(code, frame)
             with self.lock:
-                if code in self.ids:
+                if key in self.ids:
                     return
-                self.ids[code] = ident
+                self.ids[key] = ident
             if ident is not None:
                 self.sink(ident)
 
@@ -122,7 +126,7 @@ class Watcher:
             self.mode = "monitoring"
         else:
             def on_call(frame, event, arg):
-                if event == "call" and not self.paused and frame.f_code not in self.ids:
+                if event == "call" and not self.paused and (frame.f_code.co_filename, frame.f_code) not in self.ids:
                     try:
                         self._seen(frame.f_code, frame)
                     except Exception:  # the watcher never breaks the program it watches
@@ -135,7 +139,7 @@ class Watcher:
 
     def pause(self):
         """Stops watching while a test that the watcher would slow runs (a test that measures time)."""
-        self.paused = True
+        self.paused = self.partial = True
         if self.mode == "monitoring":
             sys.monitoring.set_events(self.tool, 0)
 
@@ -205,6 +209,7 @@ def pytest_addoption(parser):
 class _State:
     watcher = None
     nodes_file = None
+    say = None
 
 
 _state = _State()
@@ -225,16 +230,31 @@ def _start_watching(config, early=None):
         _state.nodes_file = open(side, "a", encoding="utf-8", buffering=1)
         lock = threading.Lock()
 
-        def sink(ident):
+        def write(line):
             with lock:
-                _state.nodes_file.write("[testoor node %s]\n" % ident)
+                _state.nodes_file.write(line + "\n")
     else:
-        def sink(ident):
-            _say("[testoor node %s]" % ident)
+        write = _say
+
+    def sink(ident):
+        write("[testoor node %s]" % ident)
+
+    _state.say = write
 
     _state.watcher = Watcher(is_program, sink)
     _state.watcher.start()
+    sys.addaudithook(_process_started)
     atexit.register(_stop_watching)  # also when pytest stops before it configures (a wrong option)
+
+
+_PROCESS_EVENTS = {"subprocess.Popen", "os.system", "os.exec", "os.fork", "os.forkpty", "os.posix_spawn", "os.spawn",
+                   "os.startfile", "_winapi.CreateProcess", "pty.spawn"}
+
+
+def _process_started(event, args, events=_PROCESS_EVENTS, state=_state):
+    # what another process runs of the program is not seen here, so the record is not whole
+    if event in events and state.watcher is not None:
+        state.watcher.partial = True
 
 
 def _stop_watching():
@@ -346,7 +366,11 @@ class _Reporter:
             return  # skipped: no line, and Testoor counts a planned claim that it could not judge
         self._claim(True, name)
 
+    @pytest.hookimpl(trylast=True)
     def pytest_sessionfinish(self, session, exitstatus):
+        # the statement that lets Testoor skip this tour when a change touches nothing that it ran
+        if int(session.exitstatus) in (0, 1, 5) and _state.watcher is not None and not _state.watcher.partial:
+            _state.say("[testoor watched all]")
         # a failed test is a claim that is false, which Testoor reads; only a run that could not go on
         # (interrupted, an internal error, a wrong option) ends with a code that is not 0
         if int(session.exitstatus) in (1, 5):

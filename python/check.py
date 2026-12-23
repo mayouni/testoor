@@ -77,6 +77,8 @@ def example(watch):
     check("the test run unwatched records none of its functions, and is kept",
           not any(n.startswith("shop.limiter.") for n in limiter)
           and tours["tests/test_limiter.py"]["state"] == "kept")
+    check("a record says that it is whole, except where a test ran unwatched",
+          [bool(tours["tests/test_%s.py" % n].get("watched")) for n in ("orders", "settings", "limiter")] == [True, True, False])
     every = set().union(*(nodes(t) for t in tours.values()))
     check("every node is the program's: none from the tests, pytest or Python",
           all(n.startswith("shop.") for n in every))
@@ -103,7 +105,12 @@ def cases(watch):
           c["test_ratio[1-2-0.5]"]["state"] == "kept" and c["test_ratio[3-4-0.75]"]["state"] == "kept")
     check("the skipped test is the one claim Testoor could not judge", c["(planned claim 9)"]["state"] == "unjudged")
     check("the functions the cases ran are reached", {"calc.half", "calc.ratio"} <= nodes(t))
+    check("a run with failed tests is still a whole record", t.get("watched") is True)
+    check("two functions alike to the letter in two files are two nodes",
+          {"twin_a.twin", "twin_b.twin"} <= nodes(tours["tests/test_twins.py"]))
+    check("a test that starts another process leaves its record not whole", not tours["tests/test_process.py"].get("watched"))
     b = tours["tests/test_broken.py"]
+    check("nor is the record of a broken tour", not b.get("watched"))
     check("a file that cannot be imported is a broken tour, and says why",
           b["end"] == "broke" and any("can be collected" in k for k in claims(b)))
 
@@ -148,6 +155,15 @@ def graph():
                 f.write("diff --git a/{0} b/{0}\n--- a/{0}\n+++ b/{0}\n@@ -{1},1 +{1},1 @@\n-x = 1\n+x = 2\n".format(path, line))
             return impact("--diff", diff, "--repo", ".")
 
+        def by_run(*change):
+            said = tool(testoor(), "impact", graph_file, *change, "--logbook", book, cwd=cwd)
+            return json.loads(next(x for x in said.splitlines() if x.startswith("{")))
+
+        r = by_run("--changed", "shop.config.load_settings")
+        check("by what they ran, a function that only a fixture calls selects its test, and only it",
+              r["selected"] == ["tests/test_settings.py"] and r["ran"]["whole"] == 2)
+        r = by_run("--changed", "shop.limiter.Limiter.allow")
+        check("a test that ran unwatched is still chosen by its words", r["selected"] == ["tests/test_limiter.py"])
         r = change("shop/orders.py", 5)
         check("a changed line inside total is total's", r["changed"] == ["shop.orders.total"] and r["complete"])
         r = change("shop/routes.py", 22)

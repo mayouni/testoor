@@ -23,6 +23,7 @@ const R = @import("testoor_routes.zig");
 const Ev = @import("testoor_evidence.zig");
 const Pr = @import("testoor_property.zig");
 const D = @import("testoor_diff.zig");
+const Ran = @import("testoor_ran.zig");
 const Rc = @import("testoor_recall.zig");
 
 pub const Error = error{ BadRequest, OutOfMemory, BadOutputLine, BadJson, BadDomain };
@@ -112,6 +113,7 @@ pub fn tourFromValue(a: Allocator, v: J.Value) Error!V.Tour {
         .weather = weather.items,
         .routes = routes.items,
         .nodes = nodes.items,
+        .watched = if (v.get("watched")) |x| x.truthy() else false,
         .properties = props.items,
         .run = .{
             .end = (try field(v, "end")).str_(),
@@ -188,13 +190,23 @@ pub fn impactJson(a: Allocator, request: []const u8) Error![]u8 {
     try changed.appendSlice(a, try strings(a, req.get("changed")));
     var tours: std.ArrayList(G.TourNames) = .empty;
     var tours_at: std.ArrayList(D.Tour) = .empty;
+    var recs: std.ArrayList(Ran.Tour) = .empty;
     if (req.get("tours")) |tv| {
         for (tv.items()) |t| {
             const file = if (t.get("file")) |x| x.str_() else "";
             try tours.append(a, .{ .file = file, .names = try strings(a, t.get("names")) });
             if (t.get("at")) |x| try tours_at.append(a, .{ .file = file, .at = x.str_() });
+            // a tour of a logbook, with the ids it ran: the choice is made by them (testoor_ran.zig)
+            if (t.get("ran")) |x| try recs.append(a, .{
+                .file = file,
+                .ran = try strings(a, x),
+                .whole = if (t.get("whole")) |y| y.truthy() else false,
+                .by_names = false,
+            });
         }
     }
+    // an id the caller names may be new: nothing says that it is not
+    const named_ids = try a.dupe([]const u8, changed.items);
     // a change read from a diff (testoor_diff.zig): the ids its lines fall in join those named
     var mapping: ?D.Mapping = null;
     if (req.get("diff")) |dv| {
@@ -242,6 +254,23 @@ pub fn impactJson(a: Allocator, request: []const u8) Error![]u8 {
         im.selected = sel.items;
         im.skipped = skip.items;
         im.diff = m.summary;
+    }
+    if (recs.items.len > 0 and recs.items.len == tours.items.len) {
+        for (recs.items) |*r| for (im.selected) |x| {
+            if (std.mem.eql(u8, x, r.file)) r.by_names = true;
+        };
+        var ch = Ran.Change{ .changed = changed.items, .fresh = named_ids };
+        if (mapping) |m| {
+            ch.fresh = try std.mem.concat(a, []const u8, &.{ named_ids, m.fresh });
+            ch.every = if (m.every.len > 0) m.every else m.why;
+            ch.touched = m.summary.touched;
+            ch.gone = m.gone;
+            ch.unrecorded = m.unrecorded;
+        }
+        const c = try Ran.select(a, g, ch, recs.items);
+        im.selected = c.selected;
+        im.skipped = c.skipped;
+        im.ran = .{ .tours = recs.items.len, .whole = c.whole, .every = c.every, .never_ran = c.never_ran };
     }
     var b = T.Buf.init(a);
     try G.impactJson(&b, im);

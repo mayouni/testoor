@@ -11,7 +11,7 @@ questions about a program, including one that an AI wrote:
 |---|---|
 | Which functions did each test run? | each tour, recorded in the run's logbook |
 | Which functions does no test reach? | the functions that no tour passes through |
-| Which tests should run again after a change? | `testoor impact`: the changed function, every function that calls it, and the tests that reach them |
+| Which tests should run again after a change? | `testoor impact`: the tests that ran the changed function, from the record of a run |
 | How strong is the evidence for each function? | a grade on a ladder of six, from *named* (no test ran it) to *proved* |
 
 Testoor is one native program, and tests in any language talk to it by printing a few short lines. It comes from
@@ -28,18 +28,18 @@ Testoor is one program, with nothing else to install. Download the file for your
 
 | System | File |
 |---|---|
-| Windows, x86-64 | `testoor-3.5.0-x86_64-windows.zip` |
-| Linux, x86-64 | `testoor-3.5.0-x86_64-linux.tar.gz` |
-| Linux, ARM 64-bit | `testoor-3.5.0-aarch64-linux.tar.gz` |
-| macOS, Apple silicon | `testoor-3.5.0-aarch64-macos.tar.gz` |
-| macOS, Intel | `testoor-3.5.0-x86_64-macos.tar.gz` |
+| Windows, x86-64 | `testoor-3.6.0-x86_64-windows.zip` |
+| Linux, x86-64 | `testoor-3.6.0-x86_64-linux.tar.gz` |
+| Linux, ARM 64-bit | `testoor-3.6.0-aarch64-linux.tar.gz` |
+| macOS, Apple silicon | `testoor-3.6.0-aarch64-macos.tar.gz` |
+| macOS, Intel | `testoor-3.6.0-x86_64-macos.tar.gz` |
 
 On Linux or macOS, in a terminal (the Linux programs are static, so they run on any distribution):
 
 ```
-curl -LO https://github.com/mayouni/testoor/releases/download/v3.5.0/testoor-3.5.0-x86_64-linux.tar.gz
-tar xzf testoor-3.5.0-x86_64-linux.tar.gz
-mv testoor-3.5.0-x86_64-linux/testoor ~/.local/bin/
+curl -LO https://github.com/mayouni/testoor/releases/download/v3.6.0/testoor-3.6.0-x86_64-linux.tar.gz
+tar xzf testoor-3.6.0-x86_64-linux.tar.gz
+mv testoor-3.6.0-x86_64-linux/testoor ~/.local/bin/
 testoor version
 ```
 
@@ -49,9 +49,9 @@ On macOS, a file downloaded with `curl` runs as it is; one downloaded with a bro
 On Windows, in PowerShell:
 
 ```
-Invoke-WebRequest https://github.com/mayouni/testoor/releases/download/v3.5.0/testoor-3.5.0-x86_64-windows.zip -OutFile testoor.zip
+Invoke-WebRequest https://github.com/mayouni/testoor/releases/download/v3.6.0/testoor-3.6.0-x86_64-windows.zip -OutFile testoor.zip
 Expand-Archive testoor.zip -DestinationPath .
-.\testoor-3.5.0-x86_64-windows\testoor.exe version
+.\testoor-3.6.0-x86_64-windows\testoor.exe version
 ```
 
 Each release carries `SHA256SUMS`, the SHA-256 of every file; `sha256sum -c SHA256SUMS --ignore-missing` checks
@@ -69,7 +69,7 @@ zig-out/bin/testoor version
 ```
 
 `zig build` writes the program to `zig-out/bin/testoor`, and `testoor version` prints
-`testoor 3.5 (protocol 2; the Zig core)`. `zig build test` runs the core's 210 tests, including every golden case,
+`testoor 3.6 (protocol 2; the Zig core)`. `zig build test` runs the core's 214 tests, including every golden case,
 each compared byte for byte.
 
 ## A first run, on a program in Python
@@ -136,7 +136,7 @@ testoor run tours.json --prose --values
 | `testoor run MANIFEST.json` | starts each test that the manifest lists and judges the lines it prints |
 | `testoor graph --lines LINES.txt` | turns a language tool's lines into Testoor's graph |
 | `testoor recall LOGBOOK.json --graph GRAPH.json` | checks the graph against what the tests ran |
-| `testoor impact GRAPH.json --changed ID` or `--diff FILE` | chooses the tests to run after a change |
+| `testoor impact GRAPH.json --diff FILE --logbook RUN.json` | chooses the tests to run after a change, by what each one ran |
 | `testoor report LOGBOOK.json --graph GRAPH.json` | writes one page about a run, for those who decide |
 | `testoor map LOGBOOK.json --graph GRAPH.json` | draws the graph's files, coloured by what their tests found |
 | `testoor walk FOLDER` | runs every Haro test of a folder as tours |

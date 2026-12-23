@@ -284,7 +284,13 @@ pub const Impact = struct {
     v3: ?Widened = null,
     /// written only when the change was read from a diff (testoor_diff.zig)
     diff: ?DiffSummary = null,
+    /// written only when the tours were chosen by what they ran (testoor_ran.zig)
+    ran: ?RanSummary = null,
 };
+
+/// how many recorded tours the choice was made from, how many of their records are whole, why every tour is concerned
+/// (empty when not), and the changed ids that no tour ran
+pub const RanSummary = struct { tours: usize, whole: usize, every: []const u8, never_ran: []const []const u8 };
 
 /// what a diff held, beside the ids it named in `changed`: tours selected because their own file changed, files that are
 /// neither the unit's nor a tour, and the definitions it removed, by name
@@ -505,6 +511,17 @@ pub fn impactJson(b: *T.Buf, im: Impact) !void {
             try b.c('}');
         }
         try b.c(']');
+    }
+    if (im.ran) |r| {
+        try b.s(",\"ran\":{\"tours\":");
+        try b.int(@intCast(r.tours));
+        try b.s(",\"whole\":");
+        try b.int(@intCast(r.whole));
+        try b.s(",\"every\":");
+        try b.js(r.every);
+        try b.s(",\"never_ran\":");
+        try strArr(b, r.never_ran);
+        try b.c('}');
     }
     if (im.diff) |d| {
         try b.s(",\"diff\":{\"files\":");

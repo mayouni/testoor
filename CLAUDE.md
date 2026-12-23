@@ -24,7 +24,7 @@ on the Principal's word that day (`TESTOOR-OWNREPO-01`). Every file was byte-ide
 
 ```
 zig build              # zig-out/bin/testoor, about 11 s cold
-zig build test         # 210 tests, every golden case byte for byte, about 20 s
+zig build test         # 214 tests, every golden case byte for byte, about 20 s
 ```
 
 Run a build under the estate's memory cap (`jobcap.py`, in stzlib's `engine/tools/`). Measured 2026-12-21: peak
@@ -34,7 +34,7 @@ committed 2,167 MB.
 
 `python/pytest_testoor.py` is one file, with no dependency but pytest; `python/testoor_graph.py` is the graph tool,
 with none but Python, checked by `python python/check_graph.py` (74 checks, 1 s). The plugin's check is
-`python python/check.py`: 51 checks, `example/` and `check_cases/` run as tours by the `testoor` program, with the `sys.monitoring` watcher
+`python python/check.py`: 63 checks, `example/` and `check_cases/` run as tours by the `testoor` program, with the `sys.monitoring` watcher
 and the `sys.setprofile` one, about 11 s. A test environment with pytest 9.1.1 is named in `.central/PATHS.local.md`
 (machine-local, never in this repository). A change to the plugin runs the check before its commit.
 
