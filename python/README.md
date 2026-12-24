@@ -116,7 +116,7 @@ get the whole record.
 |---|---|
 | the inside of a function | the test files that ran it |
 | a function that no test ran | none, and the record names it under `never_ran`: it has no test |
-| a new function | the test files that ran a function that can now call it |
+| a new function | the test files that ran a function that can now call it; the record names it under `never_ran` too |
 | code outside every function, a decorator, `conftest.py`, the project's settings; a function removed, a module renamed | every test file |
 | a test file | that file |
 

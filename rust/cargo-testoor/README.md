@@ -66,7 +66,7 @@ some.json` writes a manifest of those tours only.
 |---|---|
 | the inside of a function | those that ran it |
 | a function that no test ran | none, and the record names it under `never_ran`: it has no test |
-| a new function | those that ran a function that can now call it |
+| a new function | those that ran a function that can now call it; the record names it under `never_ran` too |
 | a test, or a new test beside others | the tour it belongs to |
 | a private `use` | those that ran a function of that file |
 | a type, a constant, a `const fn`, a macro, an attribute that may rewrite a function; `Cargo.toml`, a build script | every tour |

@@ -14,7 +14,7 @@
 //!   no tour ran it, and it is not new    none: no recorded tour can meet the change (`never_ran`)
 //!   no tour ran it, and it is new        the tours that ran a function that can reach it by the graph: it may now be
 //!                                        called where another function was. New: the diff adds its definition's line, or
-//!                                        the caller named it (`--changed`) and nobody can say
+//!                                        the caller named it (`--changed`) and nobody can say. `never_ran` names it too
 //!   an id a tour ran that the graph no longer holds      the tours that ran it, whatever the diff shows (in Python a
 //!                                        definition that a diff removes concerns every test: an import of it now fails)
 //! A file's own statements, a line no node holds, and what the diff's reader says concerns every test
@@ -97,6 +97,7 @@ pub fn select(a: Allocator, g: G.Graph, ch: Change, tours: []const Tour) !Chosen
             if (!found and every.len == 0) every = try std.fmt.allocPrint(a, "{s} is a new test in a file that no recorded tour tests", .{c});
         } else if (has(g.fold, ch.fresh, c)) {
             try new_ids.append(a, c);
+            try never.append(a, c); // no recorded tour ran it either, and the record says so
         } else try never.append(a, c);
     }
     // the new functions, all at once: what can reach one of them, an open node among it
@@ -168,6 +169,8 @@ test "BY WHAT EACH TOUR RAN: a tour that ran no changed function is skipped, wha
     // n is new: the tours that ran its caller
     r = try select(a, g, .{ .changed = &.{"m.n"}, .fresh = &.{"m.n"} }, &tours);
     try expectSel(&.{"c"}, r.selected);
+    // it is still a function that no tour ran, and the record says so
+    try expectSel(&.{"m.n"}, r.never_ran);
     // new and reached by a file's own statements, or those statements changed: every tour
     r = try select(a, g, .{ .changed = &.{"m.r"}, .fresh = &.{"m.r"} }, &tours);
     try testing.expectEqual(@as(usize, 3), r.selected.len);
