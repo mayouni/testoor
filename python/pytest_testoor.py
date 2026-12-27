@@ -29,7 +29,7 @@ import threading
 
 import pytest
 
-__version__ = "0.4.0"
+__version__ = "0.5.0"
 
 # The standard output as the process received it, taken when pytest loads the plugin (before it captures
 # anything), so that Testoor's lines reach Testoor whatever pytest does with the output of a test.
@@ -76,6 +76,7 @@ class Watcher:
         self.partial = False          # something ran unseen: a test with the watcher stopped, another process
         self.tool = None
         self.mode = None
+        self.during = None            # while a rule is checked: every function that runs, met before or not
 
     optimized = _CO_OPTIMIZED  # kept here: a module's globals are emptied while Python shuts down
 
@@ -99,6 +100,14 @@ class Watcher:
                 self.ids[key] = ident
             if ident is not None:
                 self.sink(ident)
+        if ident and self.during is not None:
+            self.during.add(ident)
+
+    def gather(self):
+        """From now on, `during` gathers each function that runs, those already reported included."""
+        self.during = set()
+        if self.mode == "monitoring":
+            sys.monitoring.restart_events()
 
     def start(self, mode=None):
         mode = mode or os.environ.get("TESTOOR_WATCH") or ("monitoring" if hasattr(sys, "monitoring") else "profile")
@@ -126,7 +135,8 @@ class Watcher:
             self.mode = "monitoring"
         else:
             def on_call(frame, event, arg):
-                if event == "call" and not self.paused and (frame.f_code.co_filename, frame.f_code) not in self.ids:
+                if event == "call" and not self.paused and (
+                        self.during is not None or (frame.f_code.co_filename, frame.f_code) not in self.ids):
                     try:
                         self._seen(frame.f_code, frame)
                     except Exception:  # the watcher never breaks the program it watches
@@ -297,6 +307,7 @@ class _Reporter:
         self.config = config
         self.group = None
         self.reports = {}
+        self.rules = {}   # what the tests that state a rule found: testoor_inputs.for_all
         self.broken = []  # the files that could not be collected
         self.unwatched = list(config.getoption("testoor_unwatched")) + list(config.getini("testoor_unwatched"))
 
@@ -332,6 +343,24 @@ class _Reporter:
         ):
             _state.watcher.pause()
 
+    @pytest.hookimpl(hookwrapper=True)
+    def pytest_runtest_call(self, item):
+        if getattr(getattr(item, "obj", None), "testoor_rule", None) is None:
+            yield
+            return
+        import testoor_inputs
+        testoor_inputs.last = None
+        watcher = _state.watcher if _state.watcher is not None and not _state.watcher.paused else None
+        if watcher is not None:
+            watcher.gather()
+        yield
+        ran = set()
+        if watcher is not None:
+            ran, watcher.during = watcher.during, None
+        if testoor_inputs.last is not None and item.get_closest_marker("xfail") is None:
+            name = "_".join(item.nodeid.split("::")[-1].split())
+            self.rules[item.nodeid] = {"id": name, "nodes": sorted(ran), **testoor_inputs.last}
+
     def pytest_runtest_logfinish(self, nodeid, location):
         if _state.watcher is not None and _state.watcher.paused:
             _state.watcher.resume()
@@ -340,7 +369,16 @@ class _Reporter:
         phases = self.reports.setdefault(report.nodeid, {})
         phases[report.when] = report
         if report.when == "teardown":
-            self._judge(report.nodeid.split("::")[-1], phases)
+            rule = self.rules.pop(report.nodeid, None)
+            if rule is not None and (not rule["held"] or all(p.passed for p in phases.values())):
+                # one claim for the test: the rule, with the inputs it was checked on
+                _say("[testoor property %s]" % json.dumps(rule, ensure_ascii=False, separators=(",", ":")))
+                if not rule["held"]:
+                    crash = getattr(phases["call"].longrepr, "reprcrash", None)
+                    _say("    expected: the rule to hold for every input")
+                    _say("    got: %s" % _first_line(crash.message if crash is not None else phases["call"].longrepr))
+            else:
+                self._judge(report.nodeid.split("::")[-1], phases)
             del self.reports[report.nodeid]
 
     def _judge(self, name, phases):
@@ -526,7 +564,7 @@ def mutate(argv):
             for s in t["stops"]:
                 inside = "" if s["title"] == stem else "::" + s["title"]
                 doubtful.setdefault(t["file"], []).extend(
-                    "--deselect=%s%s::%s" % (t["file"], inside, c["claim"]) for c in s["claims"] if c["state"] == "diverged")
+                    "--deselect=%s%s::%s" % (t["file"], inside, c["claim"].removeprefix("property ")) for c in s["claims"] if c["state"] == "diverged")
     doubtful = {f: d for f, d in doubtful.items() if d}
     for f, d in doubtful.items():
         words[f] = words[f] + d

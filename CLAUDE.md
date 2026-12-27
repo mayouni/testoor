@@ -24,7 +24,7 @@ on the Principal's word that day (`TESTOOR-OWNREPO-01`). Every file was byte-ide
 
 ```
 zig build              # zig-out/bin/testoor, about 11 s cold
-zig build test         # 215 tests, every golden case byte for byte, about 20 s
+zig build test         # 216 tests, every golden case byte for byte, about 20 s
 ```
 
 Run a build under the estate's memory cap (`jobcap.py`, in stzlib's `engine/tools/`). Measured 2026-12-21: peak
@@ -35,13 +35,16 @@ committed 2,167 MB.
 `python/pytest_testoor.py` is one file, with no dependency but pytest; `python/testoor_graph.py` is the graph tool,
 with none but Python, checked by `python python/check_graph.py` (74 checks, 1 s). The plugin's check is
 `python python/check.py`: 64 checks, `example/` and `check_cases/` run as tours by the `testoor` program, with the `sys.monitoring` watcher
-and the `sys.setprofile` one, about 11 s. `python/check_mutate.py` holds the command `mutate`: 21 checks, about 17 s. A test environment with pytest 9.1.1 is named in `.central/PATHS.local.md`
+and the `sys.setprofile` one, about 11 s. `python/check_mutate.py` holds the command `mutate`: 21 checks, about 17 s. `python/check_inputs.py` holds the rules of
+`testoor_inputs.py`: 29 checks, about 8 s. A test environment with pytest 9.1.1 is named in `.central/PATHS.local.md`
 (machine-local, never in this repository). A change to the plugin runs the check before its commit.
 
 ## The Rust tool (`rust/cargo-testoor/`)
 
 A crate of its own, with four direct dependencies (`Cargo.lock` is kept). Its check is `cargo test` in that folder,
-with `TESTOOR` naming a testoor 3.7 or later: 3 tests, about 13 s once built. It marks functions in a copy of the sources that
+with `TESTOOR` naming a testoor 3.7 or later: 4 tests, about 10 s once built.
+`rust/testoor-inputs/` is a crate with no dependency, the same rules for Rust's tests: `cargo test` there, 5 tests, 1 s. It, the
+Python file and the core read one file of answers, `golden/protocol3/domains/cases.jsonl`: change none without the others. It marks functions in a copy of the sources that
 `RUSTC_WORKSPACE_WRAPPER` gives to rustc; coverage by the compiler was tried first and set aside, since Rust for
 `x86_64-pc-windows-gnu` comes without the profiler runtime.
 

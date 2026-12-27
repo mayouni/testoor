@@ -1,0 +1,19 @@
+[package]
+name = "testoor-inputs"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.74"
+license = "MIT"
+authors = ["Mansour Ayouni"]
+description = "Rules checked on many inputs: a test states what is true of every input, and Testoor's inputs are made for it."
+repository = "https://github.com/mayouni/testoor"
+readme = "README.md"
+keywords = ["testing", "property", "generator", "shrink", "testoor"]
+categories = ["development-tools::testing"]
+
+[dependencies]
+
+[dev-dependencies]
+serde_json = "1.0.157"
+
+[workspace]

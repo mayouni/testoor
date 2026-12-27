@@ -241,6 +241,32 @@ fn found(out: &str, test: &str) -> (String, String) {
     (expected.into(), if short.is_empty() { "the test failed".into() } else { short })
 }
 
+/// What the tests that state a rule found (`testoor_inputs`), in a file that this tour names: a test's name, a tab, the
+/// record. A test with one rule is that rule's claim; a test with several keeps its own claim.
+struct Rules(PathBuf);
+
+impl Rules {
+    fn new() -> Rules {
+        Rules(std::env::temp_dir().join(format!("cargo-testoor-rules-{}", std::process::id())))
+    }
+    fn of(&self, test: &str) -> Option<serde_json::Value> {
+        let text = std::fs::read_to_string(&self.0).ok()?;
+        let mut found = text.lines().filter_map(|l| l.split_once('\t')).filter(|x| x.0 == test);
+        let one = found.next()?.1;
+        if found.next().is_some() { None } else { serde_json::from_str(one).ok() }
+    }
+    fn line(&self, test: &str) -> Option<String> {
+        let text = std::fs::read_to_string(&self.0).ok()?;
+        text.lines().filter_map(|l| l.split_once('\t')).find(|x| x.0 == test).map(|x| x.1.to_string())
+    }
+}
+
+impl Drop for Rules {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_file(&self.0);
+    }
+}
+
 fn code(o: &Output) -> i32 {
     o.status.code().unwrap_or(1)
 }
@@ -261,12 +287,14 @@ pub fn run(argv: &[String]) -> i32 {
         return 0;
     };
     say(&format!("[testoor plan {}]", tests.len()));
+    let rules = Rules::new();
     let mut whole = !r.partial;
     let mut last = 0;
     let mut step = String::new();
     for now in in_lines(&tests) {
         let done = r
             .command()
+            .env("TESTOOR_RULES", &rules.0)
             .args(["--exact", "--color", "never"])
             .args(now)
             .output()
@@ -281,6 +309,16 @@ pub fn run(argv: &[String]) -> i32 {
                 step = m;
             }
             let name = t.rsplit("::").next().unwrap_or(t);
+            // a rule whose test ended as the rule did is one claim, with the inputs it was checked on
+            let held = matches!(end, Some(End::Ok));
+            if let (true, Some(line)) = (rules.of(t).is_some_and(|x| x["held"] == held) && end != Some(End::Ignored), rules.line(t)) {
+                say(&format!("[testoor property {line}]"));
+                if !held {
+                    say("    expected: the rule to hold for every input");
+                    say(&format!("    got: {}", found(&out, t).1));
+                }
+                continue;
+            }
             match end {
                 Some(End::Ok) => claim(true, name, "", ""),
                 Some(End::Failed) => {

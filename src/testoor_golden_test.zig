@@ -29,6 +29,7 @@ const X = @import("testoor_excursion.zig");
 const Pc = @import("testoor_perception.zig");
 const In = @import("testoor_inherit.zig");
 const Gd = @import("testoor_golden.zig");
+const Pr = @import("testoor_property.zig");
 
 const Allocator = std.mem.Allocator;
 
@@ -692,4 +693,25 @@ test "protocol 2: the impact record for a complete graph, an open graph and two 
     }
     std.debug.print("  protocol 2 impact: {d} expected files compared in all\n", .{compared});
     try std.testing.expectEqual(@as(usize, 0), failures);
+}
+
+test "protocol 3: the inputs of a domain and the simpler ones, as every language must give them" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const text = try readAll(a, try goldenDir(a), "protocol3/domains/cases.jsonl");
+    var lines = std.mem.splitScalar(u8, text, '\n');
+    var n: usize = 0;
+    while (lines.next()) |l| {
+        if (l.len == 0) continue;
+        n += 1;
+        const row = try J.parse(a, l);
+        const got: ?[]const u8 = Pr.op(a, row.get("request").?) catch null;
+        const want = row.get("answer").?;
+        if (want == .null) {
+            if (got != null) std.debug.print("  not refused: {s}\n", .{l});
+            try std.testing.expect(got == null);
+        } else try std.testing.expectEqualStrings(want.str_(), got orelse "(refused)");
+    }
+    try std.testing.expect(n >= 70);
 }

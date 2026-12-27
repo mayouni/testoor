@@ -72,7 +72,7 @@ zig-out/bin/testoor version
 ```
 
 `zig build` writes the program to `zig-out/bin/testoor`, and `testoor version` prints
-`testoor 3.7.2 (protocol 2; the Zig core)`. `zig build test` runs the core's 215 tests, including every golden case,
+`testoor 3.7.2 (protocol 2; the Zig core)`. `zig build test` runs the core's 216 tests, including every golden case,
 each compared byte for byte.
 
 ## A first run, on a program in Python

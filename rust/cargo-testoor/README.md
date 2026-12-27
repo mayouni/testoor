@@ -103,6 +103,12 @@ counts tests that have not ended after 20 seconds as noticing.
 
 Measured on `textwrap`, a public library: its 45 tested functions were tried in 0.8 s, and its tests noticed the 45.
 
+## A rule, checked on many inputs
+
+A test can say what is true of every input, and have the inputs made for it: the crate
+[testoor-inputs](../testoor-inputs/README.md) does it, in any project, with or without this tool. Here such a test is one claim, and
+the record keeps how many inputs held and the simplest one that fails.
+
 ## How it works
 
 The tool copies your Rust sources to `target/testoor`, puts a mark at the start of each function of the copy, and has

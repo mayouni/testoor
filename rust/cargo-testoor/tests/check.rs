@@ -27,6 +27,10 @@ fn recorded(name: &str) -> Recorded {
     let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join(name);
     let _ = std::fs::remove_dir_all(dir.join("src"));
     copy(&from, &dir);
+    // a case that uses the crate beside this one finds it from its copy too
+    let toml = std::fs::read_to_string(dir.join("Cargo.toml")).unwrap();
+    let inputs = Path::new(env!("CARGO_MANIFEST_DIR")).join("../testoor-inputs").display().to_string().replace('\\', "/");
+    std::fs::write(dir.join("Cargo.toml"), toml.replace("../../testoor-inputs", &inputs)).unwrap();
     let me = env!("CARGO_BIN_EXE_cargo-testoor");
     let (o, _) = run(&dir, me, &["testoor", "manifest", "--out", "tours.json", "--", "--offline"]);
     assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
@@ -196,4 +200,40 @@ fn would_the_tests_notice() {
     std::fs::write(r.dir.join("tours.json"), tours).unwrap();
     let (exit, _, got) = mutants(&r, &[]);
     assert!(exit == 2 && got.iter().all(|x| x.1 == "unreached"), "{got:?}");
+}
+
+#[test]
+fn rules_checked_on_many_inputs() {
+    let r = recorded("rules_case");
+    assert_eq!(r.exit, 1);
+    let tour = r.tour("money::tests");
+    assert_eq!((&tour["kept"], &tour["diverged"], &tour["unjudged"]), (&5.into(), &1.into(), &0.into()), "one claim for each test: {tour}");
+    let rules = tour["properties"].as_array().unwrap();
+    let rule = |id: &str| rules.iter().find(|p| p["id"] == id).cloned().unwrap_or(Value::Null);
+    assert_eq!(rules.len(), 3, "a test with two rules, and one that must panic, keep their own claim: {rules:?}");
+    let joins = serde_json::json!({"id": "joins", "nodes": ["money::join"], "domain": "a text 0..3 of mixed; b text 0..3 of mixed", "seed": 5, "tried": 100, "exhaustive": false, "held": true});
+    assert_eq!(rule("joins"), joins);
+    assert_eq!((&rule("a_half_is_no_more")["exhaustive"], &rule("a_half_is_no_more")["of"]), (&true.into(), &51.into()));
+    assert_eq!((&rule("adds_up")["counterexample"], &rule("adds_up")["shrinks"]), (&serde_json::json!({"xs": [-3]}), &5.into()), "as Python finds");
+    let claim = r.claim("money::tests", "property adds_up");
+    assert!(claim["got"].as_str().unwrap().starts_with("assertion `left == right` failed (left: -4, right: -3)"), "{claim}");
+    let grade = |f: &str| r.log["ladder"]["nodes"].as_array().unwrap().iter().find(|n| n["id"] == f).unwrap()["grade"].clone();
+    // the tour has a false claim, and so no function of it stands higher than observed
+    assert_eq!(grade("money::join"), "observed");
+
+    // without the false rule, each function takes the grade that its rule earns
+    let lib = r.dir.join("src/lib.rs");
+    std::fs::write(&lib, std::fs::read_to_string(&lib).unwrap().replace("x.div_euclid(2) * 2", "x + 0")).unwrap();
+    let me = env!("CARGO_BIN_EXE_cargo-testoor");
+    let (o, _) = run(&r.dir, me, &["testoor", "manifest", "--out", "tours.json", "--", "--offline"]);
+    assert!(o.status.success());
+    graph(&r.dir);
+    let (o, text) = run(&r.dir, &testoor(), &["run", "tours.json", "--json", "--ladder", "--graph", "g.json"]);
+    std::fs::write(r.dir.join("run.json"), &text).unwrap();
+    let log: Value = serde_json::from_str(&text).unwrap();
+    let grade = |f: &str| log["ladder"]["nodes"].as_array().unwrap().iter().find(|n| n["id"] == f).unwrap()["grade"].clone();
+    assert_eq!(o.status.code(), Some(0));
+    assert_eq!((grade("money::join"), grade("money::halve"), grade("money::plain")), ("generalised".into(), "exhausted".into(), "exemplified".into()));
+    let (exit, said, got) = mutants(&r, &[]);
+    assert_eq!((exit, got.len()), (0, 4), "a rule notices a function that stops: {said}");
 }

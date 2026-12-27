@@ -249,6 +249,27 @@ without a tick takes the next of the ticks `TESTOOR_SCHEDULE` names, then 1 + Ra
 walks every schedule of a Haro tour that loads nothing. Measured on the book's worker example, two kills at picked ticks,
 6 steps: 30 of 36 schedules kept, `[1, 1]` the first counterexample, in 0.8 s.
 
+### 4.8 The same rules in Python and in Rust: `for_all` (2026-12-27)
+
+`python/testoor_inputs.py` and the crate `rust/testoor-inputs` give a test written in Python or in Rust the domains of 4.1, the
+inputs of 4.2 and the shrink of 4.3 (`mayouni/testoor-campaigns`, lessons 8 and 13). Each makes them itself, so such a test runs
+without the `testoor` program.
+
+- **Held to the core.** `golden/protocol3/domains/cases.jsonl` stores the core's answers: 34 to `inputs`, 18 to `shrink`, 22
+  domains refused. A test of the core, `python/check_inputs.py` and the crate's own tests read that one file. Compared once more
+  the day they were made, on random domains: Python on 1,863, Rust on 3,021, no difference.
+- **The loop** is that of 4.7 with two bounds in place of one: `tries` from 1 to 1,000,000 (100 when nothing is said), and 1,000
+  evaluations for the shrink. The seed is 5 when nothing is said, so that a test is the same at each run; in Python, `seed="run"`
+  takes `TESTOOR_SEED`.
+- **One claim for each test.** The line of 4.4 stands in the place of the test's `ok` or `fail`, with `expected` and `got` under it
+  when the rule is false. A test that ended otherwise than its rule (a fixture that failed, `xfail`, `#[should_panic]`), or that
+  states several rules in Rust, keeps its own claim.
+- **`nodes`**, the functions that take the grade: in Python, those that ran while the rule was checked; in Rust, where a tour's tests
+  run together, those that the test names with `about`, and none when it names none.
+- **From Rust to the tour**: the crate appends `TEST<tab>RECORD` to the file that `TESTOOR_RULES` names, since Rust's runner keeps
+  what a passing test prints; `cargo testoor` names that file and writes the line.
+- **A rule that fails, then holds, on one input** ends its test with those words: it gives two answers.
+
 ## 5. The floor asks for a grade (V4)
 
 A gate can now ask for more than kept claims: that every node a change reaches stand on a grade of the ladder. This is the

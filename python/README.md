@@ -10,7 +10,8 @@ import to the last teardown. Your tests stay as they are.
 pip install "git+https://github.com/mayouni/testoor#subdirectory=python"
 ```
 
-The package is two files, the plugin `pytest_testoor.py` and the graph tool `testoor_graph.py`; copies of them on
+The package is three files, the plugin `pytest_testoor.py`, the graph tool `testoor_graph.py` and the rules of
+`testoor_inputs.py`; copies of them on
 your `PYTHONPATH` work as well. You also need the
 `testoor` program: see [Install](../README.md#install). Python 3.11 or later, pytest 7 or later.
 
@@ -150,6 +151,49 @@ It ends with 1 when a mutant survived, with 0 when none did, and with 2 when you
 `--seconds 300` starts no new mutant after five minutes. Give the same `--out` file again and the command goes on from
 where it stopped, as long as the record and the graph are the same.
 
+## A rule, checked on many inputs
+
+A test usually checks a few inputs that its author thought of. A rule says what is true of every input, and the inputs are
+made for it:
+
+```python
+from testoor_inputs import for_all
+
+@for_all("xs list 0..10 of int -5..5", tries=200)
+def test_sorting_keeps_every_item(xs):
+    assert len(my_sort(xs)) == len(xs)
+```
+
+The text names each argument and says what its values are:
+
+| Written | A value |
+|---|---|
+| `n int 0..100` | a whole number |
+| `rate dec 0..0.25 step 0.01` | an exact decimal, `decimal.Decimal` |
+| `algo one quick\|merge\|heap` | one of these texts |
+| `s text 0..12 of ascii` | a text; also of `latin`, `greek`, `hebrew`, `arabic`, `cjk`, `emoji`, `mixed`, or of `"ab "` |
+| `xs list 0..10 of int -5..5` | a list of any of these, a list included |
+| `x either int 0..9 or text 0..3 of ascii` | a value of one of several kinds |
+
+Several arguments are separated by `;`, and the test's other arguments are its fixtures, as usual: one fixture serves all the
+inputs of a test. When there are no more inputs than `tries` (100 when you say nothing), every one is tried. Otherwise the
+simplest is tried first, and the others are drawn from `seed`, the same ones at each run and on every machine.
+
+When an input breaks the rule, it is made simpler as long as the rule still fails, and the test ends with the simplest one
+found:
+
+```
+E       assert -4 == -3
+E       for_all: false for {"xs":[-3]}  (seed 5, input 2 of 200, made simpler 5 times from {"xs":[-4,-2,-2,-5,5,1]})
+```
+
+The rule runs under plain pytest. Under Testoor it is one claim, and the record keeps how many inputs held and the simplest
+one that fails. A function that the rule ran takes a higher grade in the ladder: `generalised` when the rule held on every
+input tried, and `exhausted` when every input there is was tried.
+
+The inputs and the simpler ones are those of Testoor's core, so the same text gives the same answer in Python, in
+[Rust](../rust/testoor-inputs/README.md) and in Haro.
+
 ## The examples of your documentation
 
 `manifest tests --doctest-modules shop` adds one tour for each module of the folder `shop`: the examples written in the
@@ -210,6 +254,6 @@ that small programs make or do not make. `example/` is a small shop with a route
 of the same name in two modules, a function that only a fixture runs, an application made when `conftest.py`
 imports it, and a test that measures time. `check_cases/` holds a test for each way a test can end.
 `python check_mutate.py` holds `mutate` to 21 checks on `mutate_case/`, a small library with each case that the command
-tells apart.
+tells apart. `python check_inputs.py` holds the rules to the stored answers of Testoor's core and to `inputs_case/`: 29 checks.
 
 The plugin is MIT, as Testoor is.
