@@ -1468,7 +1468,7 @@ not flaky.
 |---|---|
 | a function that some tour ran | those that ran it |
 | one that no tour ran, and that is not new | none; the record lists it in `never_ran` |
-| one that no tour ran, and that may be new (the diff adds its definition's line, or `--changed` names it) | those that ran a function of its widened reach; every tour when the reach holds a file's own statements |
+| one that no tour ran, and that may be new (the diff adds its definition's line, or `--changed` names it) | those that ran a function of its widened reach; every tour when the reach holds a file's own statements; `never_ran` lists the function too |
 | a function a tour ran that the graph no longer holds | those that ran it |
 | a file's own statements; a line that no node holds; a module renamed; a code file outside the unit | every tour |
 | in Python also: a definition removed (an import of it fails), `conftest.py`, the project's settings and dependencies | every tour |
