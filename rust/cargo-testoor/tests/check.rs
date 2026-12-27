@@ -147,3 +147,53 @@ fn forms_and_endings() {
     assert_eq!(r.after("src/lib.rs", "    n + 1", "    n + 2").len(), n, "a const fn, which the build may work out");
     assert!(r.after("src/lib.rs", "\"nested\"", "\"n\"").contains(&"tests/allocator.rs".to_string()), "a function inside another is the other's");
 }
+
+/// `mutate`: its exit code, what it printed, and the state of each function
+fn mutants(r: &Recorded, more: &[&str]) -> (i32, String, Vec<(String, String)>) {
+    let mut args = vec!["testoor", "mutate", "run.json", "--graph", "g.json", "--manifest", "tours.json", "--out", "m.json"];
+    args.extend(more);
+    let (o, said) = run(&r.dir, env!("CARGO_BIN_EXE_cargo-testoor"), &args);
+    let record: Value = serde_json::from_slice(&std::fs::read(r.dir.join("m.json")).unwrap()).unwrap();
+    let states = record["mutants"].as_array().unwrap().iter().map(|m| (m["id"].as_str().unwrap().to_string(), m["state"].as_str().unwrap().to_string())).collect();
+    (o.status.code().unwrap(), said, states)
+}
+
+#[test]
+fn would_the_tests_notice() {
+    let r = recorded("mutate_case");
+    let (exit, said, mut got) = mutants(&r, &["--timeout", "4"]);
+    got.sort();
+    let want = [
+        ("kit::Held::drop@Drop", "killed"),
+        ("kit::beside_failing", "killed"),
+        ("kit::checked", "killed"),
+        ("kit::in_a_whole_program", "killed"),
+        ("kit::on_a_thread", "survived"),
+        ("kit::only_in_failing", "unjudged"),
+        ("kit::ran_only", "survived"),
+        ("kit::refuses", "survived"),
+        ("kit::says_it_is_done", "killed"),
+        ("kit::sum", "killed"),
+    ];
+    assert_eq!(got.iter().map(|x| (x.0.as_str(), x.1.as_str())).collect::<Vec<_>>(), want, "{said}");
+    assert_eq!(exit, 1, "a mutant survived");
+    assert!(said.contains("kit::says_it_is_done") && said.contains("(the tests did not end in 4 s)"), "{said}");
+    let (exit, _, got) = mutants(&r, &["--only", "kit::checked"]);
+    assert_eq!((exit, got.len()), (0, 1), "only the functions asked for, and none survived");
+
+    // the shop, whose tests notice every function that they run
+    let r = recorded("example");
+    let (exit, said, got) = mutants(&r, &[]);
+    assert_eq!((exit, got.iter().filter(|x| x.1 == "killed").count()), (0, got.len()), "{said}");
+    assert!(got.len() >= 7, "{said}");
+
+    // programs built without the stop: the command says so, and gives no verdict
+    let text = std::fs::read_to_string(r.dir.join("run.json")).unwrap().replace("shop::", "shoq::");
+    std::fs::write(r.dir.join("run.json"), text).unwrap();
+    let graph = std::fs::read_to_string(r.dir.join("g.json")).unwrap().replace("shop::", "shoq::");
+    std::fs::write(r.dir.join("g.json"), graph).unwrap();
+    let tours = std::fs::read_to_string(r.dir.join("tours.json")).unwrap().replace("\"file\": \"shop::", "\"file\": \"shoq::");
+    std::fs::write(r.dir.join("tours.json"), tours).unwrap();
+    let (exit, _, got) = mutants(&r, &[]);
+    assert!(exit == 2 && got.iter().all(|x| x.1 == "unreached"), "{got:?}");
+}

@@ -3,6 +3,7 @@
 //!     cargo testoor manifest --out tours.json      build the tests, and write one tour for each group of them
 //!     cargo testoor graph --out program.lines.txt  the program's functions and calls, for `testoor graph --lines`
 //!     testoor run tours.json --json                run the tours
+//!     cargo testoor mutate run.json ...            stop each function that the tests ran, and see whether one notices
 //!
 //! The project's own files are never changed. The tests are built from a copy of its Rust sources, kept in
 //! `target/testoor`, in which each function begins with a mark that says, the first time it runs, that it ran; `cargo`
@@ -11,6 +12,7 @@
 
 mod build;
 mod graph;
+mod mutate;
 mod source;
 mod tour;
 
@@ -19,11 +21,14 @@ use std::process::exit;
 
 pub const USAGE: &str = "usage: cargo testoor manifest [TOUR ...] [--out FILE] [--by NAME] [--topic T] [-- CARGO ARGS]
        cargo testoor graph [--out FILE] [-- CARGO ARGS]
+       cargo testoor mutate RUN.json --graph GRAPH.json --manifest TOURS.json [--out FILE] [--only PREFIX]
+                            [--workers N] [--timeout SECONDS]
        cargo testoor version
 
   manifest  builds the tests from the marked copy and writes a Testoor manifest: one tour for each module of
             unit tests and for each file of tests/; TOUR ... keeps those tours only
   graph     writes the program's functions and calls, for `testoor graph --lines FILE`
+  mutate    stops each function that the run reached, one at a time, and says which ones no test notices
   CARGO ARGS  are given to `cargo metadata` or `cargo test`, such as --features x, -p name, --release\n";
 
 pub fn fail(why: impl std::fmt::Display) -> ! {
@@ -37,10 +42,15 @@ pub struct Args {
     pub by: String,
     pub topic: Option<String>,
     pub cargo: Vec<String>,
+    pub graph: Option<String>,
+    pub manifest: Option<String>,
+    pub only: String,
+    pub workers: usize,
+    pub timeout: f64,
 }
 
 fn args(given: &[String]) -> Args {
-    let mut a = Args { words: vec![], out: None, by: "cargo-testoor".into(), topic: None, cargo: vec![] };
+    let mut a = Args { words: vec![], out: None, by: "cargo-testoor".into(), topic: None, cargo: vec![], graph: None, manifest: None, only: String::new(), workers: 2, timeout: 60.0 };
     let mut it = given.iter();
     while let Some(x) = it.next() {
         let mut value = || it.next().cloned().unwrap_or_else(|| fail(format!("{x} needs a value\n{USAGE}")));
@@ -48,6 +58,11 @@ fn args(given: &[String]) -> Args {
             "--out" => a.out = Some(value().into()),
             "--by" => a.by = value(),
             "--topic" => a.topic = Some(value()),
+            "--graph" => a.graph = Some(value()),
+            "--manifest" => a.manifest = Some(value()),
+            "--only" => a.only = value(),
+            "--workers" => a.workers = value().parse().unwrap_or_else(|_| fail("--workers needs a number")),
+            "--timeout" => a.timeout = value().parse().ok().filter(|t| *t > 0.0 && *t < 1e6).unwrap_or_else(|| fail("--timeout needs a number of seconds")),
             "--" => {
                 a.cargo = it.cloned().collect();
                 break;
@@ -90,6 +105,7 @@ fn main() {
                 project.funcs.iter().filter(|f| f.test).count()
             );
         }
+        "mutate" => exit(mutate::run(&args(rest))),
         "tour" => exit(tour::run(rest)),
         "version" | "--version" | "-V" => println!("cargo-testoor {}", env!("CARGO_PKG_VERSION")),
         _ => {

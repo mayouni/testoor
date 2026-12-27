@@ -1537,6 +1537,23 @@ The record: `{"testoor":"mutants","kind":"python","by","of","rule","functions","
 followed by the graph's; a record with the same `of` is continued, any other is replaced. A killed mutant says that an error in
 the function is noticed; it does not say that a wrong answer is.
 
+### 6.28 Rust: would a tour notice a panic, `cargo testoor mutate` (2026-12-27)
+
+    cargo testoor mutate RUN.json --graph GRAPH.json --manifest TOURS.json [--out FILE.json] [--only PREFIX] [--workers N] [--timeout S]
+
+The question of 6.27, asked of a Rust program (`mayouni/testoor-campaigns`, lesson 11). **Nothing is built again**: the mark that
+opens each function (6.26) reads two variables. `TESTOOR_STOP` holds what the mark says, `node ID`, and that function panics at
+every call; `TESTOOR_STOPPED` names a file that the mark makes as it stops, so a run says whether it met the mutant.
+
+- The tests of each tour are run once with nothing stopped. Those that fail or are left out take no part, and a tour whose
+  other tests do not pass again without them takes none.
+- A mutant is `killed` when a test that passed fails, ends its program, or does not end in the time given (`why` says so), and
+  the function was met. Met and unnoticed is `survived`; not met is `unreached`, or `unjudged` when a test that already failed ran
+  it.
+- A run in which no function stopped was built by an earlier version: the command says so, and ends with 2.
+
+The record is that of 6.27 with `"kind":"rust"`, and without `of`: a run is short, and is made again.
+
 ## 7. Conformance
 
 Written by hand from section 2 before the code, and reproduced by the core on its first run (`zig build test-testoor`).

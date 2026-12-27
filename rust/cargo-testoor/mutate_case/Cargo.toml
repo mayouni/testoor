@@ -1,0 +1,11 @@
+[package]
+name = "kit"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[[test]]
+name = "whole"
+harness = false
+
+[workspace]

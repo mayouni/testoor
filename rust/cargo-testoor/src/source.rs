@@ -443,13 +443,17 @@ pub fn marked(p: &Project, file: usize) -> String {
 
 const MARKS: &str = r#"
 #[doc(hidden)] #[allow(warnings, clippy::all)] pub mod __testoor { extern crate std; use std::{io::Write, prelude::v1::*, sync::{Mutex, OnceLock}, fs::File};
-pub use std::sync::atomic::AtomicBool as Mark; static OUT: OnceLock<Option<Mutex<File>>> = OnceLock::new();
+pub use std::sync::atomic::AtomicBool as Mark; static OUT: OnceLock<Option<Mutex<File>>> = OnceLock::new(); static STOP: OnceLock<Option<String>> = OnceLock::new();
 std::thread_local! { static BUSY: std::cell::Cell<bool> = const { std::cell::Cell::new(false) }; }
 #[inline] pub fn ran(m: &Mark, what: &str) { if !m.load(std::sync::atomic::Ordering::Relaxed) { first(m, what) } }
 // the program may bring the allocator that this very function uses: a function met while a mark is written waits for its next call
 #[cold] fn first(m: &Mark, what: &str) { if BUSY.try_with(|b| b.replace(true)).unwrap_or(true) { return; }
-if !m.swap(true, std::sync::atomic::Ordering::Relaxed) {
+// `cargo testoor mutate` names one function, which stops here at every call
+let stop = STOP.get_or_init(|| std::env::var("TESTOOR_STOP").ok()).as_deref() == Some(what);
+if !stop && !m.swap(true, std::sync::atomic::Ordering::Relaxed) {
 let out = OUT.get_or_init(|| std::env::var_os("TESTOOR_NODES").and_then(|p| std::fs::OpenOptions::new().create(true).append(true).open(p).ok()).map(Mutex::new));
 if let Some(f) = out { let line = std::format!("[testoor {what}]\n"); let _ = f.lock().unwrap_or_else(|e| e.into_inner()).write_all(line.as_bytes()); } }
-let _ = BUSY.try_with(|b| b.set(false)); } }
+if stop { if let Some(p) = std::env::var_os("TESTOOR_STOPPED") { let _ = File::create(p); } }
+let _ = BUSY.try_with(|b| b.set(false));
+if stop { std::panic!("a mutant of testoor") } } }
 "#;

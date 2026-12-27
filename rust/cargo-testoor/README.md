@@ -75,6 +75,34 @@ Measured on two public libraries, `semver` and `bytes`: 81 changes were made to 
 test was run after each. Every tour whose results changed was among those selected. For changes inside a function of
 `semver`, 1.5 tours of 4 were selected on average, and 1.5 were affected; for `bytes`, 2.5 of 14, and 0.8 were affected.
 
+## Would your tests notice?
+
+A test can run a function and check nothing of what it does. To find such functions, stop each function that your tests
+ran, one function at a time, and see whether a test notices. Testoor calls the program with that stop a **mutant**. From
+the files of the section above, `run.json`, `program.graph.json` and `tours.json`:
+
+```
+cargo testoor mutate run.json --graph program.graph.json --manifest tours.json --out mutants.json
+```
+
+Nothing is built again: the mark that the tool puts in each function can also stop it, with a panic. For each mutant the
+command runs only the tests that reached the function, without those that were already failing, and gives one of four
+states:
+
+| State | What it says |
+|---|---|
+| `killed` | a test failed: your tests notice |
+| `survived` | every test passed, though the function stopped: it is run by a test and checked by none |
+| `unreached` | the tests did not run the function this time |
+| `unjudged` | only tests that were failing before the change ran it |
+
+A function that only a test marked `#[should_panic]` runs survives, since any panic satisfies that test; write
+`#[should_panic(expected = "...")]` to have it notice. The command ends with 1 when a mutant survived and with 0 when none
+did. `--only shop::orders` takes the functions whose name begins so, `--workers 3` tries three at once, and `--timeout 20`
+counts tests that have not ended after 20 seconds as noticing.
+
+Measured on `textwrap`, a public library: its 45 tested functions were tried in 0.8 s, and its tests noticed the 45.
+
 ## How it works
 
 The tool copies your Rust sources to `target/testoor`, puts a mark at the start of each function of the copy, and has
@@ -92,7 +120,8 @@ programs and of `tests/`.
 ## The check
 
 `cargo test` runs the tool on `example/`, a small shop, and on `check_cases/`: a `no_std` library, a program with its
-own memory allocator, files included in the source, functions written by a macro, and each way a test can end. It needs
+own memory allocator, files included in the source, functions written by a macro, and each way a test can end.
+`mutate_case/` holds each case that `mutate` tells apart. The check needs
 the `testoor` program on the `PATH`, or named by the variable `TESTOOR`.
 
 MIT, as Testoor is.

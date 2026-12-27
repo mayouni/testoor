@@ -1,8 +1,9 @@
 //! One tour: a group of a test program's tests, run, and what the program printed said in Testoor's lines.
 
-use std::io::Write;
+use std::io::{Read, Write};
 use std::path::PathBuf;
 use std::process::{Command, Output, Stdio};
+use std::time::{Duration, Instant};
 
 #[derive(Default)]
 pub struct Run {
@@ -66,6 +67,93 @@ impl Run {
         }
         Some(text.lines().filter_map(|l| l.strip_suffix(": test")).map(str::to_string).collect())
     }
+
+    /// the tests of this tour; None for a test that is a whole program of its own
+    pub fn tests(&self) -> Option<Vec<String>> {
+        let group = self.module.as_ref()?;
+        let all = self.list().unwrap_or_else(|| crate::fail(format!("{} lists no tests: build them again (`cargo testoor manifest`)", self.exe)));
+        Some(all.into_iter().filter(|t| group == "*" || module(t) == group).collect())
+    }
+
+    /// runs these tests: what the program printed, its exit code, and None when it did not end in time
+    fn timed(&self, tests: &[String], env: &[(String, String)], limit: Duration) -> Option<(String, Option<i32>)> {
+        let mut c = self.command();
+        c.env_remove("TESTOOR_NODES").envs(env.iter().map(|(k, v)| (k, v))).stdout(Stdio::piped()).stderr(Stdio::null());
+        if self.module.is_some() {
+            c.args(["--exact", "--color", "never"]).args(tests);
+        }
+        let mut child = c.spawn().unwrap_or_else(|e| crate::fail(format!("cannot start {}: {e}", self.exe)));
+        let mut out = child.stdout.take()?;
+        let reader = std::thread::spawn(move || {
+            let mut all = vec![];
+            let _ = out.read_to_end(&mut all);
+            all
+        });
+        let began = Instant::now();
+        let status = loop {
+            match child.try_wait() {
+                Ok(Some(s)) => break s,
+                _ if began.elapsed() > limit => {
+                    let _ = child.kill();
+                    let _ = child.wait();
+                    return None;
+                }
+                _ => std::thread::sleep(Duration::from_millis(5)),
+            }
+        };
+        let text = reader.join().unwrap_or_default();
+        Some((String::from_utf8_lossy(&text).into_owned(), status.code()))
+    }
+
+    /// each test with true when it passed, false when it failed or never ended, None when it was left out;
+    /// nothing at all when the program did not end in time
+    pub fn passed(&self, tests: &[String], env: &[(String, String)], limit: Duration) -> Option<Vec<(String, Option<bool>)>> {
+        let mut all = vec![];
+        for now in in_lines(tests) {
+            let (out, _) = self.timed(now, env, limit)?;
+            all.extend(endings(&out, now).into_iter().map(|(t, e)| (t.clone(), if e == Some(End::Ignored) { None } else { Some(e == Some(End::Ok)) })));
+        }
+        Some(all)
+    }
+
+    /// does one of these tests fail, and was it because they did not end in time?
+    pub fn notices(&self, tests: &Option<Vec<String>>, env: &[(String, String)], limit: Duration) -> (bool, bool) {
+        match tests {
+            None => self.timed(&[], env, limit).map_or((true, true), |(_, code)| (code != Some(0), false)),
+            Some(t) => self.passed(t, env, limit).map_or((true, true), |e| (e.iter().any(|x| x.1 != Some(true)), false)),
+        }
+    }
+}
+
+/// the tests in groups: a command line holds only so many names
+fn in_lines(tests: &[String]) -> Vec<&[String]> {
+    let mut out = vec![];
+    let mut rest = tests;
+    while !rest.is_empty() {
+        let mut size = 0;
+        let n = rest.iter().take_while(|t| { size += t.len() + 3; size < 20_000 }).count().max(1);
+        let (now, later) = rest.split_at(n);
+        out.push(now);
+        rest = later;
+    }
+    out
+}
+
+fn result(out: &str) -> bool {
+    out.lines().rev().any(|l| l.starts_with("test result: "))
+}
+
+/// how each of these tests ended, read from what the program printed; None for one that the program never ended
+fn endings<'a>(out: &str, tests: &'a [String]) -> Vec<(&'a String, Option<End>)> {
+    let ended = result(out);
+    let ends: Vec<(&str, End)> = out.lines().filter_map(ending).collect();
+    // the names after the last `failures:` are the tests that failed, whatever a test printed over its own line
+    let failed: Vec<&str> = out.rsplit_once("\nfailures:\n").map_or(vec![], |x| x.1.lines().map(str::trim).take_while(|l| !l.is_empty()).collect());
+    let one = |t: &String| {
+        let seen = ends.iter().find(|e| e.0 == t).map(|e| e.1);
+        if ended && failed.contains(&t.as_str()) { Some(End::Failed) } else { seen.or(ended.then_some(End::Ok)) }
+    };
+    tests.iter().map(|t| (t, one(t))).collect()
 }
 
 fn say(line: &str) {
@@ -160,7 +248,7 @@ fn code(o: &Output) -> i32 {
 pub fn run(argv: &[String]) -> i32 {
     let r = Run::new(argv);
     let title = if r.title.is_empty() { r.exe.clone() } else { r.title.clone() };
-    let Some(group) = r.module.clone() else {
+    let Some(tests) = r.tests() else {
         // a program of its own: its exit code is its one claim
         say("[testoor plan 1]");
         say(&format!("[testoor stop {title}]"));
@@ -172,19 +260,11 @@ pub fn run(argv: &[String]) -> i32 {
         }
         return 0;
     };
-    let tests = r.list().unwrap_or_else(|| crate::fail(format!("{} lists no tests: build them again (`cargo testoor manifest`)", r.exe)));
-    let tests: Vec<String> = tests.into_iter().filter(|t| group == "*" || module(t) == group).collect();
     say(&format!("[testoor plan {}]", tests.len()));
     let mut whole = !r.partial;
     let mut last = 0;
     let mut step = String::new();
-    // a command line holds only so many names
-    let mut rest = &tests[..];
-    while !rest.is_empty() {
-        let mut size = 0;
-        let n = rest.iter().take_while(|t| { size += t.len() + 3; size < 20_000 }).count().max(1);
-        let (now, later) = rest.split_at(n);
-        rest = later;
+    for now in in_lines(&tests) {
         let done = r
             .command()
             .args(["--exact", "--color", "never"])
@@ -193,13 +273,8 @@ pub fn run(argv: &[String]) -> i32 {
             .unwrap_or_else(|e| crate::fail(format!("cannot start {}: {e}", r.exe)));
         let out = String::from_utf8_lossy(&done.stdout).into_owned();
         let _ = std::io::stderr().write_all(&[&done.stdout[..], &done.stderr[..]].concat());
-        let ended = out.lines().rev().any(|l| l.starts_with("test result: "));
-        let ends: Vec<(&str, End)> = out.lines().filter_map(ending).collect();
-        // the names after the last `failures:` are the tests that failed, whatever a test printed over its own line
-        let failed: Vec<&str> = out.rsplit_once("\nfailures:\n").map_or(vec![], |x| x.1.lines().map(str::trim).take_while(|l| !l.is_empty()).collect());
-        for t in now {
-            let seen = ends.iter().find(|e| e.0 == t).map(|e| e.1);
-            let end = if ended && failed.contains(&t.as_str()) { Some(End::Failed) } else { seen.or(ended.then_some(End::Ok)) };
+        let ended = result(&out);
+        for (t, end) in endings(&out, now) {
             let m = if module(t).is_empty() { title.clone() } else { module(t).to_string() };
             if m != step && end.is_some_and(|e| e != End::Ignored) {
                 say(&format!("[testoor stop {m}]"));
