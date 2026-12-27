@@ -1513,6 +1513,30 @@ followed together (a diff of 14,000 lines over 42,000 edges: 1.8 s).
 after each: no tour whose results changed was left out. Four crates of Softanza's own engine: 37 tests kept, as
 `cargo test` passes them.
 
+### 6.27 Python: would a tour notice an error, `python -m pytest_testoor mutate` (2026-12-27)
+
+    python -m pytest_testoor mutate RUN.json --graph GRAPH.json [--manifest TOURS.json] [--out FILE.json] [--only PREFIX] [--workers N] [--seconds S] [--timeout S]
+
+The mutants of 6.11 change what a `return` answers, in Haro. This command asks a simpler question of a Python program:
+each function that a recorded tour ran raises an error at its first statement, one function at a time, and the tours that
+ran it are run again. It was made from the first two campaigns (`mayouni/testoor-campaigns`, lesson 1).
+
+- **The error leaves a mark**, a file in the copy, so a run whose tests pass says whether it met the error. Met and passed is
+  `survived`; without the mark the mutant is `unreached`, whatever the tests ended with.
+- **The work is done in copies of the project.** The folders that the program's modules are imported from, read from the graph's
+  ids and files, come first on the copy's path, so an installed copy of the same library is never the one that runs.
+- **An unchanged copy is run first.** When its tests do not pass, the command stops with 2 and judges no mutant.
+- **A test that failed in the record takes no part**: it would fail with any mutant. Its file runs without it, when the file
+  then passes in an unchanged copy; a file that still fails, or whose tour did not finish, takes no part. A function that only
+  such files ran is `unjudged`, as are a destructor whose error Python ignored and a body on the line of its `def`.
+- **A second form of one function gets the error too**: one for each system, or the signatures of `typing.overload`. Forms with
+  other decorators, such as a property's setter, do not.
+
+The record: `{"testoor":"mutants","kind":"python","by","of","rule","functions","tried","survived","unreached","unjudged",
+"killed","mutants":[{"id","file","line","tours","state","why"}]}`. `of` is the first 16 digits of the SHA-256 of the run's bytes
+followed by the graph's; a record with the same `of` is continued, any other is replaced. A killed mutant says that an error in
+the function is noticed; it does not say that a wrong answer is.
+
 ## 7. Conformance
 
 Written by hand from section 2 before the code, and reproduced by the core on its first run (`zig build test-testoor`).

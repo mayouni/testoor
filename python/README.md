@@ -125,6 +125,36 @@ no test started another process. Any other test file is selected every time. Fil
 program, such as data that a test reads, are listed under `outside` for you to judge. When your main branch moves on,
 record it again.
 
+## Would your tests notice?
+
+A test can run a function and check nothing of what it does. To find such functions, put an error in each function that
+your tests ran, one function at a time, and see whether a test notices. Testoor calls the program with that error a
+**mutant**. From the record and the graph of the sections above:
+
+```
+python -m pytest_testoor mutate run.json --graph program.graph.json --manifest tours.json --out mutants.json
+```
+
+The command works in copies of your project, so your own files stay as they are. For each mutant it runs only the test
+files that reached the function, without the tests that were already failing, and it gives one of four states:
+
+| State | What it says |
+|---|---|
+| `killed` | a test failed: your tests notice |
+| `survived` | every test passed, though the error was met: the function is run by a test and checked by none |
+| `unreached` | the tests did not meet the error this time |
+| `unjudged` | the command could not say, and gives the reason: a destructor whose error Python ignored; a body on the line of the function's name; a function that only failing tests ran |
+
+It ends with 1 when a mutant survived, with 0 when none did, and with 2 when your tests do not pass in an unchanged copy.
+`--workers 3` uses three copies at once, `--only shop.orders` takes the functions whose name begins so, and
+`--seconds 300` starts no new mutant after five minutes. Give the same `--out` file again and the command goes on from
+where it stopped, as long as the record and the graph are the same.
+
+## The examples of your documentation
+
+`manifest tests --doctest-modules shop` adds one tour for each module of the folder `shop`: the examples written in the
+documentation of its functions, as pytest runs them with its option of the same name.
+
 ## How a test's ending reads
 
 | The test | Testoor's claim |
@@ -179,5 +209,7 @@ then the graph of `example/`, and prints each of its 64 checks. `python check_gr
 that small programs make or do not make. `example/` is a small shop with a route served on another thread, two functions
 of the same name in two modules, a function that only a fixture runs, an application made when `conftest.py`
 imports it, and a test that measures time. `check_cases/` holds a test for each way a test can end.
+`python check_mutate.py` holds `mutate` to 21 checks on `mutate_case/`, a small library with each case that the command
+tells apart.
 
 The plugin is MIT, as Testoor is.

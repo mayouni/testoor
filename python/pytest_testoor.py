@@ -29,7 +29,7 @@ import threading
 
 import pytest
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 
 # The standard output as the process received it, taken when pytest loads the plugin (before it captures
 # anything), so that Testoor's lines reach Testoor whatever pytest does with the output of a test.
@@ -409,6 +409,8 @@ def manifest(argv):
     parser.add_argument("--unwatched", action="append", default=[], help="a pattern of the tests run unwatched")
     parser.add_argument("--pattern", action="append", default=[], help="a test file's name pattern "
                         "(default: test_*.py and *_test.py)")
+    parser.add_argument("--doctest-modules", action="append", default=[], metavar="DIR",
+                        help="a folder whose modules each get one more tour: the examples of their documentation")
     args = parser.parse_args(argv)
     paths = args.paths or (["tests"] if os.path.isdir("tests") else ["."])
     extra = [a for s in args.src for a in ("--testoor-src", s)]
@@ -417,15 +419,252 @@ def manifest(argv):
     for f in _test_files(paths, args.pattern or ["test_*.py", "*_test.py"]):
         argv_ = [args.python, "-m", "pytest", "-p", "pytest_testoor", "--testoor"] + extra + [f]
         tours.append({"file": f, "cwd": ".", "argv": argv_, "readable": 1})
+    for f in _test_files(args.doctest_modules, ["*.py"]):
+        if os.path.basename(f) != "__init__.py":
+            argv_ = [args.python, "-m", "pytest", "-p", "pytest_testoor", "--testoor"] + extra + ["--doctest-modules", f]
+            tours.append({"file": f, "cwd": ".", "argv": argv_, "readable": 1})
     record = {"run": {"by": args.by, "root": ".", "topic": args.topic}, "tours": tours}
     sys.stdout.write(json.dumps(record, indent=1) + "\n")
     return 0
+
+
+# ------------------------------------------------------------------------- would the tests notice?
+
+def _plant(text, line, mark):
+    """A Python file's text with an error as the first statement of the function that starts at `line`; the error
+    leaves the file `mark`, so that a run says whether it met it. A second form of the same function (one for each
+    system, or the signatures of typing.overload) gets the error too. A reason, in a tuple, when there is none to plant."""
+    import ast
+    lines, tree = text.split("\n"), ast.parse(text)
+    for node in ast.walk(tree):
+        for child in ast.iter_child_nodes(node):
+            child._parent = node
+    defs = [n for n in ast.walk(tree) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))]
+
+    def place(n):  # what holds a definition, and its decorators: an `if` or a `try` around it does not count
+        over = [ast.unparse(d) for d in n.decorator_list if ast.unparse(d).split(".")[-1] != "overload"]
+        while getattr(n, "_parent", None) is not None:
+            n = n._parent
+            if isinstance(n, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
+                return n, over
+        return None, over
+
+    start = next((n for n in defs if n.lineno == line), None)
+    if start is None:
+        return ("no function starts at this line",)
+    where = []
+    for n in defs:
+        if n is start or (start.name != "_" and n.name == start.name and place(n) == place(start)):
+            first = n.body[0]
+            if (isinstance(first, ast.Expr) and isinstance(first.value, ast.Constant)
+                    and isinstance(first.value.value, str) and len(n.body) > 1):
+                first = n.body[1]  # after the documentation
+            at = min([first.lineno] + [d.lineno for d in getattr(first, "decorator_list", [])])
+            if at > n.lineno and not lines[at - 1][:first.col_offset].strip():
+                where.append((at, first.col_offset))
+    if not where:
+        return ("its body is on the line of its name",)
+    for at, column in sorted(where, reverse=True):
+        lines.insert(at - 1, "%s__import__('_io').open(%r, 'w').close(); raise RuntimeError('a mutant of testoor')"
+                     % (" " * column, mark))
+    return "\n".join(lines)
+
+
+def _pytest_words(argv):
+    """The words of a tour's command that say what to run: those after `pytest`, without the plugin's own."""
+    words, skip = [], False
+    for word in argv[argv.index("pytest") + 1:]:
+        if skip:
+            skip = False
+        elif word in ("-p", "--testoor-src", "--testoor-unwatched"):
+            skip = True
+        elif word != "--testoor":
+            words.append(word)
+    return words
+
+
+def mutate(argv):
+    """Would the tests notice? Each function that the recorded run reached stops with an error, one function at a
+    time, in a copy of the project, and the tours that reached it run again."""
+    import argparse
+    import hashlib
+    import shutil
+    import subprocess
+    import tempfile
+    import time
+    from concurrent.futures import ThreadPoolExecutor
+    parser = argparse.ArgumentParser(prog="python -m pytest_testoor mutate",
+                                     description="Put an error in each function that the tests ran, one at a time, "
+                                     "and say which errors no test noticed.")
+    parser.add_argument("run", help="Testoor's record of the suite: testoor run tours.json --json")
+    parser.add_argument("--graph", required=True, help="the program's graph, as testoor graph wrote it")
+    parser.add_argument("--manifest", help="the manifest of the run, for the options of each tour (default: pytest FILE)")
+    parser.add_argument("--out", help="the record, as JSON; an earlier record of the same run is continued")
+    parser.add_argument("--only", default="", help="only the functions whose id begins so")
+    parser.add_argument("--workers", type=int, default=2, help="copies of the project at work at once (default: 2)")
+    parser.add_argument("--seconds", type=float, default=0, help="start no new mutant after so long (default: no limit)")
+    parser.add_argument("--timeout", type=float, default=180, help="seconds given to the tests of one mutant (default: 180)")
+    parser.add_argument("--python", default=sys.executable, help="the Python that runs pytest (default: this one)")
+    args = parser.parse_args(argv)
+    with open(args.run, "rb") as f:
+        run_bytes = f.read()
+    with open(args.graph, "rb") as f:
+        graph_bytes = f.read()
+    run, graph = json.loads(run_bytes), json.loads(graph_bytes)
+    of = hashlib.sha256(run_bytes + graph_bytes).hexdigest()[:16]
+    words = {t["file"]: [t["file"]] for t in run["tours"]}
+    if args.manifest:
+        with open(args.manifest, encoding="utf-8") as f:
+            words.update({t["file"]: _pytest_words(t["argv"]) for t in json.load(f)["tours"] if "pytest" in t["argv"]})
+
+    # a test that fails before any change cannot say that it noticed one: it is left out, and its file kept without it
+    sound, doubtful = set(), {}
+    for t in run["tours"]:
+        if t["end"] == "finished" and t["kept"]:
+            sound.add(t["file"])
+            stem = os.path.splitext(os.path.basename(t["file"]))[0]
+            for s in t["stops"]:
+                inside = "" if s["title"] == stem else "::" + s["title"]
+                doubtful.setdefault(t["file"], []).extend(
+                    "--deselect=%s%s::%s" % (t["file"], inside, c["claim"]) for c in s["claims"] if c["state"] == "diverged")
+    doubtful = {f: d for f, d in doubtful.items() if d}
+    for f, d in doubtful.items():
+        words[f] = words[f] + d
+    ran_by = {}
+    for tour in run["tours"]:
+        for n in tour.get("nodes", []):
+            ran_by.setdefault(n["id"] if isinstance(n, dict) else n, []).append(tour["file"])
+    owned = [n for n in graph["nodes"] if n.get("kind") != "top" and n["id"] in ran_by]
+    owned.sort(key=lambda n: (len(ran_by[n["id"]]), n["id"]))
+    rows = []
+    if args.out and os.path.exists(args.out):
+        with open(args.out, encoding="utf-8") as f:
+            before = json.load(f)
+        if before.get("of") == of:
+            rows = before["mutants"]
+    done = {m["id"] for m in rows}
+    todo = [n for n in owned if n["id"].startswith(args.only) and n["id"] not in done]
+    total = len(rows) + len(todo)
+
+    # the folders that the program's modules are imported from, such as `src`: the copy's come before any installed one
+    roots = []
+    for n in graph["nodes"]:
+        parts = n["file"].replace("\\", "/").split("/")
+        module = n["id"].split(":", 1)[-1] if n.get("kind") == "top" else n["id"]
+        for k in range(len(parts)):
+            if parts[k] and module.startswith(".".join(parts[k:]).rsplit(".py", 1)[0] + "."):
+                if "/".join(parts[:k]) not in roots:
+                    roots.append("/".join(parts[:k]))
+                break
+
+    here = os.path.realpath(".")
+    base = tempfile.mkdtemp(prefix="testoor-mutate-")
+    lock, began, queue = threading.Lock(), time.time(), iter(todo)
+
+    def environment(root):
+        paths = [os.path.join(root, r) for r in roots]
+        for p in os.environ.get("PYTHONPATH", "").split(os.pathsep):
+            if p:
+                full = os.path.realpath(p)
+                inside = full == here or full.startswith(here + os.sep)
+                paths.append(os.path.join(root, os.path.relpath(full, here)) if inside else p)
+        return dict(os.environ, PYTHONDONTWRITEBYTECODE="1", PYTHONPATH=os.pathsep.join(paths))
+
+    def tests(root, files):
+        given = []
+        for f in files:
+            given += [w for w in words[f] if w not in given]
+        return subprocess.run([args.python, "-m", "pytest", "-x", "-q", "-p", "no:cacheprovider"] + given, cwd=root,
+                              env=environment(root), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                              stderr=subprocess.STDOUT, timeout=args.timeout)
+
+    def copy(i):
+        root = os.path.join(base, "w%d" % i)
+        shutil.copytree(".", root, ignore=shutil.ignore_patterns(
+            ".git", "__pycache__", ".pytest_cache", "*.pyc", ".tox", ".nox", ".venv", "venv", "node_modules"))
+        return root
+
+    def one(root, n):
+        row = {"id": n["id"], "file": n["file"], "line": n["line"], "tours": len(ran_by[n["id"]])}
+        files = [f for f in ran_by[n["id"]] if f in sound]
+        path = os.path.join(root, n["file"])
+        if not files:
+            return dict(row, state="unjudged", why="the test files that ran it were failing before the change")
+        with open(path, "rb") as f:
+            old = f.read()
+        mark = os.path.join(root, "testoor-mutant-met")
+        new = _plant(old.decode("utf-8-sig").replace("\r\n", "\n"), n["line"], mark)
+        if isinstance(new, tuple):
+            return dict(row, state="unjudged", why=new[0])
+        with open(path, "w", encoding="utf-8", newline="\n") as f:
+            f.write(new)
+        why = ""
+        try:
+            code = tests(root, files).returncode
+        except subprocess.TimeoutExpired:
+            code, why = 1, "the tests did not end in %g s" % args.timeout
+        finally:
+            with open(path, "wb") as f:
+                f.write(old)
+        met = os.path.exists(mark)
+        if met:
+            os.remove(mark)
+        row["state"] = ("survived" if code == 0 else "killed") if met else "unreached"
+        if row["state"] == "survived" and n["id"].endswith(".__del__"):
+            row["state"], why = "unjudged", "Python ignores an error raised in __del__"
+        if row["state"] == "unreached" and any(f in doubtful for f in ran_by[n["id"]]):
+            row["state"], why = "unjudged", "only tests that were failing before the change ran it"
+        return dict(row, why=why) if why else row
+
+    def work(root):
+        while not args.seconds or time.time() - began < args.seconds:
+            with lock:
+                n = next(queue, None)
+            if n is None:
+                return
+            row = one(root, n)
+            with lock:
+                rows.append(row)
+                print("testoor mutate: mutant %d/%d %s line %d: %s%s" % (
+                    len(rows), total, row["id"], row["line"], row["state"],
+                    " (%s)" % row["why"] if row.get("why") else ""), flush=True)
+
+    try:
+        if todo:
+            first = copy(0)
+            for f in doubtful:
+                if tests(first, [f]).returncode:
+                    sound.discard(f)
+            used = [f for f in words if f in sound and any(f in ran_by[n["id"]] for n in todo)]
+            before = tests(first, used) if used else None
+            if before is not None and before.returncode:
+                sys.stderr.write(before.stdout.decode("utf-8", "replace")[-1500:] + "\ntestoor mutate: the tests do not "
+                                 "pass in a copy of the project with no change in it, so no mutant can be judged\n")
+                return 2
+            with ThreadPoolExecutor(max(1, args.workers)) as pool:
+                list(pool.map(lambda i: work(first if i == 0 else copy(i)), range(max(1, args.workers))))
+    finally:
+        shutil.rmtree(base, ignore_errors=True)
+        states = ("survived", "unreached", "unjudged", "killed")
+        count = {s: sum(m["state"] == s for m in rows) for s in states}
+        rows.sort(key=lambda m: (states.index(m["state"]), m["id"]))
+        if args.out and rows:
+            record = {"testoor": "mutants", "kind": "python", "by": "pytest-testoor " + __version__, "of": of,
+                      "rule": "each function that a tour ran stops with an error at its first statement, one at a time",
+                      "functions": len(owned), "tried": len(rows), **count, "mutants": rows}
+            with open(args.out, "w", encoding="utf-8", newline="\n") as f:
+                f.write(json.dumps(record, indent=1) + "\n")
+    print("testoor mutate: %d mutant(s) of the %d function(s) that the tours ran: %d killed, %d survived, %d unreached, "
+          "%d unjudged" % (len(rows), len(owned), count["killed"], count["survived"], count["unreached"], count["unjudged"]))
+    return 1 if count["survived"] else 0
 
 
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     if argv[:1] == ["manifest"]:
         return manifest(argv[1:])
+    if argv[:1] == ["mutate"]:
+        return mutate(argv[1:])
     if argv[:1] == ["graph"]:
         import testoor_graph
         return testoor_graph.main(argv[1:])
@@ -433,8 +672,11 @@ def main(argv=None):
         print("pytest-testoor %s" % __version__)
         return 0
     sys.stderr.write("usage: python -m pytest_testoor manifest [PATH ...] [--python EXE] [--src DIR] "
-                     "[--unwatched PATTERN] [--by NAME] [--topic T]\n       python -m pytest_testoor graph "
-                     "[SRC ...] [--root DIR] [--out FILE]\n       python -m pytest_testoor version\n")
+                     "[--unwatched PATTERN] [--by NAME] [--topic T] [--doctest-modules DIR]\n"
+                     "       python -m pytest_testoor graph [SRC ...] [--root DIR] [--out FILE]\n"
+                     "       python -m pytest_testoor mutate RUN.json --graph GRAPH.json [--manifest TOURS.json] "
+                     "[--out FILE.json] [--only PREFIX] [--workers N] [--seconds S]\n"
+                     "       python -m pytest_testoor version\n")
     return 2
 
 
