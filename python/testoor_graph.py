@@ -88,6 +88,7 @@ class Module:
         self.names = {}          # a name of the module -> what it may be
         self.stars = []          # modules whose names it takes with `*`
         self.star_ext = False
+        self.forms = {}          # the line where a second form of a function begins -> its number
         self.said = {}           # a line -> what `# testoor calls:` says there
 
 
@@ -105,14 +106,60 @@ class Class:
 class Func:
     def __init__(self, module, cls, name, qual, node):
         self.module, self.cls, self.name = module, cls, name
-        self.id = module.name + "." + qual
-        self.owner = self.id[: -len(name) - 1]
+        self.id = module.name + "." + qual        # `kit.system#2` for the second form of a function
+        self.shown = name + self.id[len(module.name + "." + qual.partition("#")[0]):]
+        self.owner = self.id[: -len(self.shown) - 1]
         self.nodes = [node]
         self.line = node.lineno  # its decorators are not its own lines: they run when the file is imported
 
 
 def first_line(node):
     return min([node.lineno] + [d.lineno for d in getattr(node, "decorator_list", [])])
+
+
+def forms(tree):
+    """The other forms of a function that is defined once for each system, or with and without a module: the line where
+    each begins, its decorators included, and its number, 2 for the second form. Two definitions are two forms when they
+    stand in two branches of one `if`, `try` or `match`, so that no run defines both; a property's setter is none."""
+    found = {}
+
+    def scope(body):
+        named = {}
+
+        def walk(statements, path):
+            for n in statements:
+                if isinstance(n, FUNCTION):
+                    named.setdefault(n.name, []).append((n, path))
+                elif isinstance(n, ast.ClassDef):
+                    scope(n.body)
+                elif isinstance(n, ast.If):
+                    walk(n.body, {**path, n: 0})
+                    walk(n.orelse, {**path, n: 1})
+                else:
+                    parts = getattr(n, "handlers", None) or getattr(n, "cases", None) or []
+                    first = {**path, n: 0} if parts else path
+                    walk(getattr(n, "body", None) or [], first)
+                    walk(getattr(n, "orelse", None) or [], first)
+                    walk(getattr(n, "finalbody", None) or [], path)
+                    for i, h in enumerate(parts, 1):
+                        walk(h.body, {**path, n: i})
+
+        walk(body, {})
+        for definitions in named.values():
+            groups = []
+            for n, path in sorted(definitions, key=lambda d: d[0].lineno):
+                for no, group in enumerate(groups, 1):
+                    if not any(k in p and p[k] != path[k] for p in group for k in path):
+                        group.append(path)
+                        break
+                else:
+                    groups.append([path])
+                    no = len(groups)
+                if no > 1:
+                    found[first_line(n)] = no
+
+    scope(tree.body)
+    return found
 
 
 def params(node):
@@ -165,6 +212,7 @@ class Program:
     def __init__(self):
         self.modules = {}
         self.funcs = {}          # ID -> Func
+        self.of = {}             # a definition -> its Func
         self.classes = []
         self.by_name = {}        # a plain name -> the functions so named
         self.kept = {}           # (module or None, name) -> functions and classes kept under a module's or a class's name
@@ -197,6 +245,7 @@ class Program:
                 if hit:
                     m.said[no] = [w for w in re.split(r"[,\s]+", hit.group(1).strip()) if w]
         for m in self.modules.values():
+            m.forms = forms(m.tree)
             self.collect(m, None, "", m.tree.body, m.names)
         for c in self.classes:
             for b in c.node.bases:
@@ -215,12 +264,14 @@ class Program:
         """The definitions of a module's or a class's body, the ones under an `if` or a `try` included."""
         for n in body:
             if isinstance(n, FUNCTION):
-                f = Func(m, cls, n.name, prefix + n.name, n)
+                no = m.forms.get(first_line(n))
+                f = Func(m, cls, n.name, prefix + n.name + ("#%d" % no if no else ""), n)
                 if f.id in self.funcs:
                     self.funcs[f.id].nodes.append(n)      # defined twice: a property's setter, an overload
                 else:
                     self.funcs[f.id] = f
                     self.by_name.setdefault(n.name, []).append(f)
+                self.of[n] = self.funcs[f.id]
                 names.setdefault(n.name, []).append(("func", self.funcs[f.id]))
             elif isinstance(n, ast.ClassDef):
                 c = Class(m, prefix + n.name, n)
@@ -521,8 +572,7 @@ class Walker(ast.NodeVisitor):
 
     def defined(self, n):
         """A function defined at import: its decorators run then, and may hand it to a library."""
-        prefix = self.cls.qual + "." if self.cls else ""
-        f = self.p.funcs[self.m.name + "." + prefix + n.name]
+        f = self.p.of[n]
         for d in n.decorator_list:
             called = isinstance(d, ast.Call)
             for kind, what in self.resolve(d.func if called else d):
@@ -951,7 +1001,7 @@ def lines(program):
 
     for m in sorted(program.modules.values(), key=lambda m: m.rel):
         out.append("FILE|" + m.rel)
-        rows = [(f.line, 1, "METHOD|%s|%s|%d" % (f.owner, f.name, f.line))
+        rows = [(f.line, 1, "METHOD|%s|%s|%d" % (f.owner, f.shown, f.line))
                 for f in program.funcs.values() if f.module is m]
         for c in program.classes:
             if c.module is m:

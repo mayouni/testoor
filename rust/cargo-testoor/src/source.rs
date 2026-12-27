@@ -13,6 +13,8 @@ pub struct Target {
     pub name: String,
     pub package_dir: PathBuf,
     pub integration: bool,
+    /// a library, whose documentation `cargo test` runs
+    pub documented: bool,
 }
 
 pub struct Metadata {
@@ -52,6 +54,8 @@ pub struct File {
     pub renamed: HashSet<String>,
     pub parsed: bool,
     pub text: String,
+    /// a file of a library whose documentation `cargo test` runs
+    pub library: bool,
     /// roots of crates, where the marks' module goes
     pub root: bool,
     /// string literals of `include_str!("x")` and its like: a line, a column, a length, and the file they name
@@ -93,7 +97,9 @@ pub fn read(m: &Metadata) -> Project {
     };
     for t in &m.targets {
         let dir = t.root.parent().unwrap_or(Path::new("")).to_path_buf();
+        let before = r.p.files.len();
         r.file(&t.root, &t.name, dir, true, t.integration);
+        r.p.files[before..].iter_mut().for_each(|f| f.library = t.documented);
     }
     r.p
 }
@@ -404,6 +410,48 @@ impl Reader {
             }
         }
     }
+}
+
+/// How many of these lines of documentation begin a block of Rust; None is a line that is no documentation.
+fn blocks<'a>(lines: impl Iterator<Item = Option<&'a str>>) -> usize {
+    let rust = |w: &str| {
+        let begins = ["edition", "ignore", "E0"].iter().any(|x| w.starts_with(x));
+        w.is_empty() || begins || ["rust", "no_run", "should_panic", "compile_fail", "standalone_crate"].contains(&w)
+    };
+    let mut n = 0;
+    let mut open: Option<&str> = None;
+    for line in lines {
+        let doc = line.map_or("", str::trim_start);
+        let fence = ["```", "~~~"].into_iter().find(|x| doc.starts_with(x));
+        match (open, fence) {
+            _ if line.is_none() => open = None,
+            (None, Some(x)) => {
+                open = Some(x);
+                n += doc.trim_start_matches(['`', '~']).split([',', ' ', '\t']).all(|w| rust(w.trim())) as usize;
+            }
+            (Some(x), Some(y)) if x == y => open = None,
+            _ => {}
+        }
+    }
+    n
+}
+
+/// How many examples of the documentation `cargo test` runs in the libraries' files: the blocks of Rust in the comments
+/// `///` and `//!`, and in a page that the documentation includes, such as the README.
+pub fn examples(p: &Project) -> usize {
+    let mut n = 0;
+    for f in p.files.iter().filter(|f| f.library) {
+        n += blocks(f.text.lines().map(|l| {
+            let t = l.trim_start();
+            t.strip_prefix("///").or(t.strip_prefix("//!"))
+        }));
+        for l in f.text.lines().filter(|l| l.trim_start().starts_with('#') && l.contains("doc")) {
+            let page = l.split_once("include_str!(\"").and_then(|x| x.1.split_once('"')).map(|x| x.0);
+            let text = page.and_then(|x| std::fs::read_to_string(f.path.parent()?.join(x)).ok());
+            n += text.map_or(0, |t| blocks(t.lines().map(Some)));
+        }
+    }
+    n
 }
 
 /// The marked copy of a file: the same lines, each function beginning with its mark.

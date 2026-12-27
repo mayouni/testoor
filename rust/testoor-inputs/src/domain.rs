@@ -43,6 +43,26 @@ fn trim(s: &str) -> &str {
     s.trim_matches(' ')
 }
 
+/// the values, separated by `;`: one that stands between the two quotes of a text's letters separates nothing
+fn parts(text: &str) -> Vec<&str> {
+    let (mut out, mut from, mut i) = (vec![], 0, 0);
+    while i < text.len() {
+        let rest = &text.as_bytes()[i..];
+        let letters = rest.starts_with(b" of \"").then(|| rest[5..].iter().position(|c| *c == b'"')).flatten();
+        if let Some(end) = letters {
+            i += 5 + end + 1;
+        } else {
+            i += 1;
+            if rest[0] == b';' {
+                out.push(&text[from..i - 1]);
+                from = i;
+            }
+        }
+    }
+    out.push(&text[from..]);
+    out
+}
+
 fn whole(s: &str) -> Read<i64> {
     s.parse().map_err(|_| format!("{s:?} is not a whole number"))
 }
@@ -367,7 +387,7 @@ impl Kind {
 impl Domain {
     pub fn read(text: &str) -> Read<Domain> {
         let mut d = Domain { names: vec![], kinds: vec![], size: None };
-        for part in text.split(';').map(trim).filter(|p| !p.is_empty()) {
+        for part in parts(text).into_iter().map(trim).filter(|p| !p.is_empty()) {
             let (name, rest) = part.split_once(' ').unwrap_or((part, ""));
             let mut letters = name.bytes();
             let begins = letters.next().is_some_and(|c| c.is_ascii_alphabetic() || c == b'_');

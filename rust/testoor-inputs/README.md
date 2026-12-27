@@ -39,7 +39,7 @@ fn sorting_keeps_every_item() {
 | `xs list 0..10 of int -5..5` | a list of any of these, a list included | `Vec` |
 | `x either int 0..9 or text 0..3 of ascii` | a value of one of several kinds | `testoor_inputs::Value` |
 
-Several values are separated by `;`.
+Several values are separated by `;`, which may also be one of the letters between two quotes: `s text 0..3 of "a;b"`.
 
 `for_all` tries 100 inputs. `Rule` says more:
 
@@ -49,6 +49,9 @@ Rule::new("a text 0..3 of mixed; b text 0..3 of mixed").tries(500).seed(7).check
 
 When there are no more inputs than tries, every one is tried: the rule is then checked on all of them. Otherwise the
 simplest is tried first, and the others are drawn from the seed, the same ones at each run and on every machine.
+
+A document, a folder or an expression is made from a list of steps, such as `steps list 0..8 of one file|folder|up`: the
+[guide for Python](../../python/README.md#a-tree-from-a-list-of-steps) shows how, and it is the same here.
 
 ## When a rule is false
 

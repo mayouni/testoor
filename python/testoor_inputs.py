@@ -15,7 +15,7 @@ The text names each argument and says what its values are:
     xs list 0..10 of int -5..5        a list of any of these, a list included
     x either int 0..9 or text 0..3 of ascii
 
-Several arguments are separated by `;`. When there are no more inputs than `tries`, every one is tried. Otherwise the
+Several arguments are separated by `;`, which may also be one of the letters between quotes. When there are no more inputs than `tries`, every one is tried. Otherwise the
 simplest is tried first, and the others are drawn from `seed`, the same ones at each run and on every machine. An input
 that fails is made simpler as long as it still fails, and the test ends with the simplest one found.
 
@@ -348,12 +348,26 @@ def _kind(text):
     return _KINDS[word](rest.strip(" "))
 
 
+def _parts(text):
+    """the arguments, separated by `;`: one that stands between the two quotes of a text's letters separates nothing"""
+    out, from_, i = [], 0, 0
+    while i < len(text):
+        if text.startswith(' of "', i) and text.find('"', i + 5) > 0:
+            i = text.find('"', i + 5) + 1
+        elif text[i] == ";":
+            out.append(text[from_:i])
+            i = from_ = i + 1
+        else:
+            i += 1
+    return out + [text[from_:]]
+
+
 class Domain:
     """The inputs that a text describes: `inputs(seed, tries)`, and `simpler(input)` for one that fails."""
 
     def __init__(self, text):
         self.text, self.names, self.kinds = text, [], []
-        for part in text.split(";"):
+        for part in _parts(text):
             if not part.strip(" "):
                 continue
             name, _, rest = part.strip(" ").partition(" ")

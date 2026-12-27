@@ -80,12 +80,19 @@ def refusals():
           "two answers" in refused(AssertionError, for_all("n int 0..0")(two_answers)))
 
 
+def recipe():
+    with open(os.path.join(HERE, "inputs_case", "tests", "test_tree.py"), encoding="utf-8") as f:
+        text = f.read()
+    with open(os.path.join(HERE, "README.md"), encoding="utf-8") as f:
+        check("the guide's recipe for a tree is the test that runs here", "```python\n" + text + "```" in f.read().replace("\r\n", "\n"))
+
+
 def suite():
     cwd = os.path.join(HERE, "inputs_case")
     env = dict(os.environ, PYTHONPATH=HERE, PYTHONDONTWRITEBYTECODE="1", PYTHONUTF8="1")
     done = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider"], cwd=cwd, env=env, capture_output=True, text=True, encoding="utf-8")
-    check("plain pytest runs the rules as tests: 9 passed, 3 failed, 1 skipped, 1 expected to fail",
-          "3 failed, 9 passed, 1 skipped, 1 xfailed" in done.stdout)
+    check("plain pytest runs the rules as tests: 10 passed, 3 failed, 1 skipped, 1 expected to fail",
+          "3 failed, 10 passed, 1 skipped, 1 xfailed" in done.stdout)
     check("a failure says the simplest input found, the seed and the first one",
           'for_all: false for {"xs":[-3]}  (seed 5, input 2 of 200, made simpler 5 times from {"xs":[-4,-2,-2,-5,5,1]})' in done.stdout)
     for watch in ["monitoring", "profile"] if hasattr(sys, "monitoring") else ["profile"]:
@@ -132,6 +139,7 @@ def suite():
 def main():
     stored()
     refusals()
+    recipe()
     suite()
     print("check_inputs: %d of %d" % (len(checked), len(checked) + len(failed)))
     return 1 if failed else 0

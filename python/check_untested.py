@@ -17,7 +17,6 @@ WANT = {
     "kit.named_not_run": "a test names it, and does not run it",
     "kit.for_a_skipped_test": "a test skipped here names it",
     "kit.on_that_system": "a form for another system",
-    "kit.console": "a form for another system",
     "kit.Whole.one": "no test names it",
     "kit.Whole.two": "no test names it",
     "kit.Part.name": "no test names it",      # `name` is a word of a test file that never speaks of Part
@@ -34,6 +33,11 @@ UNREAD = {
 }
 
 
+# the form of `console` that this system does not use, and the one that it does
+OTHER, USED = ("kit.console#2", "kit.console") if sys.platform.startswith("win") else ("kit.console", "kit.console#2")
+WANT[OTHER] = "a form for another system"
+
+
 def main():
     env = dict(os.environ, PYTHONPATH=HERE, PYTHONDONTWRITEBYTECODE="1", PYTHONUTF8="1")
     base = tempfile.mkdtemp(prefix="check-untested-")
@@ -45,8 +49,8 @@ def main():
         with open(os.path.join(root, name), "w", encoding="utf-8") as f:
             f.write(text)
 
-    def record():
-        write("tours.json", tool(sys.executable, "-m", "pytest_testoor", "manifest", "tests"))
+    def record(*more):
+        write("tours.json", tool(sys.executable, "-m", "pytest_testoor", "manifest", "tests", *more))
         write("lines.txt", tool(sys.executable, "-m", "pytest_testoor", "graph"))
         write("graph.json", tool(testoor(), "graph", "--lines", "lines.txt"))
         write("run.json", tool(testoor(), "run", "tours.json", "--graph", "graph.json", "--json"))
@@ -66,9 +70,19 @@ def main():
         check("a function that a test ran is not in the list, nor any other", set(got) == set(WANT))
         check("the class that no test runs is named first", u["classes"] == ["kit.Whole"]
               and "no test runs at all: kit.Whole (2 methods)" in said.splitlines()[1])
+        check("the form that this system uses is said",
+              [n.get("used") for n in u["nodes"] if n["id"] == OTHER] == [USED] and "(this system uses %s)" % USED in said)
         check("the test that names a function is said", "(tests/test_kit.py::test_skipped)" in said)
         check("the functions that no test names come before the others",
               [n["why"] for n in u["nodes"]] == sorted((n["why"] for n in u["nodes"]), key=list(u["counts"]).index))
+
+        whole = {n["id"] for t in record()["tours"] for n in t.get("nodes", [])}
+        with open(os.path.join(root, "beside.py"), "w", encoding="utf-8") as f:
+            f.write("def other():\n    return 1\n")
+        with open(os.path.join(root, "tests", "test_beside.py"), "w", encoding="utf-8") as f:
+            f.write("import beside\n\n\ndef test_other():\n    assert beside.other() == 1\n")
+        one = {n["id"] for t in record("--src", "kit.py")["tours"] for n in t.get("nodes", [])}
+        check("--src takes a library of one file, and no other file", one == whole and "kit.ran" in one)
 
         shutil.rmtree(os.path.join(root, "tests"))
         os.mkdir(os.path.join(root, "tests"))

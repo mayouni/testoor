@@ -15,6 +15,48 @@ import tempfile
 import testoor_graph as G
 
 CASES = {
+"a function with one form for each system is one dot for each form, and a caller may reach both": ("""
+# file: kit.py
+import sys
+if sys.platform == "win32":
+    def system(): return first()
+else:
+    def system(): return second()
+try:
+    import fast
+except ImportError:
+    def quick(): return first()
+else:
+    def quick(): return second()
+def first(): return 1
+def second(): return 2
+def asks(): return system() + quick()
+class Box:
+    @property
+    def value(self): return first()
+    @value.setter
+    def value(self, v): second()
+    if sys.version_info > (3, 12):
+        def size(self): return first()
+    elif sys.version_info > (3, 11):
+        def size(self): return second()
+    else:
+        def size(self): return asks()
+""", """
+kit.asks -> kit.system
+kit.asks -> kit.system#2
+kit.system -> kit.first
+kit.system -/> kit.second
+kit.system#2 -> kit.second
+kit.system#2 -/> kit.first
+kit.quick -> kit.first
+kit.quick#2 -> kit.second
+kit.Box.value -> kit.first
+kit.Box.value -> kit.second
+kit.Box.size -> kit.first
+kit.Box.size#2 -> kit.second
+kit.Box.size#3 -> kit.asks
+"""),
 "a call, a call through a module, and Python's own functions": ("""
 # file: shop/__init__.py
 from .orders import total as add_up

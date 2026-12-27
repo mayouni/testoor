@@ -120,8 +120,8 @@ A function's name in the record and in the graph is its path: `shop::orders::tot
 a method that a trait asks for. The graph is made from the names written in the sources, so a name that may be two
 functions is a call to both. A function written by a macro is in no graph: a change to the macro selects every tour.
 
-`cargo test` also runs the examples in your documentation comments; this tool runs the tests of the library, of the
-programs and of `tests/`.
+`cargo test` also runs the examples of your documentation. This tool runs the tests of the library, of the programs and of
+`tests/`, and `manifest` says how many examples it leaves out: `cargo test --doc` runs them.
 
 ## The check
 

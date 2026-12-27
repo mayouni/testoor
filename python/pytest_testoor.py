@@ -30,7 +30,7 @@ import threading
 
 import pytest
 
-__version__ = "0.6.0"
+__version__ = "0.7.0"
 
 # The standard output as the process received it, taken when pytest loads the plugin (before it captures
 # anything), so that Testoor's lines reach Testoor whatever pytest does with the output of a test.
@@ -88,6 +88,7 @@ class Watcher:
         self.partial = False          # something ran unseen: a test with the watcher stopped, another process
         self.tool = None
         self.mode = None
+        self.forms = {}               # a file -> its text, then what testoor_graph.forms says of it
         self.during = None            # while a rule is checked: every function that runs, met before or not
 
     optimized = _CO_OPTIMIZED  # kept here: a module's globals are emptied while Python shuts down
@@ -99,7 +100,28 @@ class Watcher:
         if "<" in qual or not self.is_program(code.co_filename):
             return None
         module = frame.f_globals.get("__name__") or os.path.splitext(os.path.basename(code.co_filename))[0]
-        return module + "." + qual
+        return module + "." + qual + self._form(code)
+
+    def _form(self, code):
+        """`#2` for the second form of a function that its file defines once for each system, as the graph names it. A file
+        is read only when it defines the name twice."""
+        file = code.co_filename
+        try:
+            held = self.forms.get(file)
+            if held is None:
+                import tokenize
+                with tokenize.open(file) as f:
+                    held = self.forms[file] = f.read()
+            if isinstance(held, str):
+                if len(re.findall(r"\bdef[ \t]+%s\b" % re.escape(code.co_name), held)) < 2:
+                    return ""
+                import ast
+                import testoor_graph
+                held = self.forms[file] = testoor_graph.forms(ast.parse(held))
+        except (OSError, SyntaxError, ValueError, ImportError):
+            held = self.forms[file] = {}
+        no = held.get(code.co_firstlineno)
+        return "#%d" % no if no else ""
 
     def _seen(self, code, frame):
         key = (code.co_filename, code)
@@ -187,7 +209,9 @@ class _ProgramFiles:
     its packages, and neither a test file nor a conftest.py."""
 
     def __init__(self, roots, test_patterns):
-        self.roots = [os.path.normcase(os.path.abspath(str(r))).rstrip("\\/") + os.sep for r in roots]
+        given = [os.path.normcase(os.path.abspath(str(r))).rstrip("\\/") for r in roots]
+        self.files = {g for g in given if os.path.isfile(g)}      # a library of one file: `--src xmltodict.py`
+        self.roots = [g + os.sep for g in given if g not in self.files]
         outside = {sys.prefix, sys.base_prefix, sys.exec_prefix}
         self.outside = [os.path.normcase(os.path.abspath(p)).rstrip("\\/") + os.sep for p in outside if p]
         self.itself = os.path.normcase(os.path.abspath(__file__))
@@ -203,7 +227,7 @@ class _ProgramFiles:
             base = os.path.basename(path)
             hit = (
                 path != self.itself
-                and any(path.startswith(r) for r in self.roots)
+                and (path in self.files or any(path.startswith(r) for r in self.roots))
                 and not any(path.startswith(o) for o in self.outside)
                 and "site-packages" not in path
                 and not any(fnmatch.fnmatch(base, os.path.normcase(p)) for p in self.patterns)
@@ -455,7 +479,7 @@ def manifest(argv):
     parser.add_argument("--python", default=sys.executable, help="the Python that runs pytest (default: this one)")
     parser.add_argument("--by", default="pytest-testoor", help="who runs the tours, as the record says")
     parser.add_argument("--topic", default=os.path.basename(os.getcwd()), help="the run's topic")
-    parser.add_argument("--src", action="append", default=[], help="a folder whose functions are the program's")
+    parser.add_argument("--src", action="append", default=[], help="a folder, or a file, whose functions are the program's")
     parser.add_argument("--unwatched", action="append", default=[], help="a pattern of the tests run unwatched")
     parser.add_argument("--pattern", action="append", default=[], help="a test file's name pattern "
                         "(default: test_*.py and *_test.py)")
@@ -787,7 +811,8 @@ def untested(argv):
              "a form for another system")
     rows = []
     for n in never:
-        names = n["id"].split(".")
+        plain = n["id"].partition("#")[0]
+        names = plain.split(".")
         own, holder = names[-1], names[-2] if len(names) > 1 else ""
         method = holder[:1].isupper() or holder[:2] in ("_" + holder[1:2].upper(),)
         dunder = own.startswith("__") and own.endswith("__")
@@ -808,8 +833,11 @@ def untested(argv):
                         named = named or "%s::%s" % (f, test)
                     else:
                         skipped = skipped or "%s::%s" % (f, test)
-        if places[n["file"]].get(n["line"]):
+        used = next((x for x in sorted(ran) if x.partition("#")[0] == plain), None)
+        if used or places[n["file"]].get(n["line"]):
             row["why"] = order[3]
+            if used:
+                row["used"] = used
         elif skipped and not named:
             row.update(why=order[2], test=skipped)
         elif named:
@@ -835,7 +863,8 @@ def untested(argv):
             print("  %s: %d" % (w, count[w]))
             for r in rows:
                 if r["why"] == w:
-                    print("    %s  %s:%d%s" % (r["id"], r["file"], r["line"], "  (%s)" % r["test"] if "test" in r else ""))
+                    print("    %s  %s:%d%s" % (r["id"], r["file"], r["line"], "  (%s)" % r["test"] if "test" in r else
+                                          "  (this system uses %s)" % r["used"] if "used" in r else ""))
     if args.out:
         with open(args.out, "w", encoding="utf-8", newline="\n") as f:
             f.write(json.dumps({"testoor": "untested", "kind": "python", "by": "pytest-testoor " + __version__,

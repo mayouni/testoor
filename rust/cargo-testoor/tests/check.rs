@@ -33,7 +33,11 @@ fn recorded(name: &str) -> Recorded {
     std::fs::write(dir.join("Cargo.toml"), toml.replace("../../testoor-inputs", &inputs)).unwrap();
     let me = env!("CARGO_BIN_EXE_cargo-testoor");
     let (o, _) = run(&dir, me, &["testoor", "manifest", "--out", "tours.json", "--", "--offline"]);
-    assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
+    let said = String::from_utf8_lossy(&o.stderr).into_owned();
+    assert!(o.status.success(), "{said}");
+    // the examples of the documentation, which cargo runs and the tours leave out, are said when there are some
+    assert_eq!(said.contains("holds 4 example(s)"), name == "rules_case", "{said}");
+    assert_eq!(said.contains("example(s)"), name == "rules_case", "{said}");
     graph(&dir);
     let (o, text) = run(&dir, &testoor(), &["run", "tours.json", "--json", "--values", "--ladder", "--graph", "g.json"]);
     std::fs::write(dir.join("run.json"), &text).unwrap();

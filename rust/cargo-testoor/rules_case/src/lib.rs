@@ -1,9 +1,21 @@
 //! Rules checked on many inputs: one that holds, one tried on every value, one that is false.
+//!
+//! ```
+//! assert_eq!(money::halve(5), 2);
+//! ```
+//!
+//! ```text
+//! no example: this is a text
+//! ```
+#![doc = include_str!("../GUIDE.md")]
 
 pub fn join(a: &str, b: &str) -> String {
     format!("{a}{b}")
 }
 
+/// ```should_panic
+/// assert_eq!(money::halve(5), 3);
+/// ```
 pub fn halve(n: u32) -> u32 {
     n / 2
 }

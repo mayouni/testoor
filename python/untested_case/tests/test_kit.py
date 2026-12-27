@@ -5,6 +5,7 @@ import pytest
 def test_ran():
     assert kit.ran() == 1
     assert kit.on_every_other() == 1
+    assert kit.console() == 1
 
 
 def test_names_it():

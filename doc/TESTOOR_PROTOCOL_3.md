@@ -113,7 +113,8 @@ with a digit, each name once.
 **Alphabets** are ordered lists of code points, so "simpler" means "earlier": `ascii` (a to z, A to Z, 0 to 9, the space, then
 the other printable ASCII signs in code order), `latin` (U+00E0 to U+00FF without U+00F7), `greek` (U+03B1 to U+03C9), `hebrew`
 (U+05D0 to U+05EA), `arabic` (U+0621 to U+064A), `cjk` (U+4E00 to U+4E9F), `emoji` (U+1F600 to U+1F64F), and `mixed`, which is
-all of them in that order. `of "..."` gives the letters themselves, in order, with no `"` and no `;` among them.
+all of them in that order. `of "..."` gives the letters themselves, in order. A `;` between the two quotes is a letter and
+separates nothing (since 2026-12-27); a domain without one is read as before.
 
 A domain's **size** is the product of its dimensions' sizes; a text dimension of B letters over k letters has k^A + ... + k^B
 values. A size above 2^53 is **unbounded**.
@@ -1583,6 +1584,17 @@ written with every control byte as `\u00XX` and U+FFFD for each byte that is no 
 valid before is written as before, byte for byte; the prose is unchanged. Found by campaign 004 (`mayouni/testoor-campaigns`,
 lesson 14), whose rule on odd characters could not be read back.
 
+### 6.31 Python: one dot for each form of a function, and a library of one file (2026-12-27, pytest-testoor 0.7.0)
+
+A function defined in two branches of one `if`, `try` or `match`, so that no run defines both, has several **forms**: one for each
+system, or with and without a module. The first one written keeps the function's name, and the others have a number,
+`kit.system#2`. The graph and the watcher take the numbers from one function, `testoor_graph.forms`, so an id of a run is an id of
+the graph. A call to the name is a call to each form. A property's setter and the signatures of an overload stand in one branch:
+they stay one dot. A change to the form of another system now selects no tour here, and the record names it under `never_ran`
+(campaign 002, lesson 10). A record made before 0.7.0 has no numbers: record the run again.
+
+`--src` and the setting `testoor_src` take a file as well as a folder (lesson 6).
+
 ### 6.30 Python: the functions that no test ran, and an unread file (2026-12-27, pytest-testoor 0.6.0)
 
     python -m pytest_testoor untested RUN.json --graph GRAPH.json [--out FILE.json]
@@ -1591,7 +1603,8 @@ The graph's functions that no tour of the record ran, each with one reason, in t
 and does not run it`; `a test skipped here names it`; `a form for another system`. A test names a function when its text holds the
 function's name, and for a method when its file holds the class's name too; for `__repr__` and its like, when it holds the
 class's. A test was skipped when its file defines it and the record holds no verdict of it. A form for another system is a
-definition under an `if` that asks for the system, or under a `try` whose handler is for ImportError. `classes` lists each class of two methods or
+definition under an `if` that asks for the system, under a `try` whose handler is for ImportError, or a form (6.31) of a function of which
+another form ran, and `used` is then that form. `classes` lists each class of two methods or
 more of which none ran. The record: `{"testoor":"untested","kind":"python","by","functions","untested","counts","classes",
 "nodes":[{"id","file","line","why","test"}]}`. It was made from campaigns 001 and 002, where the class that no test ran led to the
 defect (lesson 2).

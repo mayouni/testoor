@@ -292,10 +292,29 @@ fn parseKind(a: Allocator, name: []const u8, kind_s: []const u8, rest: []const u
     return Error.BadDomain;
 }
 
+/// the dimensions, separated by `;`: one that stands between the two quotes of a text's letters separates nothing
+fn segments(a: Allocator, text: []const u8) Error![]const []const u8 {
+    var out: std.ArrayList([]const u8) = .empty;
+    var from: usize = 0;
+    var i: usize = 0;
+    while (i < text.len) {
+        if (std.mem.startsWith(u8, text[i..], " of \"")) if (std.mem.indexOfScalar(u8, text[i + 5 ..], '"')) |end| {
+            i += 5 + end + 1;
+            continue;
+        };
+        i += 1;
+        if (text[i - 1] == ';') {
+            try out.append(a, text[from .. i - 1]);
+            from = i;
+        }
+    }
+    try out.append(a, text[from..]);
+    return out.items;
+}
+
 pub fn parse(a: Allocator, text: []const u8) Error!Domain {
     var dims: std.ArrayList(Dim) = .empty;
-    var segs = std.mem.splitScalar(u8, text, ';');
-    while (segs.next()) |s| {
+    for (try segments(a, text)) |s| {
         const seg = T.trimSp(s);
         if (seg.len == 0) continue;
         const d = try parseDim(a, seg);

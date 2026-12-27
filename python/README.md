@@ -30,7 +30,7 @@ python -m pip install --no-deps -e .
 
 `-e` keeps the library in its folder: the tests run the files that you see there, and so do Testoor's record and its
 mutants. The library also has its version, which some tests ask for. A library that needs others gets them without
-`--no-deps`. When its code is in a folder `src`, name it: `python -m pytest_testoor manifest tests --src src`.
+`--no-deps`. When its code is in a folder `src`, name it: `python -m pytest_testoor manifest tests --src src`. When it is one file, name the file: `--src xmltodict.py`.
 
 ## Run your suite with Testoor
 
@@ -127,6 +127,9 @@ The functions follow, each with its file and its line, sorted by the reason:
 | a test skipped here names it | run the tests where that one is not skipped |
 | a form for another system | run the tests on that system |
 
+A function that is defined once for each system, in two branches of an `if` or of a `try`, has one name for each form:
+`kit.system`, then `kit.system#2`. The list says which one this system uses.
+
 The reasons are read from the words of the tests, so they are leads for a person. `--out FILE.json` writes the list as JSON.
 
 ## The tests that a change concerns
@@ -218,6 +221,8 @@ Several arguments are separated by `;`, and the test's other arguments are its f
 inputs of a test. When there are no more inputs than `tries` (100 when you say nothing), every one is tried. Otherwise the
 simplest is tried first, and the others are drawn from `seed`, the same ones at each run and on every machine.
 
+The letters between two quotes may hold a `;`: `s text 0..3 of "a;b"`. An option of `one` may not.
+
 When an input breaks the rule, it is made simpler as long as the rule still fails, and the test ends with the simplest one
 found:
 
@@ -229,6 +234,46 @@ E       for_all: false for {"xs":[-3]}  (seed 5, input 2 of 200, made simpler 5 
 The rule runs under plain pytest. Under Testoor it is one claim, and the record keeps how many inputs held and the simplest
 one that fails. A function that the rule ran takes a higher grade in the ladder: `generalised` when the rule held on every
 input tried, and `exhausted` when every input there is was tried.
+
+### A tree, from a list of steps
+
+Some programs read a document, a folder or an expression: things that hold things. Describe the steps that make one, and
+build it in the test:
+
+```python
+from testoor_inputs import for_all
+
+
+def tree(steps):
+    """A list of folders and files, each folder a list too, from the steps that make it."""
+    root = []
+    open_ = [root]
+    for step in steps:
+        if step == "folder":
+            open_[-1].append([])
+            open_.append(open_[-1][-1])
+        elif step == "up" and len(open_) > 1:
+            open_.pop()
+        elif step == "file":
+            open_[-1].append("file")
+    return root
+
+
+def count(folder):
+    """the program under test"""
+    return sum(count(x) if isinstance(x, list) else 1 for x in folder)
+
+
+@for_all("steps list 0..8 of one file|folder|up", tries=500)
+def test_every_file_is_counted_once(steps):
+    assert count(tree(steps)) == steps.count("file")
+```
+
+A step that makes no sense, such as `up` at the top, does nothing, so that any list of steps makes a tree. When the rule
+is false, the list of steps is made shorter, and the tree with it.
+
+Work out from the steps what the program should answer, as `steps.count("file")` does here. A program compared with its own
+answer agrees with its mistakes.
 
 The inputs and the simpler ones are those of Testoor's core, so the same text gives the same answer in Python, in
 [Rust](../rust/testoor-inputs/README.md) and in Haro.
@@ -288,11 +333,11 @@ The watcher stops while that test runs; the functions only it reaches are not in
 ## The check
 
 `python check.py` runs `example/` and `check_cases/` as Testoor's tours, with each of the two watchers, and
-then the graph of `example/`, and prints each of its 64 checks. `python check_graph.py` holds the graph tool to 74 calls
+then the graph of `example/`, and prints each of its 64 checks. `python check_graph.py` holds the graph tool to 88 calls
 that small programs make or do not make. `example/` is a small shop with a route served on another thread, two functions
 of the same name in two modules, a function that only a fixture runs, an application made when `conftest.py`
 imports it, and a test that measures time. `check_cases/` holds a test for each way a test can end.
 `python check_mutate.py` holds `mutate` to 21 checks on `mutate_case/`, a small library with each case that the command
-tells apart. `python check_untested.py` holds `untested` and the words on an unread file to 18 checks. `python check_inputs.py` holds the rules to the stored answers of Testoor's core and to `inputs_case/`: 29 checks.
+tells apart. `python check_untested.py` holds `untested` and the words on an unread file to 20 checks. `python check_inputs.py` holds the rules to the stored answers of Testoor's core and to `inputs_case/`: 30 checks.
 
 The plugin is MIT, as Testoor is.

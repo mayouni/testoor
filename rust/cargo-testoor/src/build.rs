@@ -80,7 +80,7 @@ pub fn metadata(args: &[String]) -> Metadata {
                 name = format!("{}/{plain}", t["kind"][0].as_str().unwrap_or("bin"));
                 names.insert(name.clone());
             }
-            m.targets.push(Target { root: path(&t["src_path"]), name, package_dir: dir.clone(), integration: kind(t, "test") });
+            m.targets.push(Target { root: path(&t["src_path"]), name, package_dir: dir.clone(), integration: kind(t, "test"), documented: kind(t, "lib") && t["doctest"] == true });
         }
     }
     m
@@ -261,4 +261,8 @@ pub fn manifest(a: &Args) {
     let record = json!({"run": {"by": a.by, "root": ".", "topic": topic}, "tours": tours});
     write_out(&a.out, &(serde_json::to_string_pretty(&record).unwrap() + "\n"));
     eprintln!("cargo testoor: {n} tour(s) from {} built test program(s)", built.len());
+    let examples = source::examples(&project);
+    if examples > 0 {
+        eprintln!("cargo testoor: the documentation holds {examples} example(s), which `cargo test --doc` runs and these tours leave out");
+    }
 }
