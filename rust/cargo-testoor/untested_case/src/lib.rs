@@ -61,3 +61,15 @@ impl std::fmt::Display for Part {
         write!(f, "part")
     }
 }
+
+/// more methods of `Part`, in a module of their own: Part is a type that a test runs
+pub mod more {
+    impl super::Part {
+        pub fn three(&self) -> i32 {
+            3
+        }
+        pub fn four(&self) -> i32 {
+            4
+        }
+    }
+}

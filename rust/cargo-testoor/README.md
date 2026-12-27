@@ -100,7 +100,8 @@ line, sorted by the reason:
 | a form for another build | run the tests on that system, or with those features |
 | in an example or a program that no test starts | run it, or test what it calls |
 
-The reasons are read from the words of the tests, so they are leads for a person. A `const fn` is in no list: the compiler may
+The reasons are read from the words of the tests, so they are leads for a person. What stands behind a feature that your build
+leaves out is listed with the rest. A `const fn` is in no list: the compiler may
 work it out while it builds, and no run shows it. Give your build's options after `--`, as for `manifest`; `--out FILE.json`
 writes the list as JSON.
 

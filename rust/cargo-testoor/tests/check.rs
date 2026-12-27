@@ -259,6 +259,8 @@ fn the_functions_that_no_test_ran() {
         ("kit::Whole::one", "no test names it"),
         ("kit::Whole::two", "no test names it"),
         ("kit::Part::name", "no test names it"),
+        ("kit::more::super::Part::three", "no test names it"),
+        ("kit::more::super::Part::four", "no test names it"),
         ("kit::named_not_run", "a test names it, and does not run it"),
         ("kit::Part::fmt@std::fmt::Display", "a test names it, and does not run it"),
         ("kit::for_a_test_left_out", "a test left out here names it"),

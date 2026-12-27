@@ -109,16 +109,17 @@ pub fn run(a: &Args) {
     }
     let rows = look(&p, &ran, &tests_run);
 
-    // the types of two methods or more of which none ran
-    let mut types: BTreeMap<&str, (usize, bool)> = BTreeMap::new();
-    for f in p.funcs.iter().filter(|f| !f.test && f.owner.is_some() && !p.files[f.file].program) {
-        if let Some((t, _)) = plain(&f.id).rsplit_once("::") {
-            let x = types.entry(t).or_insert((0, false));
-            x.0 += 1;
-            x.1 |= ran.contains(&f.id);
+    // the types of two methods or more of which none ran; a type's blocks of methods may stand in several modules
+    let mut types: BTreeMap<&str, (&str, usize, bool)> = BTreeMap::new();
+    for f in p.funcs.iter().filter(|f| !f.test && !p.files[f.file].program) {
+        if let (Some(owner), Some((path, _))) = (&f.owner, plain(&f.id).rsplit_once("::")) {
+            let x = types.entry(owner).or_insert((path, 0, false));
+            x.1 += 1;
+            x.2 |= ran.contains(&f.id);
         }
     }
-    let whole: Vec<(&str, usize)> = types.into_iter().filter(|x| x.1 .0 > 1 && !x.1 .1).map(|x| (x.0, x.1 .0)).collect();
+    let mut whole: Vec<(&str, usize)> = types.into_values().filter(|x| x.1 > 1 && !x.2).map(|x| (x.0, x.1)).collect();
+    whole.sort();
 
     let count = |w: usize| rows.iter().filter(|r| r.why == w).count();
     println!("testoor untested: {} function(s) of {owned} were run by no test", rows.len());
