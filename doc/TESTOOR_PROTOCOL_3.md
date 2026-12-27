@@ -1584,6 +1584,17 @@ written with every control byte as `\u00XX` and U+FFFD for each byte that is no 
 valid before is written as before, byte for byte; the prose is unchanged. Found by campaign 004 (`mayouni/testoor-campaigns`,
 lesson 14), whose rule on odd characters could not be read back.
 
+### 6.32 Rust: the functions that no test ran (2026-12-27, cargo-testoor 0.5.0)
+
+    cargo testoor untested RUN.json [--out FILE.json] [-- CARGO ARGS]
+
+The question of 6.30, asked of a Rust project. The functions are read from the sources, as `cargo testoor graph` reads them, and
+what ran from the record's `nodes` and `tests`. The reasons, in this order: `no test names it`; `a test names it, and does not run
+it`; `a test left out here names it`; `a form for another build`, when another `cfg` form of the same function ran; `in an example or a
+program that no test starts`. A method that a trait asks for is named by a test that names its type. A `const fn` is in no record,
+and in no list. The record is that of 6.30 with `"kind":"rust"`, and `classes` holds types. A record that holds no test of the project is
+refused, with 2.
+
 ### 6.31 Python: one dot for each form of a function, and a library of one file (2026-12-27, pytest-testoor 0.7.0)
 
 A function defined in two branches of one `if`, `try` or `match`, so that no run defines both, has several **forms**: one for each

@@ -75,6 +75,35 @@ Measured on two public libraries, `semver` and `bytes`: 81 changes were made to 
 test was run after each. Every tour whose results changed was among those selected. For changes inside a function of
 `semver`, 1.5 tours of 4 were selected on average, and 1.5 were affected; for `bytes`, 2.5 of 14, and 0.8 were affected.
 
+## The functions that no test runs
+
+```
+cargo testoor untested run.json
+```
+
+For textwrap, a public library, the answer begins so:
+
+```
+testoor untested: 25 function(s) of 70 were run by no test
+  no test names it: 5
+    textwrap::fuzzing::fill_slow_path  src/fuzzing.rs:8
+```
+
+A second line names the types that no test runs at all, when there are some. The functions follow, each with its file and its
+line, sorted by the reason:
+
+| The reason | What to do |
+|---|---|
+| no test names it | begin here, and with the types of the second line |
+| a test names it, and does not run it | read that test: it may stop before the function |
+| a test left out here names it | run the tests marked `#[ignore]` |
+| a form for another build | run the tests on that system, or with those features |
+| in an example or a program that no test starts | run it, or test what it calls |
+
+The reasons are read from the words of the tests, so they are leads for a person. A `const fn` is in no list: the compiler may
+work it out while it builds, and no run shows it. Give your build's options after `--`, as for `manifest`; `--out FILE.json`
+writes the list as JSON.
+
 ## Would your tests notice?
 
 A test can run a function and check nothing of what it does. To find such functions, stop each function that your tests
@@ -127,7 +156,7 @@ functions is a call to both. A function written by a macro is in no graph: a cha
 
 `cargo test` runs the tool on `example/`, a small shop, and on `check_cases/`: a `no_std` library, a program with its
 own memory allocator, files included in the source, functions written by a macro, and each way a test can end.
-`mutate_case/` holds each case that `mutate` tells apart. The check needs
+`mutate_case/` holds each case that `mutate` tells apart, and `untested_case/` each reason that `untested` gives. The check needs
 the `testoor` program on the `PATH`, or named by the variable `TESTOOR`.
 
 MIT, as Testoor is.

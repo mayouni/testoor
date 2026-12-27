@@ -80,7 +80,7 @@ pub fn metadata(args: &[String]) -> Metadata {
                 name = format!("{}/{plain}", t["kind"][0].as_str().unwrap_or("bin"));
                 names.insert(name.clone());
             }
-            m.targets.push(Target { root: path(&t["src_path"]), name, package_dir: dir.clone(), integration: kind(t, "test"), documented: kind(t, "lib") && t["doctest"] == true });
+            m.targets.push(Target { root: path(&t["src_path"]), name, package_dir: dir.clone(), integration: kind(t, "test"), documented: kind(t, "lib") && t["doctest"] == true, program: kind(t, "bin") || kind(t, "example") });
         }
     }
     m

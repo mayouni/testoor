@@ -15,6 +15,8 @@ pub struct Target {
     pub integration: bool,
     /// a library, whose documentation `cargo test` runs
     pub documented: bool,
+    /// an example or a program
+    pub program: bool,
 }
 
 pub struct Metadata {
@@ -56,6 +58,8 @@ pub struct File {
     pub text: String,
     /// a file of a library whose documentation `cargo test` runs
     pub library: bool,
+    /// a file of an example or of a program
+    pub program: bool,
     /// roots of crates, where the marks' module goes
     pub root: bool,
     /// string literals of `include_str!("x")` and its like: a line, a column, a length, and the file they name
@@ -99,7 +103,7 @@ pub fn read(m: &Metadata) -> Project {
         let dir = t.root.parent().unwrap_or(Path::new("")).to_path_buf();
         let before = r.p.files.len();
         r.file(&t.root, &t.name, dir, true, t.integration);
-        r.p.files[before..].iter_mut().for_each(|f| f.library = t.documented);
+        r.p.files[before..].iter_mut().for_each(|f| (f.library, f.program) = (t.documented, t.program));
     }
     r.p
 }

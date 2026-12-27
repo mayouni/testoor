@@ -42,7 +42,7 @@ and the `sys.setprofile` one, about 11 s. `python/check_mutate.py` holds the com
 ## The Rust tool (`rust/cargo-testoor/`)
 
 A crate of its own, with four direct dependencies (`Cargo.lock` is kept). Its check is `cargo test` in that folder,
-with `TESTOOR` naming a testoor 3.7 or later: 4 tests, about 10 s once built.
+with `TESTOOR` naming a testoor 3.7 or later: 5 tests, about 12 s once built.
 `rust/testoor-inputs/` is a crate with no dependency, the same rules for Rust's tests: `cargo test` there, 5 tests, 1 s. It, the
 Python file and the core read one file of answers, `golden/protocol3/domains/cases.jsonl`: change none without the others. It marks functions in a copy of the sources that
 `RUSTC_WORKSPACE_WRAPPER` gives to rustc; coverage by the compiler was tried first and set aside, since Rust for

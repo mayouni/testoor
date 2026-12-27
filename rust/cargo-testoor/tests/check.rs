@@ -241,3 +241,35 @@ fn rules_checked_on_many_inputs() {
     let (exit, said, got) = mutants(&r, &[]);
     assert_eq!((exit, got.len()), (0, 4), "a rule notices a function that stops: {said}");
 }
+
+#[test]
+fn the_functions_that_no_test_ran() {
+    let r = recorded("untested_case");
+    assert_eq!(r.exit, 0);
+    let me = env!("CARGO_BIN_EXE_cargo-testoor");
+    let (o, said) = run(&r.dir, me, &["testoor", "untested", "run.json", "--out", "u.json", "--", "--offline"]);
+    assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
+    let u: Value = serde_json::from_slice(&std::fs::read(r.dir.join("u.json")).unwrap()).unwrap();
+    let got: Vec<(&str, &str)> = u["nodes"].as_array().unwrap().iter().map(|n| (n["id"].as_str().unwrap(), n["why"].as_str().unwrap())).collect();
+    // the form of `system` that this build does not hold, and the one that it does
+    let forms = ["kit::system", "kit::system#cfg(not(windows))"];
+    let (other, used) = if cfg!(windows) { (forms[1], forms[0]) } else { (forms[0], forms[1]) };
+    let want = [
+        ("kit::no_test_names_it", "no test names it"),
+        ("kit::Whole::one", "no test names it"),
+        ("kit::Whole::two", "no test names it"),
+        ("kit::Part::name", "no test names it"),
+        ("kit::named_not_run", "a test names it, and does not run it"),
+        ("kit::Part::fmt@std::fmt::Display", "a test names it, and does not run it"),
+        ("kit::for_a_test_left_out", "a test left out here names it"),
+        (other, "a form for another build"),
+        ("show::main", "in an example or a program that no test starts"),
+    ];
+    assert_eq!(got, want, "{said}");
+    assert_eq!(u["classes"], serde_json::json!(["kit::Whole"]));
+    assert!(said.lines().nth(1).unwrap().ends_with("no test runs at all: kit::Whole (2 methods)"), "{said}");
+    assert!(said.contains(&format!("(this build uses {used})")) && said.contains("::left_out)"), "{said}");
+    // the record of another project is refused
+    std::fs::write(r.dir.join("run.json"), "{\"tours\":[]}").unwrap();
+    assert_eq!(run(&r.dir, me, &["testoor", "untested", "run.json", "--", "--offline"]).0.status.code(), Some(2));
+}
