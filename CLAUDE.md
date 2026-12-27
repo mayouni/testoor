@@ -24,7 +24,7 @@ on the Principal's word that day (`TESTOOR-OWNREPO-01`). Every file was byte-ide
 
 ```
 zig build              # zig-out/bin/testoor, about 11 s cold
-zig build test         # 216 tests, every golden case byte for byte, about 20 s
+zig build test         # 217 tests, every golden case byte for byte, about 20 s
 ```
 
 Run a build under the estate's memory cap (`jobcap.py`, in stzlib's `engine/tools/`). Measured 2026-12-21: peak

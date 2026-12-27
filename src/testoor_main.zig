@@ -125,7 +125,7 @@ const Gd = @import("testoor_golden.zig");
 const Ev = @import("testoor_evidence.zig");
 const Gt = @import("testoor_gate.zig");
 
-const version_line = "testoor 3.7.2 (protocol 2; the Zig core)";
+const version_line = "testoor 3.7.3 (protocol 2; the Zig core)";
 
 const Mode = enum { auto, json, prose };
 

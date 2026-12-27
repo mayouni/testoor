@@ -218,17 +218,35 @@ pub const Buf = struct {
     pub fn num(self: *Buf, v: f64) !void {
         try self.s(try fmtNum(self.a, v));
     }
-    /// a JSON string: quotes and the five escapes
+    /// a JSON string, which any JSON reader takes whatever the text holds: the five escapes, every other control byte as
+    /// `\u00XX`, and U+FFFD for each byte that is no part of a UTF-8 character (a test prints what it will)
     pub fn js(self: *Buf, str: []const u8) !void {
         try self.c('"');
-        for (str) |ch| switch (ch) {
-            '\\' => try self.s("\\\\"),
-            '"' => try self.s("\\\""),
-            '\t' => try self.s("\\t"),
-            '\n' => try self.s("\\n"),
-            '\r' => try self.s("\\r"),
-            else => try self.c(ch),
-        };
+        var i: usize = 0;
+        while (i < str.len) {
+            const ch = str[i];
+            const n: usize = if (ch < 0x80) 1 else std.unicode.utf8ByteSequenceLength(ch) catch 0;
+            if (n == 0 or i + n > str.len or (n > 1 and !std.unicode.utf8ValidateSlice(str[i .. i + n]))) {
+                try self.s("\u{FFFD}");
+                i += 1;
+                continue;
+            }
+            switch (ch) {
+                '\\' => try self.s("\\\\"),
+                '"' => try self.s("\\\""),
+                '\t' => try self.s("\\t"),
+                '\n' => try self.s("\\n"),
+                '\r' => try self.s("\\r"),
+                0...8, 11, 12, 14...31 => {
+                    const hex = "0123456789abcdef";
+                    try self.s("\\u00");
+                    try self.c(hex[ch >> 4]);
+                    try self.c(hex[ch & 15]);
+                },
+                else => try self.s(str[i .. i + n]),
+            }
+            i += n;
+        }
         try self.c('"');
     }
     pub fn done(self: *Buf) ![]u8 {
@@ -239,6 +257,43 @@ pub const Buf = struct {
 // ── tests ────────────────────────────────────────────────────
 
 const testing = std.testing;
+
+test "a text of any bytes is written as JSON that a strict reader takes, and valid text comes back as it was" {
+    var arena = std.heap.ArenaAllocator.init(testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const written = struct {
+        fn f(al: Allocator, s: []const u8) ![]u8 {
+            var b = Buf.init(al);
+            try b.js(s);
+            return b.done();
+        }
+    }.f;
+    try testing.expectEqualStrings("\"a \\u001b[31m \\u0000\\u0007\\u001f \\t\\n\\r \\\\ \\\" \x7f\"", try written(a, "a \x1b[31m \x00\x07\x1f \t\n\r \\ \" \x7f"));
+    try testing.expectEqualStrings("\"\xc3\xa9 \xe4\xbd\xa0 \xf0\x9f\x98\x80\"", try written(a, "\xc3\xa9 \xe4\xbd\xa0 \xf0\x9f\x98\x80"));
+    // an accent of Windows-1252, a character cut in two, a half of a pair, an overlong form
+    try testing.expectEqualStrings("\"caf\u{FFFD} \u{FFFD}\u{FFFD}x \u{FFFD}\u{FFFD}\u{FFFD} \u{FFFD}\u{FFFD}\"", try written(a, "caf\xe9 \xf0\x9fx \xed\xa0\x80 \xc0\xaf"));
+    // every pair of bytes, then random texts: always JSON, and never changed when the text was valid
+    var rng = std.Random.DefaultPrng.init(5);
+    var n: usize = 0;
+    while (n < 65536 + 20000) : (n += 1) {
+        var inner = std.heap.ArenaAllocator.init(testing.allocator);
+        defer inner.deinit();
+        const al = inner.allocator();
+        var raw: [12]u8 = undefined;
+        const text: []const u8 = if (n < 65536) blk: {
+            raw[0] = @intCast(n >> 8);
+            raw[1] = @intCast(n & 255);
+            break :blk raw[0..2];
+        } else blk: {
+            const len = rng.random().uintLessThan(usize, 13);
+            rng.random().bytes(raw[0..len]);
+            break :blk raw[0..len];
+        };
+        const read = try std.json.parseFromSliceLeaky([]const u8, al, try written(al, text), .{});
+        if (std.unicode.utf8ValidateSlice(text)) try testing.expectEqualStrings(text, read);
+    }
+}
 
 test "trim strips the byte 32 only" {
     try testing.expectEqualStrings("a b", trimSp("  a b  "));
@@ -321,12 +376,12 @@ test "a numeric string is read as Ring reads it, or refused" {
     try testing.expect(parseNumber("12abc") == null);
 }
 
-test "the JSON string writer escapes five bytes and no others" {
+test "the JSON string writer: five short escapes, the other control bytes in four digits, and an accent as it is" {
     var arena = std.heap.ArenaAllocator.init(testing.allocator);
     defer arena.deinit();
     var b = Buf.init(arena.allocator());
     try b.js("a\"b\\c\td\ne\rf\x01\xc3\xa9");
-    try testing.expectEqualStrings("\"a\\\"b\\\\c\\td\\ne\\rf\x01\xc3\xa9\"", try b.done());
+    try testing.expectEqualStrings("\"a\\\"b\\\\c\\td\\ne\\rf\\u0001\xc3\xa9\"", try b.done());
 }
 
 test "a file that a shell wrote in UTF-16, or an editor with a mark, is read as the text it holds" {

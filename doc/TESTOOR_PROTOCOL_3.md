@@ -1575,6 +1575,14 @@ every call; `TESTOOR_STOPPED` names a file that the mark makes as it stops, so a
 
 The record is that of 6.27 with `"kind":"rust"`, and without `of`: a run is short, and is made again.
 
+### 6.29 A record is JSON whatever a test prints (2026-12-27, version 3.7.3)
+
+A tour prints the bytes that it will: the code that colours a terminal (`\x1b[31m`), a zero byte, an accent of another
+encoding. Until 3.7.2 the record held them as they came, and a JSON reader refused the whole record. A text of a record is now
+written with every control byte as `\u00XX` and U+FFFD for each byte that is no part of a UTF-8 character. Every text that was
+valid before is written as before, byte for byte; the prose is unchanged. Found by campaign 004 (`mayouni/testoor-campaigns`,
+lesson 14), whose rule on odd characters could not be read back.
+
 ## 7. Conformance
 
 Written by hand from section 2 before the code, and reproduced by the core on its first run (`zig build test-testoor`).

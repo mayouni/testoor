@@ -94,7 +94,7 @@ These are where two languages part. The goldens pin each; this table is the list
 | string equality | exact, byte for byte: `"Hello" = "HELLO"` is false, `"é" = "É"` is false |
 | lowering | A to Z only. `lower("ÀB")` is `"Àb"` |
 | verdict markers | `[pass]`, `[Ok]`, `[FAIL]`: read in any case (golden 14) |
-| JSON strings | **five escapes only**: backslash, quote, TAB, LF, CR. Any other control byte and all non-ASCII are written raw. `std.json` escapes more, so the writer is the core's own |
+| JSON strings | five short escapes: backslash, quote, TAB, LF, CR. **Since 3.7.3** every other control byte is written `\u00XX`, in lower case, and each byte that is no part of a UTF-8 character is written U+FFFD, so that any JSON reader takes the record (until then both were written raw). Valid non-ASCII text is written as it is |
 | JSON key order | the order `TestoorLogbookKeys()` returns |
 | lines | split at LF, CR removed; a line that is not valid UTF-8 passes through byte for byte |
 | files | compared with CR removed; the directory is `-text` |
