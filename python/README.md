@@ -18,6 +18,20 @@ your `PYTHONPATH` work as well. You also need the
 With `--testoor` the plugin speaks to Testoor. Without it, the plugin does nothing, so every other run of
 pytest stays as it was.
 
+## The tests of a library, from its source folder
+
+To run the tests of a library that you downloaded or cloned, install it from its folder first, in an environment of its own:
+
+```
+python -m venv env                            (then activate it)
+python -m pip install pytest
+python -m pip install --no-deps -e .
+```
+
+`-e` keeps the library in its folder: the tests run the files that you see there, and so do Testoor's record and its
+mutants. The library also has its version, which some tests ask for. A library that needs others gets them without
+`--no-deps`. When its code is in a folder `src`, name it: `python -m pytest_testoor manifest tests --src src`.
+
 ## Run your suite with Testoor
 
 From the root of your project:
@@ -89,6 +103,31 @@ value = getattr(row, field)        # testoor calls: none
 
 The tool finds your modules through pytest's `pythonpath` setting, a `src` folder, and the project's root;
 `--root DIR` names another folder that they are imported from. Naming folders after `graph` reads only those.
+
+## The functions that no test runs
+
+```
+python -m pytest_testoor untested run.json --graph program.graph.json
+```
+
+For click, a public library of 505 functions, the answer begins so:
+
+```
+testoor untested: 80 function(s) of 505 were run by no test
+  classes that no test runs at all: click._winconsole.ConsoleStream (7 methods), click.core.CommandCollection (4 methods)
+  no test names it: 60
+```
+
+The functions follow, each with its file and its line, sorted by the reason:
+
+| The reason | What to do |
+|---|---|
+| no test names it | begin here, and with the classes of the second line |
+| a test names it, and does not run it | read that test: it may stop before the function, or replace it |
+| a test skipped here names it | run the tests where that one is not skipped |
+| a form for another system | run the tests on that system |
+
+The reasons are read from the words of the tests, so they are leads for a person. `--out FILE.json` writes the list as JSON.
 
 ## The tests that a change concerns
 
@@ -210,7 +249,7 @@ documentation of its functions, as pytest runs them with its option of the same 
 | marked `xfail`, and failed | kept: it failed as its author said |
 | marked `xfail`, and passed | not kept |
 | skipped | no claim: Testoor counts a planned claim that it could not judge |
-| its file cannot be imported | the tour is BROKE, with a claim that says why |
+| its file cannot be imported | the tour is BROKE, with a claim that says the line and the error: `line 2, ModuleNotFoundError: No module named 'kit'` |
 
 A failed test is a claim that is false, so its tour still finishes; a tour is BROKE only when pytest cannot
 run it.
@@ -254,6 +293,6 @@ that small programs make or do not make. `example/` is a small shop with a route
 of the same name in two modules, a function that only a fixture runs, an application made when `conftest.py`
 imports it, and a test that measures time. `check_cases/` holds a test for each way a test can end.
 `python check_mutate.py` holds `mutate` to 21 checks on `mutate_case/`, a small library with each case that the command
-tells apart. `python check_inputs.py` holds the rules to the stored answers of Testoor's core and to `inputs_case/`: 29 checks.
+tells apart. `python check_untested.py` holds `untested` and the words on an unread file to 18 checks. `python check_inputs.py` holds the rules to the stored answers of Testoor's core and to `inputs_case/`: 29 checks.
 
 The plugin is MIT, as Testoor is.

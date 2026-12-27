@@ -36,7 +36,7 @@ committed 2,167 MB.
 with none but Python, checked by `python python/check_graph.py` (74 checks, 1 s). The plugin's check is
 `python python/check.py`: 64 checks, `example/` and `check_cases/` run as tours by the `testoor` program, with the `sys.monitoring` watcher
 and the `sys.setprofile` one, about 11 s. `python/check_mutate.py` holds the command `mutate`: 21 checks, about 17 s. `python/check_inputs.py` holds the rules of
-`testoor_inputs.py`: 29 checks, about 8 s. A test environment with pytest 9.1.1 is named in `.central/PATHS.local.md`
+`testoor_inputs.py`: 29 checks, about 8 s. `python/check_untested.py`: 18 checks, about 6 s. A test environment with pytest 9.1.1 is named in `.central/PATHS.local.md`
 (machine-local, never in this repository). A change to the plugin runs the check before its commit.
 
 ## The Rust tool (`rust/cargo-testoor/`)

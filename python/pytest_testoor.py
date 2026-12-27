@@ -24,12 +24,13 @@ import atexit
 import fnmatch
 import json
 import os
+import re
 import sys
 import threading
 
 import pytest
 
-__version__ = "0.5.0"
+__version__ = "0.6.0"
 
 # The standard output as the process received it, taken when pytest loads the plugin (before it captures
 # anything), so that Testoor's lines reach Testoor whatever pytest does with the output of a test.
@@ -52,6 +53,17 @@ def _first_line(text, limit=300):
         if line:
             return line[:limit]
     return ""
+
+
+def _why_not_read(report):
+    """The error that kept a test file from being read, and the file's own line where it began, from pytest's report:
+    `line 42, PackageNotFoundError: No package metadata was found for click`."""
+    text = str(report.longrepr)
+    errors = re.findall(r"(?m)^E   ((?:[A-Za-z_]\w*\.)*)([A-Z]\w*(?:: .*)?)$", text)
+    why = errors[-1][1] if errors else _first_line(text)
+    name = re.escape(os.path.basename(report.nodeid.split("::")[0]))
+    lines = re.findall(r'(?m)^\S*?%s:(\d+): ' % name, text) or re.findall(r'(?m)^E\s+File ".*?%s", line (\d+)$' % name, text)
+    return _first_line(("line %s, " % lines[-1] if lines else "") + why, 200)
 
 
 # ── the watcher: which functions of the program the run reaches ─────────────────────────────
@@ -319,8 +331,8 @@ class _Reporter:
         _say("[testoor plan %d]" % (len(session.items) + len(self.broken)))
         for report in self.broken:  # a file that cannot be collected: a claim that is false
             self._stop("(collection)")
-            self._claim(False, "the file %s can be collected" % report.nodeid, "the file to be imported",
-                        _first_line(report.longrepr))
+            why = _why_not_read(report)
+            self._claim(False, "the file %s can be collected: %s" % (report.nodeid, why), "the file to be imported", why)
 
     def _stop(self, title):
         if title != self.group:
@@ -697,10 +709,147 @@ def mutate(argv):
     return 1 if count["survived"] else 0
 
 
+# ── the functions that no test ran ───────────────────────────────────────────────────────────
+
+
+_SYSTEM = re.compile(r"sys\.platform|os\.name|platform\.system|\bWIN(DOWS|32)?\b|IS_WINDOWS|\bMAC\b|ON_WINDOWS|find_spec")
+
+
+def _places(path):
+    """For each line where a function of a Python file starts: does a condition on the system hold its definition?"""
+    import ast
+    with open(path, encoding="utf-8-sig") as f:
+        tree = ast.parse(f.read())
+    out = {}
+
+    def walk(node, system):
+        for field, value in ast.iter_fields(node):
+            for child in value if isinstance(value, list) else [value]:
+                if not isinstance(child, ast.AST):
+                    continue
+                here = system
+                if isinstance(node, ast.If) and field in ("body", "orelse"):
+                    here = here or bool(_SYSTEM.search(ast.unparse(node.test)))
+                elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                    here = here and isinstance(node, ast.ClassDef)
+                elif isinstance(node, ast.Try) and all(
+                        h.type is not None and "ImportError" in ast.unparse(h.type) for h in node.handlers):
+                    here = here or field in ("orelse", "handlers")  # with or without a module that another system has
+                if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    out[child.lineno] = here
+                walk(child, here)
+
+    walk(tree, False)
+    return out
+
+
+def _test_functions(path):
+    """The tests of a file, each with the words of its text: {name: words}; and the words of the file."""
+    import ast
+    with open(path, encoding="utf-8-sig") as f:
+        text = f.read()
+    tests = {}
+    for n in ast.walk(ast.parse(text)):
+        if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name.startswith("test"):
+            first = min([n.lineno] + [d.lineno for d in n.decorator_list])
+            words = set(re.findall(r"\w+", "\n".join(text.split("\n")[first - 1:n.end_lineno])))
+            tests.setdefault(n.name, set()).update(words)
+    return tests, set(re.findall(r"\w+", text))
+
+
+def untested(argv):
+    """Which functions did no test run, and why: no test names them, a test that names them was skipped here, a test names
+    them and did not run them, or the function is a form for another system."""
+    import argparse
+    parser = argparse.ArgumentParser(prog="python -m pytest_testoor untested",
+                                     description="List the functions that no test ran, those that no test names first.")
+    parser.add_argument("run", help="Testoor's record of the suite: testoor run tours.json --json")
+    parser.add_argument("--graph", required=True, help="the program's graph, as testoor graph wrote it")
+    parser.add_argument("--out", help="the same list, as JSON")
+    args = parser.parse_args(argv)
+    with open(args.run, encoding="utf-8") as f:
+        run = json.load(f)
+    with open(args.graph, encoding="utf-8") as f:
+        graph = json.load(f)
+    ran = {n["id"] if isinstance(n, dict) else n for t in run["tours"] for n in t.get("nodes", [])}
+    owned = [n for n in graph["nodes"] if n.get("kind") != "top"]
+    never = [n for n in owned if n["id"] not in ran]
+    files = {n["file"] for n in owned}
+    texts = {}  # each test file: its tests with their words, the file's words, the tests that gave a verdict
+    for t in run["tours"]:
+        if t["file"] in files or not os.path.isfile(t["file"]):
+            continue
+        said = {re.split(r"[\[ ]", c["claim"].removeprefix("property "))[0]
+                for s in t["stops"] for c in s["claims"] if c["state"] != "unjudged"}
+        texts[t["file"]] = (*_test_functions(t["file"]), said)
+    places = {}
+    order = ("no test names it", "a test names it, and does not run it", "a test skipped here names it",
+             "a form for another system")
+    rows = []
+    for n in never:
+        names = n["id"].split(".")
+        own, holder = names[-1], names[-2] if len(names) > 1 else ""
+        method = holder[:1].isupper() or holder[:2] in ("_" + holder[1:2].upper(),)
+        dunder = own.startswith("__") and own.endswith("__")
+
+        def names_it(words, file_words):
+            if dunder:
+                return holder in words
+            return own in words and (not method or holder in file_words)
+
+        row = {"id": n["id"], "file": n["file"], "line": n["line"]}
+        if n["file"] not in places:
+            places[n["file"]] = _places(n["file"]) if os.path.isfile(n["file"]) else {}
+        named, skipped = None, None
+        for f, (tests, file_words, said) in texts.items():
+            for test, words in tests.items():
+                if names_it(words, file_words):
+                    if test in said:
+                        named = named or "%s::%s" % (f, test)
+                    else:
+                        skipped = skipped or "%s::%s" % (f, test)
+        if places[n["file"]].get(n["line"]):
+            row["why"] = order[3]
+        elif skipped and not named:
+            row.update(why=order[2], test=skipped)
+        elif named:
+            row.update(why=order[1], test=named)
+        else:
+            row["why"] = order[0]
+        rows.append(row)
+    rows.sort(key=lambda r: (order.index(r["why"]), r["file"], r["line"]))
+
+    # a class none of whose methods ran, and which has two or more
+    of_class = {}
+    for n in owned:
+        holder = n["id"].rpartition(".")[0]
+        if holder.rpartition(".")[2][:1].isupper():
+            of_class.setdefault(holder, []).append(n["id"])
+    whole = sorted(c for c, ids in of_class.items() if len(ids) > 1 and not ran.intersection(ids))
+    count = {w: sum(r["why"] == w for r in rows) for w in order}
+    print("testoor untested: %d function(s) of %d were run by no test" % (len(rows), len(owned)))
+    if whole:
+        print("  classes that no test runs at all: " + ", ".join("%s (%d methods)" % (c, len(of_class[c])) for c in whole))
+    for w in order:
+        if count[w]:
+            print("  %s: %d" % (w, count[w]))
+            for r in rows:
+                if r["why"] == w:
+                    print("    %s  %s:%d%s" % (r["id"], r["file"], r["line"], "  (%s)" % r["test"] if "test" in r else ""))
+    if args.out:
+        with open(args.out, "w", encoding="utf-8", newline="\n") as f:
+            f.write(json.dumps({"testoor": "untested", "kind": "python", "by": "pytest-testoor " + __version__,
+                                "functions": len(owned), "untested": len(rows), "counts": count, "classes": whole, "nodes": rows},
+                               indent=1) + "\n")
+    return 0
+
+
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     if argv[:1] == ["manifest"]:
         return manifest(argv[1:])
+    if argv[:1] == ["untested"]:
+        return untested(argv[1:])
     if argv[:1] == ["mutate"]:
         return mutate(argv[1:])
     if argv[:1] == ["graph"]:
@@ -712,6 +861,7 @@ def main(argv=None):
     sys.stderr.write("usage: python -m pytest_testoor manifest [PATH ...] [--python EXE] [--src DIR] "
                      "[--unwatched PATTERN] [--by NAME] [--topic T] [--doctest-modules DIR]\n"
                      "       python -m pytest_testoor graph [SRC ...] [--root DIR] [--out FILE]\n"
+                     "       python -m pytest_testoor untested RUN.json --graph GRAPH.json [--out FILE.json]\n"
                      "       python -m pytest_testoor mutate RUN.json --graph GRAPH.json [--manifest TOURS.json] "
                      "[--out FILE.json] [--only PREFIX] [--workers N] [--seconds S]\n"
                      "       python -m pytest_testoor version\n")

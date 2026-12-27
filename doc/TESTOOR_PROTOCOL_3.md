@@ -1583,6 +1583,23 @@ written with every control byte as `\u00XX` and U+FFFD for each byte that is no 
 valid before is written as before, byte for byte; the prose is unchanged. Found by campaign 004 (`mayouni/testoor-campaigns`,
 lesson 14), whose rule on odd characters could not be read back.
 
+### 6.30 Python: the functions that no test ran, and an unread file (2026-12-27, pytest-testoor 0.6.0)
+
+    python -m pytest_testoor untested RUN.json --graph GRAPH.json [--out FILE.json]
+
+The graph's functions that no tour of the record ran, each with one reason, in this order: `no test names it`; `a test names it,
+and does not run it`; `a test skipped here names it`; `a form for another system`. A test names a function when its text holds the
+function's name, and for a method when its file holds the class's name too; for `__repr__` and its like, when it holds the
+class's. A test was skipped when its file defines it and the record holds no verdict of it. A form for another system is a
+definition under an `if` that asks for the system, or under a `try` whose handler is for ImportError. `classes` lists each class of two methods or
+more of which none ran. The record: `{"testoor":"untested","kind":"python","by","functions","untested","counts","classes",
+"nodes":[{"id","file","line","why","test"}]}`. It was made from campaigns 001 and 002, where the class that no test ran led to the
+defect (lesson 2).
+
+**A test file that cannot be read** is a claim whose text now ends with the cause (lesson 3): `the file tests/test_a.py can be
+collected: line 42, PackageNotFoundError: No package metadata was found for click`. The line is the test file's own, and the error is the last
+of the chain.
+
 ## 7. Conformance
 
 Written by hand from section 2 before the code, and reproduced by the core on its first run (`zig build test-testoor`).
