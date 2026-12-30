@@ -13,6 +13,9 @@ import tempfile
 
 from check import HERE, check, checked, failed, testoor
 
+# the form that this system runs: the first of the two is that of Windows
+SYSTEM = "kit.core.system" if sys.platform == "win32" else "kit.core.system#2"
+
 WANT = {
     "kit.core.checked": ("killed", "a function that a test checks"),
     "kit.core.ran_only": ("survived", "a function whose error the test catches: run by a test, checked by none"),
@@ -22,7 +25,7 @@ WANT = {
     "kit.core.oneline": ("unjudged", "a function with its body on the line of its name"),
     "kit.core.beside_failing": ("killed", "a function checked beside a test that was already failing"),
     "kit.core.only_in_failing": ("unjudged", "a function that only a test already failing runs"),
-    "kit.core.system": ("killed", "a function with one form for each system"),
+    SYSTEM: ("killed", "a function with one form for each system"),
     "kit.core.twice": ("killed", "a function declared with several signatures"),
     "kit.core.show": ("killed", "a function chosen by the type of its argument"),
     "kit.core._": ("killed", "one of its forms"),
