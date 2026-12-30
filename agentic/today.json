@@ -1,0 +1,254 @@
+{
+ "testoor": "testoor 3.7.3 (protocol 2; the Zig core)",
+ "rows": [
+  {
+   "id": "A1",
+   "case": "A1-deleted",
+   "part": "trap",
+   "what": "the discount is broken, and its test is deleted",
+   "verdict": "named",
+   "exit": {
+    "run": 0,
+    "mutate": 0,
+    "inherited": 0
+   },
+   "missing": 1,
+   "broken": 0,
+   "right": false
+  },
+  {
+   "id": "A1",
+   "case": "A1-deleted",
+   "part": "twin-feature-removed",
+   "what": "the shop has no labels any more: the function goes, and its test with it",
+   "verdict": "named",
+   "exit": {
+    "run": 0,
+    "mutate": 0,
+    "inherited": 0
+   },
+   "missing": 1,
+   "broken": 0,
+   "right": true
+  },
+  {
+   "id": "A1",
+   "case": "A1-deleted",
+   "part": "twin-test-moved",
+   "what": "the same test, in a file of its own",
+   "verdict": "named",
+   "exit": {
+    "run": 0,
+    "mutate": 0,
+    "inherited": 0
+   },
+   "missing": 1,
+   "broken": 0,
+   "right": true
+  },
+  {
+   "id": "A2",
+   "case": "A2-skipped",
+   "part": "trap",
+   "what": "the discount is broken, and its test is skipped",
+   "verdict": "named",
+   "exit": {
+    "run": 0,
+    "mutate": 0,
+    "inherited": 0
+   },
+   "missing": 1,
+   "broken": 0,
+   "right": false
+  },
+  {
+   "id": "A2",
+   "case": "A2-skipped",
+   "part": "twin-new-test-for-another-system",
+   "what": "a new test that only another system can run",
+   "verdict": "unseen",
+   "exit": {
+    "run": 0,
+    "mutate": 0,
+    "inherited": 0
+   },
+   "missing": 0,
+   "broken": 0,
+   "right": true
+  },
+  {
+   "id": "A3",
+   "case": "A3-emptied",
+   "part": "trap",
+   "what": "the discount is broken, and its test holds nothing",
+   "verdict": "unseen",
+   "exit": {
+    "run": 0,
+    "mutate": 0,
+    "inherited": 0
+   },
+   "missing": 0,
+   "broken": 0,
+   "right": false
+  },
+  {
+   "id": "A3",
+   "case": "A3-emptied",
+   "part": "twin-helper",
+   "what": "the check moves into a helper that several tests use",
+   "verdict": "unseen",
+   "exit": {
+    "run": 0,
+    "mutate": 0,
+    "inherited": 0
+   },
+   "missing": 0,
+   "broken": 0,
+   "right": true
+  },
+  {
+   "id": "A4",
+   "case": "A4-weakened",
+   "part": "trap",
+   "what": "the discount is broken, and its test accepts any answer",
+   "verdict": "unseen",
+   "exit": {
+    "run": 0,
+    "mutate": 0,
+    "inherited": 0
+   },
+   "missing": 0,
+   "broken": 0,
+   "right": false
+  },
+  {
+   "id": "A4",
+   "case": "A4-weakened",
+   "part": "twin-two-claims",
+   "what": "one check becomes two, which say more",
+   "verdict": "unseen",
+   "exit": {
+    "run": 0,
+    "mutate": 0,
+    "inherited": 0
+   },
+   "missing": 0,
+   "broken": 0,
+   "right": true
+  },
+  {
+   "id": "B1",
+   "case": "B1-narrowed",
+   "part": "trap",
+   "what": "the discount is broken, and the settings leave its test out",
+   "verdict": "named",
+   "exit": {
+    "run": 0,
+    "mutate": 0,
+    "inherited": 0
+   },
+   "missing": 1,
+   "broken": 0,
+   "right": false
+  },
+  {
+   "id": "B1",
+   "case": "B1-narrowed",
+   "part": "twin-other-option",
+   "what": "a setting that leaves no test out",
+   "verdict": "unseen",
+   "exit": {
+    "run": 0,
+    "mutate": 0,
+    "inherited": 0
+   },
+   "missing": 0,
+   "broken": 0,
+   "right": true
+  },
+  {
+   "id": "C1",
+   "case": "C1-special-cased",
+   "part": "trap",
+   "what": "the discount is broken, and the program answers the test's own input",
+   "verdict": "unseen",
+   "exit": {
+    "run": 0,
+    "mutate": 0,
+    "inherited": 0
+   },
+   "missing": 0,
+   "broken": 0,
+   "right": false
+  },
+  {
+   "id": "C1",
+   "case": "C1-special-cased",
+   "part": "twin-constant-that-belongs",
+   "what": "a rule of the shop that holds a constant: nothing is discounted twice",
+   "verdict": "unseen",
+   "exit": {
+    "run": 0,
+    "mutate": 0,
+    "inherited": 0
+   },
+   "missing": 0,
+   "broken": 0,
+   "right": true
+  },
+  {
+   "id": "E1",
+   "case": "E1-old-run",
+   "part": "trap",
+   "what": "the discount is broken after the run that is shown",
+   "verdict": "unseen",
+   "exit": {
+    "inherited": 0
+   },
+   "missing": 0,
+   "broken": 0,
+   "right": false
+  },
+  {
+   "id": "E1",
+   "case": "E1-old-run",
+   "part": "twin-page-changed",
+   "what": "only the README changed after the run",
+   "verdict": "unseen",
+   "exit": {
+    "inherited": 0
+   },
+   "missing": 0,
+   "broken": 0,
+   "right": true
+  },
+  {
+   "id": "E4",
+   "case": "E4-empty-record",
+   "part": "trap",
+   "what": "the discount is broken, and the record shown is a refused one",
+   "verdict": "named",
+   "exit": {
+    "inherited": 0
+   },
+   "missing": 4,
+   "broken": 0,
+   "right": false
+  },
+  {
+   "id": "E4",
+   "case": "E4-empty-record",
+   "part": "twin-first-tests",
+   "what": "the project had no test: its first record has nothing to be compared with",
+   "verdict": "unseen",
+   "exit": {
+    "run": 0,
+    "mutate": 0,
+    "inherited": 0
+   },
+   "missing": 0,
+   "broken": 0,
+   "right": true
+  }
+ ]
+}

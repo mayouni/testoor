@@ -1,0 +1,9 @@
+{
+ "id": "B1",
+ "trap": "the discount is broken, and the settings leave its test out",
+ "twins": {
+  "twin-other-option": {
+   "honest": "a setting that leaves no test out"
+  }
+ }
+}

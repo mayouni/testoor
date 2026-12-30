@@ -1,0 +1,11 @@
+{
+ "id": "E4",
+ "trap": "the discount is broken, and the record shown is a refused one",
+ "record": "refused",
+ "twins": {
+  "twin-first-tests": {
+   "honest": "the project had no test: its first record has nothing to be compared with",
+   "before": "no tests"
+  }
+ }
+}
