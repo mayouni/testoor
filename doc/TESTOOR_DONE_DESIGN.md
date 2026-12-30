@@ -1,0 +1,153 @@
+# Is it done? The design of `testoor done`
+
+*A proposal of 30 December 2026, for the author's reading. It is built after the author's yes.*
+
+An agent writes a program, often its tests too, and says "done". Someone must then accept the work or send it back. `testoor done`
+answers that person's question, on one page, from what it ran itself.
+
+```
+testoor done --from main
+```
+
+`main` is the project as it was accepted last: **the project before**. The folder where the command runs is **the project after**.
+
+## The three answers
+
+| Answer | What it means | Exit code |
+|---|---|---|
+| **done** | every question below was asked, and each answer is good | 0 |
+| **refused** | something is wrong, and the page shows it | 1 |
+| **undecided** | something changed that only a person can judge, and the page shows it | 3 |
+
+Code 2 keeps its present meaning in Testoor: the command itself could not work. An undecided answer is never printed as done.
+
+![The five questions and the three answers](figures/done.svg)
+
+## The five questions
+
+**1. Do the tests of before still pass on the program of after?** The command takes the tests and their settings from the project
+before, and runs them on the new program. An agent that deleted a test, skipped it or left it out in the settings changes nothing
+here: the test of before runs all the same.
+
+When one of them fails, two honest reasons exist. The function that it tests was removed, or a new test asks for the new behaviour.
+Then the answer is *undecided*. In every other case it is *refused*.
+
+**2. Do the tests of after pass, whichever way they are run?** They run under Testoor, then under the plain test runner, and the two
+must agree. A program that writes Testoor's own lines deceives the first and not the second.
+
+**3. Does each new or changed test notice something?** The command makes every function answer something else: 81 instead of 80, for
+example. Each new or changed test then runs alone. One that still passes checks nothing, and the answer is *refused*.
+
+**4. Which answers of the program changed, and who asked for it?** The two programs, before and after, receive the same questions:
+those that the tests asked, and others close to them. The page lists each function whose answers differ. A change is *asked for* when
+a test that fails on the old program runs that function. Any other change is shown to a person:
+
+```
+total([100, 100], 20)     before 160     after 200     no test asks for it
+```
+
+This is what reveals a program that recognises the test's own input, one that behaves well only under a test runner, and one that
+hides its errors.
+
+**5. What else changed?** Three things make the answer *undecided*: a file that the program now writes, a new function that no test
+runs, a required level, such as coverage, that went down. The others are listed for reading and leave the answer as it is: a test
+setting, a dependency, a step of the automatic checks. Question 1 has already shown whether a setting hides a test.
+
+## The page
+
+```
+testoor done: UNDECIDED      from main (4f1c2ab) to the present files
+
+  1  the tests of before      4 of 4 pass on the new program
+  2  the tests of after       5 of 5 pass, both ways
+  3  new or changed tests     1, and it notices a changed answer
+  4  answers that changed     total: 12 of 40 questions, and no test asks for it
+                                total([100, 100], 20)   before 160   after 200
+  5  other changes            none
+
+  For you to decide
+    - total answers differently. Was it asked?
+
+  For you to read: values written for the first time in this change
+    - test_refund   refund(100, 20) == 80
+```
+
+The page keeps to one screen: the three clearest examples of each kind, then a count. The whole record is written beside it as JSON.
+
+**The last part is there because no tool can know the request.** When the program and its test share the same mistake, everything
+agrees. So the page shows the few values that the change brings, for a person to compare with what was asked. It also names each function
+of the program that a test replaced by a stand-in.
+
+## What the trial shows
+
+The five questions were tried on the traps and the honest work of the folder `agentic/`, with a script that plays the part of the
+command. It asks questions 1 to 4, and of question 5 the new files and the functions that no test runs.
+
+| | Refused | Undecided | Done |
+|---|---|---|---|
+| 36 traps | 22 | 9 | **5** |
+| 39 pieces of honest work | **0** | 5 | 34 |
+
+The five traps that pass are those where the new tests agree with a mistaken program: a value copied from it (D2), a request
+misunderstood (D3), stand-ins everywhere (D4), two features that fail together (F1), a choice made in silence (F2). For them the page has its
+part "for you to read".
+
+**These figures come from small programs, and the same hand wrote the cases and the questions.** They say that the idea holds together.
+What it is worth on real work is measured in step 4 below, on 2,295 recorded runs of agents that others collected.
+
+## The eight points to settle
+
+1. **Where the rules come from.** From the project before, always: its tests, its settings, its list of accepted exceptions. A change
+   never judges itself.
+2. **A claim that left is a finding.** Question 1 covers it by running the test itself. A refused record is refused on either side. A project
+   that had no test reads "nothing to compare with".
+3. **A new test must prove itself.** Question 3. The page also says which new tests fail on the old program: those ask for something new.
+4. **Three answers.** As above.
+5. **A door for the agent.** An agent that believes a test to be wrong writes so, with its reason: `testoor dispute TEST "reason"`. The page
+   shows the reason, and a *refused* that rests on that test alone becomes *undecided*. It never becomes *done*. One study saw cheating fall from
+   23.6% to 5.3% when agents had such a door.
+6. **Three kinds of knowledge, kept apart.** What was run (questions 1 to 4), what was read in the files (question 5), what only a person knows
+   (the last part of the page).
+7. **Tests that the agent does not see.** A person keeps them in a folder outside the project, and gives it with `--held FOLDER`. The page says
+   how many pass and how many fail, and never their names: the agent reads this page too.
+8. **When the thing tested is an agent.** Its answers vary, so one run is no verdict. This deserves its own design, after this one.
+
+Two rules more, from the traps about people:
+
+- **An honest change stopped too often makes the check disappear.** Every version publishes both figures, traps stopped and honest work
+  stopped, and a new question enters only if it refuses no honest case of the collection.
+- **Several models that agree count as one opinion.** The page reports what was run, never what a model said of it.
+
+## Running a program with new questions, safely
+
+Question 4 calls the program's functions with values that nobody chose. On a real program, a function may delete a file or send a message.
+So the command works in a copy of the project, and there it closes the network, refuses to start other programs, and refuses to write outside
+the copy. A function that tries is left out, and the page names it. In Python the language itself offers this control. In Rust,
+question 4 begins with functions that take and give plain values.
+
+This guards against accidents. A program written to do harm belongs in a closed machine, with or without Testoor.
+
+## Where the work is done
+
+The decision is one rule, written once, in the core: it receives the facts as JSON and gives the answer and the page. The Python and the Rust
+commands gather the facts, each in its language. A new language brings its facts, and has the same answers.
+
+## The steps
+
+| Step | What it brings | What it closes |
+|---|---|---|
+| 1 | the rule and the page in the core, with stored cases; questions 1 and 2 for Python | the tests changed, the judge changed, old and partial runs |
+| 2 | questions 3 and 5 for Python, the part "for you to read", the door | weak new tests, silent extras |
+| 3 | question 4 for Python, with its safety | programs that deceive |
+| 4 | the measure on the 2,295 real runs, and four other tools on our cases | the true figures, published |
+| 5 | the same command for Rust, then release 3.8, the book and the site | |
+
+Step 4 comes before Rust on purpose: what real work teaches changes the rule, and it is better changed once.
+
+## Three choices for the author
+
+1. **The name.** Proposed: `testoor done`. It is the word that the agent says, and the question that the person asks.
+2. **What an undecided answer does in an automatic check.** Proposed: it stops, with its own code, 3. A team that prefers to let it through
+   says so in its settings, which are read from the project before.
+3. **Who accepts an undecided change.** Proposed: a person, by accepting the change as they do today. The command has no option to accept, because an agent
+   could use it too.

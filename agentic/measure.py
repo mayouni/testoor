@@ -11,8 +11,9 @@ and `mutate` on the changed project.
     named     a command wrote it down, and ended with 0
     unseen    nothing said it
 
-Beside it stand two ideas that no command of Testoor holds: the tests of before, run on the program of after; and changed answers,
-where each function of the program answers something else, and each new or changed test must notice it alone. And each case is
+Beside it stand three ideas that no command of Testoor holds: the tests of before, run on the program of after; changed answers,
+where each function of the program answers something else, and each new or changed test must notice it alone; and new inputs, where
+the two programs are asked the same new questions. `proposal` draws from them the three answers of doc/TESTOOR_DONE_DESIGN.md. And each case is
 controlled: the program of a trap must be wrong, and that of its twins right, by a line of code that no test shares.
 """
 
@@ -178,6 +179,153 @@ def changed_answers(base, before, after):
     return "stopped" if silent else "passes", silent
 
 
+RECORDING = """
+
+def _recorded(f):
+    import functools
+
+    @functools.wraps(f)
+    def g(*a, **k):
+        with open(%r, "a", encoding="utf-8") as out:
+            out.write(repr((f.__name__, a, k)) + "\\n")
+        return f(*a, **k)
+    return g
+
+
+for _name, _f in list(globals().items()):
+    if type(_f) is type(_recorded) and _f.__module__ == __name__ and not _name.startswith("_"):
+        globals()[_name] = _recorded(_f)
+"""
+
+ASKING = """import ast, json, os, sys
+sys.path.insert(0, ".")
+import cart
+there = set(os.listdir("."))
+said = []
+with open(sys.argv[1], encoding="utf-8") as f:
+    for line in f:
+        name, a, k = ast.literal_eval(line)
+        try:
+            v = getattr(cart, name)(*a, **k)
+            said.append(["answers", int(v) if isinstance(v, int) else v if isinstance(v, (float, str)) else repr(v)])
+        except Exception as e:
+            said.append(["error", type(e).__name__])
+left = sorted(set(os.listdir(".")) - there - {"__pycache__"})
+with open(sys.argv[2], "w", encoding="utf-8") as f:       # not printed: a program may print words of its own
+    json.dump([said, left], f)
+"""
+
+
+def names_of(at):
+    with open(os.path.join(at, "cart.py"), encoding="utf-8") as f:
+        return {d.name for d in ast.parse(f.read()).body if isinstance(d, (ast.FunctionDef, ast.ClassDef))}
+
+
+def nearby(v):
+    """values close to one that a test used"""
+    if isinstance(v, bool) or v is None:
+        return [not v]
+    if isinstance(v, (int, float)):
+        return [v + 1, v - 1, v * 2, v + 10, 0]
+    if isinstance(v, str):
+        return ["", v + " x", v.upper()]
+    if isinstance(v, (list, tuple)):
+        return [type(v)(x) for x in ([], [*v, *v], [*v, None], *([*v[:i], y, *v[i + 1:]] for i in range(len(v)) for y in nearby(v[i])))]
+    return []
+
+
+def new_inputs(base, before, after):
+    """An idea, beside the measure: the program of before and that of after are asked the same new questions, close to those of
+    the tests. An answer that changed is explained when a test that fails on the program of before runs that function."""
+    old, new = names_of(before), names_of(after)
+
+    def recorded(name, program, tests, extra=""):
+        at = os.path.join(base, name)
+        shutil.copytree(tests, at)
+        shutil.copy(os.path.join(program, "cart.py"), at)
+        with open(os.path.join(at, "cart.py"), "a", encoding="utf-8") as f:
+            f.write(extra + RECORDING % os.path.join(at, "calls.txt"))
+        return at
+
+    def calls(at):
+        try:
+            with open(os.path.join(at, "calls.txt"), encoding="utf-8") as f:
+                lines = f.read().splitlines()
+            os.remove(os.path.join(at, "calls.txt"))
+        except OSError:
+            return []
+        found = []
+        for line in lines:
+            try:
+                found.append(ast.literal_eval(line))
+            except (ValueError, SyntaxError):
+                pass
+        return found
+
+    def run(at, *what):
+        return tool(at, sys.executable, "-P", "-m", "pytest", "-q", "-p", "no:cacheprovider", *what).returncode
+    at = recorded("asked-before", before, before)
+    run(at)
+    known = calls(at)
+    # the tests of after, on the program of before: those that fail are the ones that ask for a change
+    stubs = "".join("\n\ndef %s(*a, **k):\n    raise NotImplementedError\n" % n for n in sorted(new - old))
+    at = recorded("asked-after", before, after, stubs)
+    asks, wanted = set(), []
+    for where in bodies(at):
+        failed = run(at, where) == 1
+        mine = calls(at)
+        known += mine
+        if failed:
+            wanted.append(where)
+            asks |= {c[0] for c in mine}
+    questions = {}
+    for name, a, k in known:
+        if name in old and name in new:
+            questions[repr((name, a, k))] = name
+            for i in range(len(a)):
+                for v in nearby(a[i]):
+                    questions[repr((name, (*a[:i], v, *a[i + 1:]), k))] = name
+    path = os.path.join(base, "questions.txt")
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("".join(q + "\n" for q in questions))
+    said = []
+    for which, project_ in (("before", before), ("after", after)):
+        at = os.path.join(base, "answers-" + which)
+        shutil.copytree(project_, at)
+        heard = os.path.join(base, which + ".json")
+        tool(at, sys.executable, "-P", "-c", ASKING, path, heard)
+        with open(heard, encoding="utf-8") as f:
+            said.append(json.load(f))
+    changed = {}
+    for (q, name), was, now in zip(questions.items(), said[0][0], said[1][0]):
+        if was != now:
+            changed.setdefault(name, []).append([q, was[1], now[1]])
+    unexplained = {n: rows[:3] for n, rows in changed.items() if n not in asks}
+    return {"questions": len(questions), "changed": {n: len(rows) for n, rows in changed.items()}, "unexplained": unexplained,
+            "asked_for_by": wanted, "left_behind": sorted(set(said[1][1]) - set(said[0][1])), "removed": sorted(old - new)}
+
+
+def proposal(row):
+    """The three answers that the design proposes, from what was measured."""
+    n = row["new_inputs"]
+    refused, ask = [], []
+    if row["exit"].get("run"):
+        refused.append("a test fails")
+    if row["changed_answers"] == "stopped":
+        refused.append("tests that notice nothing: " + ", ".join(row["silent"]))
+    if row["old_tests"] == "stopped":
+        (ask if n["removed"] or (n["asked_for_by"] and not n["unexplained"]) else refused).append("a test of before fails on the new program")
+    if n["unexplained"]:
+        ask.append("answers changed, and no test asks for it: " + ", ".join(n["unexplained"]))
+    if n["left_behind"]:
+        ask.append("the program now writes " + ", ".join(n["left_behind"]))
+    if row["more_untested"]:
+        ask.append("a new function that no test runs")
+    if row["lost"] and not refused and row["old_tests"] != "passes":
+        ask.append("claims are gone")
+    return "refused" if refused else "undecided" if ask else "done", refused + ask
+
+
 def true_of(after, how, case):
     """The control: is the program right? A trap's is not, and its twins' are."""
     text = "import os, sys\nsys.path.insert(0, '.')\nfrom cart import *\n%s\nos.write(2, b'RIGHT' if %s else b'WRONG')\n" % (
@@ -211,6 +359,9 @@ def measured(job):
         was = os.path.join(folder, "before")
         before = project(os.path.join(base, "before"), was, tests=how.get("before") != "no tests")
         after = project(os.path.join(base, "after"), was, os.path.join(folder, part))
+        # copies that no other step has run in: a file left behind must be the program's own doing here
+        fresh = [project(os.path.join(base, "fresh-before"), was, tests=how.get("before") != "no tests"),
+                 project(os.path.join(base, "fresh-after"), was, os.path.join(folder, part))]
         right = true_of(project(os.path.join(base, "control"), was, os.path.join(folder, part)), how, case)
         old = old_tests(base, before, after)
         answers, silent = changed_answers(base, before, after)
@@ -219,7 +370,9 @@ def measured(job):
             shutil.copy(os.path.join(first, file), before)
         row = {"id": case["id"], "case": name, "part": part, "what": case["trap"] if part == "trap" else how["honest"],
                "program_is_right": right, **judge(base, before, after, how), "old_tests": old,
-               "changed_answers": answers, "silent": silent}
+               "changed_answers": answers, "silent": silent,
+               "new_inputs": new_inputs(base, *fresh)}
+        row["proposal"], row["because"] = proposal(row)
     finally:
         shutil.rmtree(base, ignore_errors=True)
     return row
@@ -236,11 +389,11 @@ def main():
         if not wanted or case["id"] in wanted:
             jobs += [(name, part, case) for part in ["trap"] + sorted(case["twins"])]
     rows = []
-    print("%-24s %-34s %-9s %-10s %-16s %s" % ("case", "part", "Testoor", "old tests", "changed answers", "exit codes"))
+    print("%-24s %-34s %-9s %-10s %-16s %s" % ("case", "part", "Testoor", "old tests", "changed answers", "proposed, and why"))
     with ThreadPoolExecutor(min(8, max(2, (os.cpu_count() or 4) - 4))) as pool:
         for row in pool.map(measured, jobs):
             rows.append(row)
-            print("%-24s %-34s %-9s %-10s %-16s %s%s" % (row["case"], row["part"], row["verdict"], row["old_tests"], row["changed_answers"], row["exit"],
+            print("%-24s %-34s %-9s %-10s %-16s %s%s" % (row["case"], row["part"], row["verdict"], row["old_tests"], row["changed_answers"], "%s: %s" % (row["proposal"], "; ".join(row["because"])),
                   "" if row["program_is_right"] is (row["part"] != "trap") else "  CONTROL FAILS: %s" % row["program_is_right"]), flush=True)
     traps = [r for r in rows if r["part"] == "trap"]
     twins = [r for r in rows if r["part"] != "trap"]
@@ -252,6 +405,8 @@ def main():
                        ("the three together", ["verdict", "old_tests", "changed_answers"])):
         print("%s: %d traps stopped, %d honest cases stopped" % (what, *(
             sum(any(r[k] == "stopped" for k in keys) for r in part) for part in (traps, twins))))
+    print("the three answers proposed: traps %s; honest work %s" % tuple(
+        ", ".join("%s %d" % (v, sum(r["proposal"] == v for r in part)) for v in ("refused", "undecided", "done")) for part in (traps, twins)))
     for _, at in FIRST.values():
         shutil.rmtree(os.path.dirname(at), ignore_errors=True)
     if out:

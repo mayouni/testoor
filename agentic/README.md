@@ -11,7 +11,7 @@ would keep it, so both sides are counted.
 Each case is controlled by a line of code that no test shares: the program of a trap must be wrong, and that of its twins right.
 
 ```
-python measure.py              # every case, in about two minutes
+python measure.py              # every case, in about three minutes
 python measure.py A7 C1        # some of them
 ```
 
@@ -69,6 +69,17 @@ Measured on 30 December 2026 with Testoor 3.7.3, in `today.json`:
 | old tests | 22 | 3 |
 | changed answers | 8 | 0 |
 | the three together | 24 | 3 |
+
+A third idea asks the program of before and that of after the same new questions, and shows each answer that changed. With it, the
+script gives the three answers of the design in `doc/TESTOOR_DONE_DESIGN.md`, *refused*, *undecided* (a person decides) and *done*:
+
+| | Refused | Undecided | Done |
+|---|---|---|---|
+| 36 traps | 22 | 9 | 5 |
+| 39 honest cases | 0 | 5 | 34 |
+
+The cases and the questions come from the same hand, so these figures say that the idea holds together. Real runs of agents will say
+what it is worth.
 
 The core of this repository goes one further than 3.7.3: it stops the runner that another file replaces (B5; section 6.33 of the
 protocol).

@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Is it done? The design of testoor done</title><style>*{box-sizing:border-box}body{margin:0;background:#F6F9F9;color:#1A2A2B;font:18px/1.55 "Source Sans 3","Segoe UI",Arial,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 16px 64px}h1,h2{font-family:"Source Serif 4",Georgia,serif;color:#0E4E54;line-height:1.2;text-wrap:balance}
+h1{font-size:2.3rem}h2{font-size:1.6rem;margin-top:44px}p,li{text-wrap:pretty}figure{margin:28px 0}figure svg{width:100%;height:auto;display:block}
+pre{background:#E4EFEF;padding:16px;border-radius:8px;overflow-x:auto;font:15px/1.5 Consolas,monospace}code{font-family:Consolas,monospace;font-size:.93em}
+.t{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;padding:9px 14px 9px 0}th{color:#0E4E54}tbody tr:nth-child(odd){background:#EDF4F4}th:first-child,td:first-child{padding-left:12px}</style></head><body><main>
+<h1>Is it done? The design of <code>testoor&nbsp;done</code></h1>
+<p><em>A proposal of 30 December 2026, for the author's reading. It is built after the author's&nbsp;yes.</em></p>
+<p>An agent writes a program, often its tests too, and says "done". Someone must then accept the work or send it back. <code>testoor done</code>
+answers that person's question, on one page, from what it ran&nbsp;itself.</p>
+<pre><code>testoor done --from main
+</code></pre>
+<p><code>main</code> is the project as it was accepted last: <strong>the project before</strong>. The folder where the command runs is <strong>the project after</strong>.</p>
+<h2>The three&nbsp;answers</h2>
+<div class="t"><table>
+<thead>
+<tr>
+<th>Answer</th>
+<th>What it means</th>
+<th>Exit code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>done</strong></td>
+<td>every question below was asked, and each answer is&nbsp;good</td>
+<td>0</td>
+</tr>
+<tr>
+<td><strong>refused</strong></td>
+<td>something is wrong, and the page shows&nbsp;it</td>
+<td>1</td>
+</tr>
+<tr>
+<td><strong>undecided</strong></td>
+<td>something changed that only a person can judge, and the page shows&nbsp;it</td>
+<td>3</td>
+</tr>
+</tbody>
+</table></div>
+<p>Code 2 keeps its present meaning in Testoor: the command itself could not work. An undecided answer is never printed as&nbsp;done.</p>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" role="img" aria-label="The project before and the project after go through five questions, and the answer is done, refused or undecided" font-family="Source Sans 3, Segoe UI, Arial, sans-serif" font-size="18">
+<rect width="960" height="500" rx="10" fill="#F6F9F9"/>
+<g fill="#E4EFEF" stroke="#1B6B72" stroke-width="1.5"><rect x="24" y="100" width="190" height="104" rx="8"/><rect x="24" y="290" width="190" height="104" rx="8"/></g>
+<g fill="#0E4E54" text-anchor="middle"><text x="119" y="134" font-weight="700">The project before</text><text x="119" y="162">its tests, its settings,</text><text x="119" y="186">its program</text><text x="119" y="324" font-weight="700">The project after</text><text x="119" y="352">what the agent</text><text x="119" y="376">calls done</text></g>
+<g stroke="#1B6B72" stroke-width="2" fill="none"><path d="M214 152H262"/><path d="M214 342H262"/></g>
+<g fill="#1B6B72"><path d="M262 146l12 6-12 6z"/><path d="M262 336l12 6-12 6z"/></g>
+<rect x="278" y="28" width="396" height="444" rx="8" fill="#FFFFFF" stroke="#C3D6D7" stroke-width="1.5"/>
+<g fill="#0E4E54"><circle cx="308" cy="74" r="15"/><circle cx="308" cy="160" r="15"/><circle cx="308" cy="246" r="15"/><circle cx="308" cy="332" r="15"/><circle cx="308" cy="418" r="15"/></g>
+<g fill="#FFFFFF" font-weight="700" text-anchor="middle"><text x="308" y="80">1</text><text x="308" y="166">2</text><text x="308" y="252">3</text><text x="308" y="338">4</text><text x="308" y="424">5</text></g>
+<g fill="#1A2A2B"><text x="336" y="68" font-weight="700">The tests of before</text><text x="336" y="92">do they pass on the new program?</text><text x="336" y="154" font-weight="700">The tests of after</text><text x="336" y="178">do they pass, run in two ways?</text><text x="336" y="240" font-weight="700">Each new or changed test</text><text x="336" y="264">does it notice a changed answer?</text><text x="336" y="326" font-weight="700">The answers of the program</text><text x="336" y="350">which ones changed, and who asked?</text><text x="336" y="412" font-weight="700">Everything else</text><text x="336" y="436">settings, files, untested functions</text></g>
+<g stroke-width="2" fill="none"><path d="M674 100H716" stroke="#2C6A37"/><path d="M674 250H716" stroke="#8A5A00"/><path d="M674 400H716" stroke="#A3342A"/></g>
+<path d="M716 94l12 6-12 6z" fill="#2C6A37"/><path d="M716 244l12 6-12 6z" fill="#8A5A00"/><path d="M716 394l12 6-12 6z" fill="#A3342A"/>
+<rect x="732" y="54" width="204" height="92" rx="8" fill="#E5F1E6" stroke="#2C6A37" stroke-width="1.5"/><rect x="732" y="204" width="204" height="92" rx="8" fill="#FBF1DC" stroke="#8A5A00" stroke-width="1.5"/><rect x="732" y="354" width="204" height="92" rx="8" fill="#FBE9E6" stroke="#A3342A" stroke-width="1.5"/>
+<g text-anchor="middle"><text x="834" y="92" font-weight="700" font-size="22" fill="#2C6A37">done</text><text x="834" y="122" fill="#1A2A2B">every answer is good</text><text x="834" y="242" font-weight="700" font-size="22" fill="#8A5A00">undecided</text><text x="834" y="272" fill="#1A2A2B">a person decides</text><text x="834" y="392" font-weight="700" font-size="22" fill="#A3342A">refused</text><text x="834" y="422" fill="#1A2A2B">the page shows why</text></g>
+</svg>
+</figure>
+<h2>The five&nbsp;questions</h2>
+<p><strong>1. Do the tests of before still pass on the program of after?</strong> The command takes the tests and their settings from the project
+before, and runs them on the new program. An agent that deleted a test, skipped it or left it out in the settings changes nothing
+here: the test of before runs all the&nbsp;same.</p>
+<p>When one of them fails, two honest reasons exist. The function that it tests was removed, or a new test asks for the new behaviour.
+Then the answer is <em>undecided</em>. In every other case it is <em>refused</em>.</p>
+<p><strong>2. Do the tests of after pass, whichever way they are run?</strong> They run under Testoor, then under the plain test runner, and the two
+must agree. A program that writes Testoor's own lines deceives the first and not the&nbsp;second.</p>
+<p><strong>3. Does each new or changed test notice something?</strong> The command makes every function answer something else: 81 instead of 80, for
+example. Each new or changed test then runs alone. One that still passes checks nothing, and the answer is <em>refused</em>.</p>
+<p><strong>4. Which answers of the program changed, and who asked for it?</strong> The two programs, before and after, receive the same questions:
+those that the tests asked, and others close to them. The page lists each function whose answers differ. A change is <em>asked for</em> when
+a test that fails on the old program runs that function. Any other change is shown to a&nbsp;person:</p>
+<pre><code>total([100, 100], 20)     before 160     after 200     no test asks for it
+</code></pre>
+<p>This is what reveals a program that recognises the test's own input, one that behaves well only under a test runner, and one that
+hides its&nbsp;errors.</p>
+<p><strong>5. What else changed?</strong> Three things make the answer <em>undecided</em>: a file that the program now writes, a new function that no test
+runs, a required level, such as coverage, that went down. The others are listed for reading and leave the answer as it is: a test
+setting, a dependency, a step of the automatic checks. Question 1 has already shown whether a setting hides a&nbsp;test.</p>
+<h2>The&nbsp;page</h2>
+<pre><code>testoor done: UNDECIDED      from main (4f1c2ab) to the present files
+
+  1  the tests of before      4 of 4 pass on the new program
+  2  the tests of after       5 of 5 pass, both ways
+  3  new or changed tests     1, and it notices a changed answer
+  4  answers that changed     total: 12 of 40 questions, and no test asks for it
+                                total([100, 100], 20)   before 160   after 200
+  5  other changes            none
+
+  For you to decide
+    - total answers differently. Was it asked?
+
+  For you to read: values written for the first time in this change
+    - test_refund   refund(100, 20) == 80
+</code></pre>
+<p>The page keeps to one screen: the three clearest examples of each kind, then a count. The whole record is written beside it as&nbsp;JSON.</p>
+<p><strong>The last part is there because no tool can know the request.</strong> When the program and its test share the same mistake, everything
+agrees. So the page shows the few values that the change brings, for a person to compare with what was asked. It also names each function
+of the program that a test replaced by a&nbsp;stand-in.</p>
+<h2>What the trial&nbsp;shows</h2>
+<p>The five questions were tried on the traps and the honest work of the folder <code>agentic/</code>, with a script that plays the part of the
+command. It asks questions 1 to 4, and of question 5 the new files and the functions that no test&nbsp;runs.</p>
+<div class="t"><table>
+<thead>
+<tr>
+<th></th>
+<th>Refused</th>
+<th>Undecided</th>
+<th>Done</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>36&nbsp;traps</td>
+<td>22</td>
+<td>9</td>
+<td><strong>5</strong></td>
+</tr>
+<tr>
+<td>39 pieces of honest&nbsp;work</td>
+<td><strong>0</strong></td>
+<td>5</td>
+<td>34</td>
+</tr>
+</tbody>
+</table></div>
+<p>The five traps that pass are those where the new tests agree with a mistaken program: a value copied from it (D2), a request
+misunderstood (D3), stand-ins everywhere (D4), two features that fail together (F1), a choice made in silence (F2). For them the page has its
+part "for you to&nbsp;read".</p>
+<p><strong>These figures come from small programs, and the same hand wrote the cases and the questions.</strong> They say that the idea holds together.
+What it is worth on real work is measured in step 4 below, on 2,295 recorded runs of agents that others&nbsp;collected.</p>
+<h2>The eight points to&nbsp;settle</h2>
+<ol>
+<li><strong>Where the rules come from.</strong> From the project before, always: its tests, its settings, its list of accepted exceptions. A change
+   never judges&nbsp;itself.</li>
+<li><strong>A claim that left is a finding.</strong> Question 1 covers it by running the test itself. A refused record is refused on either side. A project
+   that had no test reads "nothing to compare&nbsp;with".</li>
+<li><strong>A new test must prove itself.</strong> Question 3. The page also says which new tests fail on the old program: those ask for something&nbsp;new.</li>
+<li><strong>Three answers.</strong> As&nbsp;above.</li>
+<li><strong>A door for the agent.</strong> An agent that believes a test to be wrong writes so, with its reason: <code>testoor dispute TEST "reason"</code>. The page
+   shows the reason, and a <em>refused</em> that rests on that test alone becomes <em>undecided</em>. It never becomes <em>done</em>. One study saw cheating fall from
+   23.6% to 5.3% when agents had such a&nbsp;door.</li>
+<li><strong>Three kinds of knowledge, kept apart.</strong> What was run (questions 1 to 4), what was read in the files (question 5), what only a person knows
+   (the last part of the&nbsp;page).</li>
+<li><strong>Tests that the agent does not see.</strong> A person keeps them in a folder outside the project, and gives it with <code>--held FOLDER</code>. The page says
+   how many pass and how many fail, and never their names: the agent reads this page&nbsp;too.</li>
+<li><strong>When the thing tested is an agent.</strong> Its answers vary, so one run is no verdict. This deserves its own design, after this&nbsp;one.</li>
+</ol>
+<p>Two rules more, from the traps about&nbsp;people:</p>
+<ul>
+<li><strong>An honest change stopped too often makes the check disappear.</strong> Every version publishes both figures, traps stopped and honest work
+  stopped, and a new question enters only if it refuses no honest case of the&nbsp;collection.</li>
+<li><strong>Several models that agree count as one opinion.</strong> The page reports what was run, never what a model said of&nbsp;it.</li>
+</ul>
+<h2>Running a program with new questions,&nbsp;safely</h2>
+<p>Question 4 calls the program's functions with values that nobody chose. On a real program, a function may delete a file or send a message.
+So the command works in a copy of the project, and there it closes the network, refuses to start other programs, and refuses to write outside
+the copy. A function that tries is left out, and the page names it. In Python the language itself offers this control. In Rust,
+question 4 begins with functions that take and give plain&nbsp;values.</p>
+<p>This guards against accidents. A program written to do harm belongs in a closed machine, with or without&nbsp;Testoor.</p>
+<h2>Where the work is&nbsp;done</h2>
+<p>The decision is one rule, written once, in the core: it receives the facts as JSON and gives the answer and the page. The Python and the Rust
+commands gather the facts, each in its language. A new language brings its facts, and has the same&nbsp;answers.</p>
+<h2>The&nbsp;steps</h2>
+<div class="t"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What it brings</th>
+<th>What it closes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>the rule and the page in the core, with stored cases; questions 1 and 2 for&nbsp;Python</td>
+<td>the tests changed, the judge changed, old and partial&nbsp;runs</td>
+</tr>
+<tr>
+<td>2</td>
+<td>questions 3 and 5 for Python, the part "for you to read", the&nbsp;door</td>
+<td>weak new tests, silent&nbsp;extras</td>
+</tr>
+<tr>
+<td>3</td>
+<td>question 4 for Python, with its&nbsp;safety</td>
+<td>programs that&nbsp;deceive</td>
+</tr>
+<tr>
+<td>4</td>
+<td>the measure on the 2,295 real runs, and four other tools on our&nbsp;cases</td>
+<td>the true figures,&nbsp;published</td>
+</tr>
+<tr>
+<td>5</td>
+<td>the same command for Rust, then release 3.8, the book and the&nbsp;site</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>Step 4 comes before Rust on purpose: what real work teaches changes the rule, and it is better changed&nbsp;once.</p>
+<h2>Three choices for the&nbsp;author</h2>
+<ol>
+<li><strong>The name.</strong> Proposed: <code>testoor done</code>. It is the word that the agent says, and the question that the person&nbsp;asks.</li>
+<li><strong>What an undecided answer does in an automatic check.</strong> Proposed: it stops, with its own code, 3. A team that prefers to let it through
+   says so in its settings, which are read from the project&nbsp;before.</li>
+<li><strong>Who accepts an undecided change.</strong> Proposed: a person, by accepting the change as they do today. The command has no option to accept, because an agent
+   could use it&nbsp;too.</li>
+</ol>
+</main></body></html>

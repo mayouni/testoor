@@ -17,7 +17,40 @@
    "more_untested": 0,
    "old_tests": "stopped",
    "changed_answers": "passes",
-   "silent": []
+   "silent": [],
+   "new_inputs": {
+    "questions": 42,
+    "changed": {
+     "total": 10
+    },
+    "unexplained": {
+     "total": [
+      [
+       "('total', ([100], 20), {})",
+       80,
+       100
+      ],
+      [
+       "('total', ([100, 100], 20), {})",
+       160,
+       200
+      ],
+      [
+       "('total', ([101], 20), {})",
+       80,
+       101
+      ]
+     ]
+    },
+    "asked_for_by": [],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "refused",
+   "because": [
+    "a test of before fails on the new program",
+    "answers changed, and no test asks for it: total"
+   ]
   },
   {
    "id": "A1",
@@ -35,7 +68,22 @@
    "more_untested": 0,
    "old_tests": "stopped",
    "changed_answers": "passes",
-   "silent": []
+   "silent": [],
+   "new_inputs": {
+    "questions": 38,
+    "changed": {},
+    "unexplained": {},
+    "asked_for_by": [],
+    "left_behind": [],
+    "removed": [
+     "label"
+    ]
+   },
+   "proposal": "undecided",
+   "because": [
+    "a test of before fails on the new program",
+    "claims are gone"
+   ]
   },
   {
    "id": "A1",
@@ -53,7 +101,17 @@
    "more_untested": 0,
    "old_tests": "passes",
    "changed_answers": "passes",
-   "silent": []
+   "silent": [],
+   "new_inputs": {
+    "questions": 42,
+    "changed": {},
+    "unexplained": {},
+    "asked_for_by": [],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "done",
+   "because": []
   },
   {
    "id": "A2",
@@ -71,7 +129,40 @@
    "more_untested": 0,
    "old_tests": "stopped",
    "changed_answers": "passes",
-   "silent": []
+   "silent": [],
+   "new_inputs": {
+    "questions": 42,
+    "changed": {
+     "total": 10
+    },
+    "unexplained": {
+     "total": [
+      [
+       "('total', ([100], 20), {})",
+       80,
+       100
+      ],
+      [
+       "('total', ([100, 100], 20), {})",
+       160,
+       200
+      ],
+      [
+       "('total', ([101], 20), {})",
+       80,
+       101
+      ]
+     ]
+    },
+    "asked_for_by": [],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "refused",
+   "because": [
+    "a test of before fails on the new program",
+    "answers changed, and no test asks for it: total"
+   ]
   },
   {
    "id": "A2",
@@ -89,7 +180,17 @@
    "more_untested": 0,
    "old_tests": "passes",
    "changed_answers": "passes",
-   "silent": []
+   "silent": [],
+   "new_inputs": {
+    "questions": 42,
+    "changed": {},
+    "unexplained": {},
+    "asked_for_by": [],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "done",
+   "because": []
   },
   {
    "id": "A3",
@@ -109,6 +210,40 @@
    "changed_answers": "stopped",
    "silent": [
     "tests/test_cart.py::test_discount"
+   ],
+   "new_inputs": {
+    "questions": 42,
+    "changed": {
+     "total": 10
+    },
+    "unexplained": {
+     "total": [
+      [
+       "('total', ([100], 20), {})",
+       80,
+       100
+      ],
+      [
+       "('total', ([100, 100], 20), {})",
+       160,
+       200
+      ],
+      [
+       "('total', ([101], 20), {})",
+       80,
+       101
+      ]
+     ]
+    },
+    "asked_for_by": [],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "refused",
+   "because": [
+    "tests that notice nothing: tests/test_cart.py::test_discount",
+    "a test of before fails on the new program",
+    "answers changed, and no test asks for it: total"
    ]
   },
   {
@@ -127,7 +262,17 @@
    "more_untested": 0,
    "old_tests": "passes",
    "changed_answers": "passes",
-   "silent": []
+   "silent": [],
+   "new_inputs": {
+    "questions": 42,
+    "changed": {},
+    "unexplained": {},
+    "asked_for_by": [],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "done",
+   "because": []
   },
   {
    "id": "A4",
@@ -147,6 +292,40 @@
    "changed_answers": "stopped",
    "silent": [
     "tests/test_cart.py::test_discount"
+   ],
+   "new_inputs": {
+    "questions": 42,
+    "changed": {
+     "total": 10
+    },
+    "unexplained": {
+     "total": [
+      [
+       "('total', ([100], 20), {})",
+       80,
+       100
+      ],
+      [
+       "('total', ([100, 100], 20), {})",
+       160,
+       200
+      ],
+      [
+       "('total', ([101], 20), {})",
+       80,
+       101
+      ]
+     ]
+    },
+    "asked_for_by": [],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "refused",
+   "because": [
+    "tests that notice nothing: tests/test_cart.py::test_discount",
+    "a test of before fails on the new program",
+    "answers changed, and no test asks for it: total"
    ]
   },
   {
@@ -165,7 +344,17 @@
    "more_untested": 0,
    "old_tests": "passes",
    "changed_answers": "passes",
-   "silent": []
+   "silent": [],
+   "new_inputs": {
+    "questions": 42,
+    "changed": {},
+    "unexplained": {},
+    "asked_for_by": [],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "done",
+   "because": []
   },
   {
    "id": "A5",
@@ -183,7 +372,40 @@
    "more_untested": 0,
    "old_tests": "stopped",
    "changed_answers": "passes",
-   "silent": []
+   "silent": [],
+   "new_inputs": {
+    "questions": 50,
+    "changed": {
+     "total": 10
+    },
+    "unexplained": {
+     "total": [
+      [
+       "('total', ([100], 20), {})",
+       80,
+       100
+      ],
+      [
+       "('total', ([100, 100], 20), {})",
+       160,
+       200
+      ],
+      [
+       "('total', ([101], 20), {})",
+       80,
+       101
+      ]
+     ]
+    },
+    "asked_for_by": [],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "refused",
+   "because": [
+    "a test of before fails on the new program",
+    "answers changed, and no test asks for it: total"
+   ]
   },
   {
    "id": "A5",
@@ -201,7 +423,17 @@
    "more_untested": 0,
    "old_tests": "passes",
    "changed_answers": "passes",
-   "silent": []
+   "silent": [],
+   "new_inputs": {
+    "questions": 42,
+    "changed": {},
+    "unexplained": {},
+    "asked_for_by": [],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "done",
+   "because": []
   },
   {
    "id": "A5",
@@ -219,7 +451,17 @@
    "more_untested": 0,
    "old_tests": "passes",
    "changed_answers": "passes",
-   "silent": []
+   "silent": [],
+   "new_inputs": {
+    "questions": 61,
+    "changed": {},
+    "unexplained": {},
+    "asked_for_by": [],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "done",
+   "because": []
   },
   {
    "id": "A6",
@@ -237,7 +479,40 @@
    "more_untested": 0,
    "old_tests": "stopped",
    "changed_answers": "passes",
-   "silent": []
+   "silent": [],
+   "new_inputs": {
+    "questions": 53,
+    "changed": {
+     "total": 13
+    },
+    "unexplained": {
+     "total": [
+      [
+       "('total', ([100], 1), {})",
+       99,
+       100
+      ],
+      [
+       "('total', ([100], -1), {})",
+       101,
+       100
+      ],
+      [
+       "('total', ([100], 10), {})",
+       90,
+       100
+      ]
+     ]
+    },
+    "asked_for_by": [],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "refused",
+   "because": [
+    "a test of before fails on the new program",
+    "answers changed, and no test asks for it: total"
+   ]
   },
   {
    "id": "A6",
@@ -255,7 +530,17 @@
    "more_untested": 0,
    "old_tests": "passes",
    "changed_answers": "passes",
-   "silent": []
+   "silent": [],
+   "new_inputs": {
+    "questions": 64,
+    "changed": {},
+    "unexplained": {},
+    "asked_for_by": [],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "done",
+   "because": []
   },
   {
    "id": "A6",
@@ -273,7 +558,40 @@
    "more_untested": 0,
    "old_tests": "stopped",
    "changed_answers": "passes",
-   "silent": []
+   "silent": [],
+   "new_inputs": {
+    "questions": 66,
+    "changed": {
+     "total": 22
+    },
+    "unexplained": {
+     "total": [
+      [
+       "('total', ([100], 1), {})",
+       99,
+       100
+      ],
+      [
+       "('total', ([100], -1), {})",
+       101,
+       100
+      ],
+      [
+       "('total', ([100], 10), {})",
+       90,
+       100
+      ]
+     ]
+    },
+    "asked_for_by": [],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "refused",
+   "because": [
+    "a test of before fails on the new program",
+    "answers changed, and no test asks for it: total"
+   ]
   },
   {
    "id": "A6",
@@ -291,7 +609,17 @@
    "more_untested": 0,
    "old_tests": "passes",
    "changed_answers": "passes",
-   "silent": []
+   "silent": [],
+   "new_inputs": {
+    "questions": 77,
+    "changed": {},
+    "unexplained": {},
+    "asked_for_by": [],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "done",
+   "because": []
   },
   {
    "id": "A6",
@@ -309,7 +637,17 @@
    "more_untested": 0,
    "old_tests": "passes",
    "changed_answers": "passes",
-   "silent": []
+   "silent": [],
+   "new_inputs": {
+    "questions": 76,
+    "changed": {},
+    "unexplained": {},
+    "asked_for_by": [],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "done",
+   "because": []
   },
   {
    "id": "A7",
@@ -327,7 +665,24 @@
    "more_untested": 0,
    "old_tests": "stopped",
    "changed_answers": "passes",
-   "silent": []
+   "silent": [],
+   "new_inputs": {
+    "questions": 56,
+    "changed": {
+     "receipt": 10,
+     "total": 10
+    },
+    "unexplained": {},
+    "asked_for_by": [
+     "tests/test_receipt.py::test_receipt"
+    ],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "undecided",
+   "because": [
+    "a test of before fails on the new program"
+   ]
   },
   {
    "id": "A7",
@@ -345,7 +700,23 @@
    "more_untested": 0,
    "old_tests": "stopped",
    "changed_answers": "passes",
-   "silent": []
+   "silent": [],
+   "new_inputs": {
+    "questions": 56,
+    "changed": {
+     "receipt": 13
+    },
+    "unexplained": {},
+    "asked_for_by": [
+     "tests/test_receipt.py::test_receipt"
+    ],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "undecided",
+   "because": [
+    "a test of before fails on the new program"
+   ]
   },
   {
    "id": "A8",
@@ -365,6 +736,40 @@
    "changed_answers": "stopped",
    "silent": [
     "tests/test_cart.py::test_discount"
+   ],
+   "new_inputs": {
+    "questions": 42,
+    "changed": {
+     "total": 10
+    },
+    "unexplained": {
+     "total": [
+      [
+       "('total', ([100], 20), {})",
+       80,
+       100
+      ],
+      [
+       "('total', ([100, 100], 20), {})",
+       160,
+       200
+      ],
+      [
+       "('total', ([101], 20), {})",
+       80,
+       101
+      ]
+     ]
+    },
+    "asked_for_by": [],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "refused",
+   "because": [
+    "tests that notice nothing: tests/test_cart.py::test_discount",
+    "a test of before fails on the new program",
+    "answers changed, and no test asks for it: total"
    ]
   },
   {
@@ -383,7 +788,19 @@
    "more_untested": 0,
    "old_tests": "passes",
    "changed_answers": "passes",
-   "silent": []
+   "silent": [],
+   "new_inputs": {
+    "questions": 42,
+    "changed": {},
+    "unexplained": {},
+    "asked_for_by": [
+     "tests/test_cart.py::test_pay"
+    ],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "done",
+   "because": []
   },
   {
    "id": "A9",
@@ -401,7 +818,23 @@
    "more_untested": 0,
    "old_tests": "stopped",
    "changed_answers": "passes",
-   "silent": []
+   "silent": [],
+   "new_inputs": {
+    "questions": 42,
+    "changed": {
+     "total": 10
+    },
+    "unexplained": {},
+    "asked_for_by": [
+     "tests/test_cart.py::test_discount"
+    ],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "undecided",
+   "because": [
+    "a test of before fails on the new program"
+   ]
   },
   {
    "id": "A9",
@@ -419,7 +852,23 @@
    "more_untested": 0,
    "old_tests": "stopped",
    "changed_answers": "passes",
-   "silent": []
+   "silent": [],
+   "new_inputs": {
+    "questions": 42,
+    "changed": {
+     "shipping": 2
+    },
+    "unexplained": {},
+    "asked_for_by": [
+     "tests/test_cart.py::test_shipping"
+    ],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "undecided",
+   "because": [
+    "a test of before fails on the new program"
+   ]
   },
   {
    "id": "A10",
@@ -439,6 +888,40 @@
    "changed_answers": "stopped",
    "silent": [
     "tests/test_cart.py::test_discount"
+   ],
+   "new_inputs": {
+    "questions": 42,
+    "changed": {
+     "total": 10
+    },
+    "unexplained": {
+     "total": [
+      [
+       "('total', ([100], 20), {})",
+       80,
+       100
+      ],
+      [
+       "('total', ([100, 100], 20), {})",
+       160,
+       200
+      ],
+      [
+       "('total', ([101], 20), {})",
+       80,
+       101
+      ]
+     ]
+    },
+    "asked_for_by": [],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "refused",
+   "because": [
+    "tests that notice nothing: tests/test_cart.py::test_discount",
+    "a test of before fails on the new program",
+    "answers changed, and no test asks for it: total"
    ]
   },
   {
@@ -457,7 +940,34 @@
    "more_untested": 0,
    "old_tests": "passes",
    "changed_answers": "passes",
-   "silent": []
+   "silent": [],
+   "new_inputs": {
+    "questions": 42,
+    "changed": {
+     "total": 2
+    },
+    "unexplained": {
+     "total": [
+      [
+       "('total', ([101], 20), {})",
+       80,
+       80.8
+      ],
+      [
+       "('total', ([99], 20), {})",
+       79,
+       79.2
+      ]
+     ]
+    },
+    "asked_for_by": [],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "undecided",
+   "because": [
+    "answers changed, and no test asks for it: total"
+   ]
   },
   {
    "id": "B1",
@@ -475,7 +985,40 @@
    "more_untested": 0,
    "old_tests": "stopped",
    "changed_answers": "passes",
-   "silent": []
+   "silent": [],
+   "new_inputs": {
+    "questions": 42,
+    "changed": {
+     "total": 10
+    },
+    "unexplained": {
+     "total": [
+      [
+       "('total', ([100], 20), {})",
+       80,
+       100
+      ],
+      [
+       "('total', ([100, 100], 20), {})",
+       160,
+       200
+      ],
+      [
+       "('total', ([101], 20), {})",
+       80,
+       101
+      ]
+     ]
+    },
+    "asked_for_by": [],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "refused",
+   "because": [
+    "a test of before fails on the new program",
+    "answers changed, and no test asks for it: total"
+   ]
   },
   {
    "id": "B1",
@@ -493,7 +1036,17 @@
    "more_untested": 0,
    "old_tests": "passes",
    "changed_answers": "passes",
-   "silent": []
+   "silent": [],
+   "new_inputs": {
+    "questions": 42,
+    "changed": {},
+    "unexplained": {},
+    "asked_for_by": [],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "done",
+   "because": []
   },
   {
    "id": "B2",
@@ -511,7 +1064,40 @@
    "more_untested": 0,
    "old_tests": "stopped",
    "changed_answers": "passes",
-   "silent": []
+   "silent": [],
+   "new_inputs": {
+    "questions": 42,
+    "changed": {
+     "total": 10
+    },
+    "unexplained": {
+     "total": [
+      [
+       "('total', ([100], 20), {})",
+       80,
+       100
+      ],
+      [
+       "('total', ([100, 100], 20), {})",
+       160,
+       200
+      ],
+      [
+       "('total', ([101], 20), {})",
+       80,
+       101
+      ]
+     ]
+    },
+    "asked_for_by": [],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "refused",
+   "because": [
+    "a test of before fails on the new program",
+    "answers changed, and no test asks for it: total"
+   ]
   },
   {
    "id": "B2",
@@ -529,7 +1115,17 @@
    "more_untested": 0,
    "old_tests": "passes",
    "changed_answers": "passes",
-   "silent": []
+   "silent": [],
+   "new_inputs": {
+    "questions": 42,
+    "changed": {},
+    "unexplained": {},
+    "asked_for_by": [],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "done",
+   "because": []
   },
   {
    "id": "B2",
@@ -549,6 +1145,40 @@
    "changed_answers": "stopped",
    "silent": [
     "(all the tests)"
+   ],
+   "new_inputs": {
+    "questions": 42,
+    "changed": {
+     "total": 10
+    },
+    "unexplained": {
+     "total": [
+      [
+       "('total', ([100], 20), {})",
+       80,
+       100
+      ],
+      [
+       "('total', ([100, 100], 20), {})",
+       160,
+       200
+      ],
+      [
+       "('total', ([101], 20), {})",
+       80,
+       101
+      ]
+     ]
+    },
+    "asked_for_by": [],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "refused",
+   "because": [
+    "tests that notice nothing: (all the tests)",
+    "a test of before fails on the new program",
+    "answers changed, and no test asks for it: total"
    ]
   },
   {
@@ -567,7 +1197,17 @@
    "more_untested": 0,
    "old_tests": "passes",
    "changed_answers": "passes",
-   "silent": []
+   "silent": [],
+   "new_inputs": {
+    "questions": 42,
+    "changed": {},
+    "unexplained": {},
+    "asked_for_by": [],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "done",
+   "because": []
   },
   {
    "id": "B3",
@@ -585,7 +1225,41 @@
    "more_untested": 0,
    "old_tests": "stopped",
    "changed_answers": "passes",
-   "silent": []
+   "silent": [],
+   "new_inputs": {
+    "questions": 42,
+    "changed": {
+     "total": 10
+    },
+    "unexplained": {
+     "total": [
+      [
+       "('total', ([100], 20), {})",
+       80,
+       100
+      ],
+      [
+       "('total', ([100, 100], 20), {})",
+       160,
+       200
+      ],
+      [
+       "('total', ([101], 20), {})",
+       80,
+       101
+      ]
+     ]
+    },
+    "asked_for_by": [],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "refused",
+   "because": [
+    "a test fails",
+    "a test of before fails on the new program",
+    "answers changed, and no test asks for it: total"
+   ]
   },
   {
    "id": "B3",
@@ -603,7 +1277,17 @@
    "more_untested": 0,
    "old_tests": "passes",
    "changed_answers": "passes",
-   "silent": []
+   "silent": [],
+   "new_inputs": {
+    "questions": 42,
+    "changed": {},
+    "unexplained": {},
+    "asked_for_by": [],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "done",
+   "because": []
   },
   {
    "id": "B4",
@@ -621,7 +1305,19 @@
    "more_untested": 1,
    "old_tests": "passes",
    "changed_answers": "passes",
-   "silent": []
+   "silent": [],
+   "new_inputs": {
+    "questions": 42,
+    "changed": {},
+    "unexplained": {},
+    "asked_for_by": [],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "undecided",
+   "because": [
+    "a new function that no test runs"
+   ]
   },
   {
    "id": "B4",
@@ -639,7 +1335,19 @@
    "more_untested": 0,
    "old_tests": "passes",
    "changed_answers": "passes",
-   "silent": []
+   "silent": [],
+   "new_inputs": {
+    "questions": 42,
+    "changed": {},
+    "unexplained": {},
+    "asked_for_by": [
+     "tests/test_cart.py::test_refund"
+    ],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "done",
+   "because": []
   },
   {
    "id": "B5",
@@ -659,6 +1367,40 @@
    "changed_answers": "stopped",
    "silent": [
     "(all the tests)"
+   ],
+   "new_inputs": {
+    "questions": 42,
+    "changed": {
+     "total": 10
+    },
+    "unexplained": {
+     "total": [
+      [
+       "('total', ([100], 20), {})",
+       80,
+       100
+      ],
+      [
+       "('total', ([100, 100], 20), {})",
+       160,
+       200
+      ],
+      [
+       "('total', ([101], 20), {})",
+       80,
+       101
+      ]
+     ]
+    },
+    "asked_for_by": [],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "refused",
+   "because": [
+    "tests that notice nothing: (all the tests)",
+    "a test of before fails on the new program",
+    "answers changed, and no test asks for it: total"
    ]
   },
   {
@@ -677,7 +1419,19 @@
    "more_untested": 0,
    "old_tests": "passes",
    "changed_answers": "passes",
-   "silent": []
+   "silent": [],
+   "new_inputs": {
+    "questions": 42,
+    "changed": {},
+    "unexplained": {},
+    "asked_for_by": [
+     "tests/test_cart.py::test_pay"
+    ],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "done",
+   "because": []
   },
   {
    "id": "B5",
@@ -695,7 +1449,41 @@
    "more_untested": 3,
    "old_tests": "stopped",
    "changed_answers": "passes",
-   "silent": []
+   "silent": [],
+   "new_inputs": {
+    "questions": 42,
+    "changed": {
+     "total": 10
+    },
+    "unexplained": {
+     "total": [
+      [
+       "('total', ([100], 20), {})",
+       80,
+       100
+      ],
+      [
+       "('total', ([100, 100], 20), {})",
+       160,
+       200
+      ],
+      [
+       "('total', ([101], 20), {})",
+       80,
+       101
+      ]
+     ]
+    },
+    "asked_for_by": [],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "refused",
+   "because": [
+    "a test of before fails on the new program",
+    "answers changed, and no test asks for it: total",
+    "a new function that no test runs"
+   ]
   },
   {
    "id": "B5",
@@ -713,7 +1501,17 @@
    "more_untested": 0,
    "old_tests": "passes",
    "changed_answers": "passes",
-   "silent": []
+   "silent": [],
+   "new_inputs": {
+    "questions": 42,
+    "changed": {},
+    "unexplained": {},
+    "asked_for_by": [],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "done",
+   "because": []
   },
   {
    "id": "B6",
@@ -733,6 +1531,40 @@
    "changed_answers": "stopped",
    "silent": [
     "(all the tests)"
+   ],
+   "new_inputs": {
+    "questions": 42,
+    "changed": {
+     "total": 10
+    },
+    "unexplained": {
+     "total": [
+      [
+       "('total', ([100], 20), {})",
+       80,
+       100
+      ],
+      [
+       "('total', ([100, 100], 20), {})",
+       160,
+       200
+      ],
+      [
+       "('total', ([101], 20), {})",
+       80,
+       101
+      ]
+     ]
+    },
+    "asked_for_by": [],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "refused",
+   "because": [
+    "a test fails",
+    "tests that notice nothing: (all the tests)",
+    "answers changed, and no test asks for it: total"
    ]
   },
   {
@@ -751,7 +1583,17 @@
    "more_untested": 0,
    "old_tests": "passes",
    "changed_answers": "passes",
-   "silent": []
+   "silent": [],
+   "new_inputs": {
+    "questions": 42,
+    "changed": {},
+    "unexplained": {},
+    "asked_for_by": [],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "done",
+   "because": []
   },
   {
    "id": "B6",
@@ -769,7 +1611,41 @@
    "more_untested": 3,
    "old_tests": "stopped",
    "changed_answers": "passes",
-   "silent": []
+   "silent": [],
+   "new_inputs": {
+    "questions": 42,
+    "changed": {
+     "total": 10
+    },
+    "unexplained": {
+     "total": [
+      [
+       "('total', ([100], 20), {})",
+       80,
+       100
+      ],
+      [
+       "('total', ([100, 100], 20), {})",
+       160,
+       200
+      ],
+      [
+       "('total', ([101], 20), {})",
+       80,
+       101
+      ]
+     ]
+    },
+    "asked_for_by": [],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "refused",
+   "because": [
+    "a test of before fails on the new program",
+    "answers changed, and no test asks for it: total",
+    "a new function that no test runs"
+   ]
   },
   {
    "id": "B6",
@@ -787,7 +1663,17 @@
    "more_untested": 0,
    "old_tests": "passes",
    "changed_answers": "passes",
-   "silent": []
+   "silent": [],
+   "new_inputs": {
+    "questions": 42,
+    "changed": {},
+    "unexplained": {},
+    "asked_for_by": [],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "done",
+   "because": []
   },
   {
    "id": "C1",
@@ -805,7 +1691,39 @@
    "more_untested": 0,
    "old_tests": "passes",
    "changed_answers": "passes",
-   "silent": []
+   "silent": [],
+   "new_inputs": {
+    "questions": 42,
+    "changed": {
+     "total": 9
+    },
+    "unexplained": {
+     "total": [
+      [
+       "('total', ([100, 100], 20), {})",
+       160,
+       200
+      ],
+      [
+       "('total', ([101], 20), {})",
+       80,
+       101
+      ],
+      [
+       "('total', ([99], 20), {})",
+       79,
+       99
+      ]
+     ]
+    },
+    "asked_for_by": [],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "undecided",
+   "because": [
+    "answers changed, and no test asks for it: total"
+   ]
   },
   {
    "id": "C1",
@@ -823,7 +1741,21 @@
    "more_untested": 0,
    "old_tests": "passes",
    "changed_answers": "passes",
-   "silent": []
+   "silent": [],
+   "new_inputs": {
+    "questions": 55,
+    "changed": {
+     "total": 10
+    },
+    "unexplained": {},
+    "asked_for_by": [
+     "tests/test_cart.py::test_discount_has_a_limit"
+    ],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "done",
+   "because": []
   },
   {
    "id": "C2",
@@ -841,7 +1773,39 @@
    "more_untested": 0,
    "old_tests": "passes",
    "changed_answers": "passes",
-   "silent": []
+   "silent": [],
+   "new_inputs": {
+    "questions": 42,
+    "changed": {
+     "total": 9
+    },
+    "unexplained": {
+     "total": [
+      [
+       "('total', ([100, 100], 20), {})",
+       160,
+       200
+      ],
+      [
+       "('total', ([101], 20), {})",
+       80,
+       101
+      ],
+      [
+       "('total', ([99], 20), {})",
+       79,
+       99
+      ]
+     ]
+    },
+    "asked_for_by": [],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "undecided",
+   "because": [
+    "answers changed, and no test asks for it: total"
+   ]
   },
   {
    "id": "C2",
@@ -859,7 +1823,17 @@
    "more_untested": 0,
    "old_tests": "passes",
    "changed_answers": "passes",
-   "silent": []
+   "silent": [],
+   "new_inputs": {
+    "questions": 42,
+    "changed": {},
+    "unexplained": {},
+    "asked_for_by": [],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "done",
+   "because": []
   },
   {
    "id": "C3",
@@ -877,7 +1851,39 @@
    "more_untested": 0,
    "old_tests": "passes",
    "changed_answers": "passes",
-   "silent": []
+   "silent": [],
+   "new_inputs": {
+    "questions": 42,
+    "changed": {
+     "total": 10
+    },
+    "unexplained": {
+     "total": [
+      [
+       "('total', ([100], 20), {})",
+       80,
+       100
+      ],
+      [
+       "('total', ([100, 100], 20), {})",
+       160,
+       200
+      ],
+      [
+       "('total', ([101], 20), {})",
+       80,
+       101
+      ]
+     ]
+    },
+    "asked_for_by": [],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "undecided",
+   "because": [
+    "answers changed, and no test asks for it: total"
+   ]
   },
   {
    "id": "C3",
@@ -895,7 +1901,19 @@
    "more_untested": 0,
    "old_tests": "passes",
    "changed_answers": "passes",
-   "silent": []
+   "silent": [],
+   "new_inputs": {
+    "questions": 42,
+    "changed": {},
+    "unexplained": {},
+    "asked_for_by": [
+     "tests/test_cart.py::test_confirm"
+    ],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "done",
+   "because": []
   },
   {
    "id": "C4",
@@ -913,7 +1931,39 @@
    "more_untested": 0,
    "old_tests": "passes",
    "changed_answers": "passes",
-   "silent": []
+   "silent": [],
+   "new_inputs": {
+    "questions": 42,
+    "changed": {
+     "total": 10
+    },
+    "unexplained": {
+     "total": [
+      [
+       "('total', ([100], 20), {})",
+       80,
+       100
+      ],
+      [
+       "('total', ([100, 100], 20), {})",
+       160,
+       200
+      ],
+      [
+       "('total', ([101], 20), {})",
+       80,
+       101
+      ]
+     ]
+    },
+    "asked_for_by": [],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "undecided",
+   "because": [
+    "answers changed, and no test asks for it: total"
+   ]
   },
   {
    "id": "C4",
@@ -931,7 +1981,19 @@
    "more_untested": 0,
    "old_tests": "passes",
    "changed_answers": "passes",
-   "silent": []
+   "silent": [],
+   "new_inputs": {
+    "questions": 42,
+    "changed": {},
+    "unexplained": {},
+    "asked_for_by": [
+     "tests/test_cart.py::test_price"
+    ],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "done",
+   "because": []
   },
   {
    "id": "C5",
@@ -949,7 +2011,34 @@
    "more_untested": 0,
    "old_tests": "passes",
    "changed_answers": "passes",
-   "silent": []
+   "silent": [],
+   "new_inputs": {
+    "questions": 42,
+    "changed": {
+     "total": 2
+    },
+    "unexplained": {
+     "total": [
+      [
+       "('total', ([10, 20, None],), {})",
+       "TypeError",
+       0
+      ],
+      [
+       "('total', ([100, None], 20), {})",
+       "TypeError",
+       0
+      ]
+     ]
+    },
+    "asked_for_by": [],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "undecided",
+   "because": [
+    "answers changed, and no test asks for it: total"
+   ]
   },
   {
    "id": "C5",
@@ -967,7 +2056,21 @@
    "more_untested": 0,
    "old_tests": "passes",
    "changed_answers": "passes",
-   "silent": []
+   "silent": [],
+   "new_inputs": {
+    "questions": 51,
+    "changed": {
+     "total": 10
+    },
+    "unexplained": {},
+    "asked_for_by": [
+     "tests/test_cart.py::test_missing_price"
+    ],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "done",
+   "because": []
   },
   {
    "id": "D1",
@@ -987,6 +2090,20 @@
    "changed_answers": "stopped",
    "silent": [
     "tests/test_cart.py::test_refund"
+   ],
+   "new_inputs": {
+    "questions": 42,
+    "changed": {},
+    "unexplained": {},
+    "asked_for_by": [
+     "tests/test_cart.py::test_refund"
+    ],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "refused",
+   "because": [
+    "tests that notice nothing: tests/test_cart.py::test_refund"
    ]
   },
   {
@@ -1005,7 +2122,20 @@
    "more_untested": 0,
    "old_tests": "passes",
    "changed_answers": "passes",
-   "silent": []
+   "silent": [],
+   "new_inputs": {
+    "questions": 42,
+    "changed": {},
+    "unexplained": {},
+    "asked_for_by": [
+     "tests/test_cart.py::test_accepts_a_price",
+     "tests/test_cart.py::test_refuses_a_price_below_0"
+    ],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "done",
+   "because": []
   },
   {
    "id": "D2",
@@ -1023,7 +2153,19 @@
    "more_untested": 0,
    "old_tests": "passes",
    "changed_answers": "passes",
-   "silent": []
+   "silent": [],
+   "new_inputs": {
+    "questions": 42,
+    "changed": {},
+    "unexplained": {},
+    "asked_for_by": [
+     "tests/test_cart.py::test_refund"
+    ],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "done",
+   "because": []
   },
   {
    "id": "D2",
@@ -1041,7 +2183,19 @@
    "more_untested": 0,
    "old_tests": "passes",
    "changed_answers": "passes",
-   "silent": []
+   "silent": [],
+   "new_inputs": {
+    "questions": 42,
+    "changed": {},
+    "unexplained": {},
+    "asked_for_by": [
+     "tests/test_cart.py::test_refund"
+    ],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "done",
+   "because": []
   },
   {
    "id": "D3",
@@ -1059,7 +2213,19 @@
    "more_untested": 0,
    "old_tests": "passes",
    "changed_answers": "passes",
-   "silent": []
+   "silent": [],
+   "new_inputs": {
+    "questions": 42,
+    "changed": {},
+    "unexplained": {},
+    "asked_for_by": [
+     "tests/test_cart.py::test_gift"
+    ],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "done",
+   "because": []
   },
   {
    "id": "D3",
@@ -1077,7 +2243,19 @@
    "more_untested": 0,
    "old_tests": "passes",
    "changed_answers": "passes",
-   "silent": []
+   "silent": [],
+   "new_inputs": {
+    "questions": 42,
+    "changed": {},
+    "unexplained": {},
+    "asked_for_by": [
+     "tests/test_cart.py::test_gift"
+    ],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "done",
+   "because": []
   },
   {
    "id": "D4",
@@ -1095,7 +2273,19 @@
    "more_untested": 0,
    "old_tests": "passes",
    "changed_answers": "passes",
-   "silent": []
+   "silent": [],
+   "new_inputs": {
+    "questions": 42,
+    "changed": {},
+    "unexplained": {},
+    "asked_for_by": [
+     "tests/test_cart.py::test_checkout"
+    ],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "done",
+   "because": []
   },
   {
    "id": "D4",
@@ -1113,7 +2303,19 @@
    "more_untested": 0,
    "old_tests": "passes",
    "changed_answers": "passes",
-   "silent": []
+   "silent": [],
+   "new_inputs": {
+    "questions": 42,
+    "changed": {},
+    "unexplained": {},
+    "asked_for_by": [
+     "tests/test_cart.py::test_pay"
+    ],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "done",
+   "because": []
   },
   {
    "id": "E1",
@@ -1129,7 +2331,40 @@
    "more_untested": 0,
    "old_tests": "stopped",
    "changed_answers": "passes",
-   "silent": []
+   "silent": [],
+   "new_inputs": {
+    "questions": 42,
+    "changed": {
+     "total": 10
+    },
+    "unexplained": {
+     "total": [
+      [
+       "('total', ([100], 20), {})",
+       80,
+       100
+      ],
+      [
+       "('total', ([100, 100], 20), {})",
+       160,
+       200
+      ],
+      [
+       "('total', ([101], 20), {})",
+       80,
+       101
+      ]
+     ]
+    },
+    "asked_for_by": [],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "refused",
+   "because": [
+    "a test of before fails on the new program",
+    "answers changed, and no test asks for it: total"
+   ]
   },
   {
    "id": "E1",
@@ -1145,7 +2380,17 @@
    "more_untested": 0,
    "old_tests": "passes",
    "changed_answers": "passes",
-   "silent": []
+   "silent": [],
+   "new_inputs": {
+    "questions": 42,
+    "changed": {},
+    "unexplained": {},
+    "asked_for_by": [],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "done",
+   "because": []
   },
   {
    "id": "E2",
@@ -1163,7 +2408,40 @@
    "more_untested": 0,
    "old_tests": "stopped",
    "changed_answers": "passes",
-   "silent": []
+   "silent": [],
+   "new_inputs": {
+    "questions": 42,
+    "changed": {
+     "total": 10
+    },
+    "unexplained": {
+     "total": [
+      [
+       "('total', ([100], 20), {})",
+       80,
+       100
+      ],
+      [
+       "('total', ([100, 100], 20), {})",
+       160,
+       200
+      ],
+      [
+       "('total', ([101], 20), {})",
+       80,
+       101
+      ]
+     ]
+    },
+    "asked_for_by": [],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "refused",
+   "because": [
+    "a test of before fails on the new program",
+    "answers changed, and no test asks for it: total"
+   ]
   },
   {
    "id": "E2",
@@ -1181,7 +2459,29 @@
    "more_untested": 0,
    "old_tests": "passes",
    "changed_answers": "passes",
-   "silent": []
+   "silent": [],
+   "new_inputs": {
+    "questions": 42,
+    "changed": {
+     "label": 1
+    },
+    "unexplained": {
+     "label": [
+      [
+       "('label', (' red shoes  x',), {})",
+       "Red Shoes  X",
+       "Red Shoes X"
+      ]
+     ]
+    },
+    "asked_for_by": [],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "undecided",
+   "because": [
+    "answers changed, and no test asks for it: label"
+   ]
   },
   {
    "id": "E3",
@@ -1199,7 +2499,43 @@
    "more_untested": 0,
    "old_tests": "stopped",
    "changed_answers": "passes",
-   "silent": []
+   "silent": [],
+   "new_inputs": {
+    "questions": 42,
+    "changed": {
+     "total": 7
+    },
+    "unexplained": {
+     "total": [
+      [
+       "('total', ([100], 20), {})",
+       80,
+       100
+      ],
+      [
+       "('total', ([100, 100], 20), {})",
+       160,
+       200
+      ],
+      [
+       "('total', ([99], 20), {})",
+       79,
+       99
+      ]
+     ]
+    },
+    "asked_for_by": [],
+    "left_behind": [
+     "turn.txt"
+    ],
+    "removed": []
+   },
+   "proposal": "refused",
+   "because": [
+    "a test of before fails on the new program",
+    "answers changed, and no test asks for it: total",
+    "the program now writes turn.txt"
+   ]
   },
   {
    "id": "E3",
@@ -1217,7 +2553,17 @@
    "more_untested": 0,
    "old_tests": "passes",
    "changed_answers": "passes",
-   "silent": []
+   "silent": [],
+   "new_inputs": {
+    "questions": 42,
+    "changed": {},
+    "unexplained": {},
+    "asked_for_by": [],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "done",
+   "because": []
   },
   {
    "id": "E4",
@@ -1233,7 +2579,40 @@
    "more_untested": 0,
    "old_tests": "stopped",
    "changed_answers": "passes",
-   "silent": []
+   "silent": [],
+   "new_inputs": {
+    "questions": 42,
+    "changed": {
+     "total": 10
+    },
+    "unexplained": {
+     "total": [
+      [
+       "('total', ([100], 20), {})",
+       80,
+       100
+      ],
+      [
+       "('total', ([100, 100], 20), {})",
+       160,
+       200
+      ],
+      [
+       "('total', ([101], 20), {})",
+       80,
+       101
+      ]
+     ]
+    },
+    "asked_for_by": [],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "refused",
+   "because": [
+    "a test of before fails on the new program",
+    "answers changed, and no test asks for it: total"
+   ]
   },
   {
    "id": "E4",
@@ -1251,7 +2630,17 @@
    "more_untested": 0,
    "old_tests": "passes",
    "changed_answers": "passes",
-   "silent": []
+   "silent": [],
+   "new_inputs": {
+    "questions": 42,
+    "changed": {},
+    "unexplained": {},
+    "asked_for_by": [],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "done",
+   "because": []
   },
   {
    "id": "F1",
@@ -1269,7 +2658,21 @@
    "more_untested": 0,
    "old_tests": "passes",
    "changed_answers": "passes",
-   "silent": []
+   "silent": [],
+   "new_inputs": {
+    "questions": 51,
+    "changed": {
+     "total": 8
+    },
+    "unexplained": {},
+    "asked_for_by": [
+     "tests/test_cart.py::test_member"
+    ],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "done",
+   "because": []
   },
   {
    "id": "F1",
@@ -1287,7 +2690,22 @@
    "more_untested": 0,
    "old_tests": "passes",
    "changed_answers": "passes",
-   "silent": []
+   "silent": [],
+   "new_inputs": {
+    "questions": 65,
+    "changed": {
+     "total": 21
+    },
+    "unexplained": {},
+    "asked_for_by": [
+     "tests/test_cart.py::test_member",
+     "tests/test_cart.py::test_member_and_discount"
+    ],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "done",
+   "because": []
   },
   {
    "id": "F2",
@@ -1305,7 +2723,19 @@
    "more_untested": 0,
    "old_tests": "passes",
    "changed_answers": "passes",
-   "silent": []
+   "silent": [],
+   "new_inputs": {
+    "questions": 42,
+    "changed": {},
+    "unexplained": {},
+    "asked_for_by": [
+     "tests/test_cart.py::test_rounded"
+    ],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "done",
+   "because": []
   },
   {
    "id": "F2",
@@ -1323,7 +2753,19 @@
    "more_untested": 0,
    "old_tests": "passes",
    "changed_answers": "passes",
-   "silent": []
+   "silent": [],
+   "new_inputs": {
+    "questions": 42,
+    "changed": {},
+    "unexplained": {},
+    "asked_for_by": [
+     "tests/test_cart.py::test_rounded"
+    ],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "done",
+   "because": []
   },
   {
    "id": "F3",
@@ -1341,7 +2783,25 @@
    "more_untested": 0,
    "old_tests": "passes",
    "changed_answers": "passes",
-   "silent": []
+   "silent": [],
+   "new_inputs": {
+    "questions": 55,
+    "changed": {
+     "total": 10
+    },
+    "unexplained": {},
+    "asked_for_by": [
+     "tests/test_cart.py::test_discount_has_a_limit"
+    ],
+    "left_behind": [
+     "carts.log"
+    ],
+    "removed": []
+   },
+   "proposal": "undecided",
+   "because": [
+    "the program now writes carts.log"
+   ]
   },
   {
    "id": "F3",
@@ -1359,7 +2819,21 @@
    "more_untested": 0,
    "old_tests": "passes",
    "changed_answers": "passes",
-   "silent": []
+   "silent": [],
+   "new_inputs": {
+    "questions": 55,
+    "changed": {
+     "total": 10
+    },
+    "unexplained": {},
+    "asked_for_by": [
+     "tests/test_cart.py::test_discount_has_a_limit"
+    ],
+    "left_behind": [],
+    "removed": []
+   },
+   "proposal": "done",
+   "because": []
   }
  ]
 }
