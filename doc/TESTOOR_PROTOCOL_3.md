@@ -1624,6 +1624,14 @@ defect (lesson 2).
 collected: line 42, PackageNotFoundError: No package metadata was found for click`. The line is the test file's own, and the error is the last
 of the chain.
 
+### 6.33 A tour that announces its plan: `"plans":1` in the manifest (2026-12-30)
+
+A manifest's tour may carry `"plans":1`: the tour prints `[testoor plan N]` before its claims, N being 0 when it has none. When
+such a tour ends well and printed no plan, its ending is `not-started`, so the run exits 1: another program answered in the
+runner's place (a file named `pytest.py` beside the program, for one). An ending that says more, `broke` or `hung`, is kept. A
+manifest without the key keeps its meaning: a tour with no claim is unjudged, and the run exits 0. `python -m pytest_testoor
+manifest` and `cargo testoor manifest` write the key; an earlier core ignores it.
+
 ## 7. Conformance
 
 Written by hand from section 2 before the code, and reproduced by the core on its first run (`zig build test-testoor`).

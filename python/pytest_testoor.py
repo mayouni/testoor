@@ -492,11 +492,11 @@ def manifest(argv):
     tours = []
     for f in _test_files(paths, args.pattern or ["test_*.py", "*_test.py"]):
         argv_ = [args.python, "-m", "pytest", "-p", "pytest_testoor", "--testoor"] + extra + [f]
-        tours.append({"file": f, "cwd": ".", "argv": argv_, "readable": 1})
+        tours.append({"file": f, "cwd": ".", "argv": argv_, "readable": 1, "plans": 1})
     for f in _test_files(args.doctest_modules, ["*.py"]):
         if os.path.basename(f) != "__init__.py":
             argv_ = [args.python, "-m", "pytest", "-p", "pytest_testoor", "--testoor"] + extra + ["--doctest-modules", f]
-            tours.append({"file": f, "cwd": ".", "argv": argv_, "readable": 1})
+            tours.append({"file": f, "cwd": ".", "argv": argv_, "readable": 1, "plans": 1})
     record = {"run": {"by": args.by, "root": ".", "topic": args.topic}, "tours": tours}
     sys.stdout.write(json.dumps(record, indent=1) + "\n")
     return 0

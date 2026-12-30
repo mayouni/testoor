@@ -42,6 +42,9 @@ pub const TourSpec = struct {
     env: []const W.Env = &.{},
     /// false: the face could not read it, or has no way to launch it; it is named, not guessed, and not run
     readable: bool = true,
+    /// the manifest says that this tour announces how many claims it will make (`"plans":1`): a tour that then prints no
+    /// plan never began, whatever its exit code (protocol 3, 6.33)
+    plans: bool = false,
     record: V.Record,
     face: V.Face = .{},
     /// protocol 2: the names the tour's source calls, read by its face; a node of the run's graph it names and never
@@ -138,6 +141,7 @@ pub fn walkOnceSaid(a: Allocator, ts: TourSpec, seed: f64, timeout_ms: f64, star
         .wall_ms = w.wall_ms,
         .seed = seed,
         .unreadable = false,
+        .plans = ts.plans,
         .face = ts.face,
         .first_output_ms = w.first_output_ms,
         .graph = graph,
@@ -290,6 +294,7 @@ pub fn fromValue(a: Allocator, v: J.Value) !Manifest {
                 .argv = try strings(a, t.get("argv")),
                 .env = env.items,
                 .readable = if (t.get("readable")) |x| x.truthy() else true,
+                .plans = if (t.get("plans")) |x| x.truthy() else false,
                 .record = if (t.get("record")) |rv| try V.recordFromValue(a, rv) else selfDescribing(file),
                 .face = try faceFrom(a, t.get("face")),
             });
@@ -349,6 +354,33 @@ test "A TOUR WITH NO CLAIM JUDGED NOTHING: it is unjudged whether it broke or fi
     try testing.expectEqualStrings("finished", quiet.run.end);
     try testing.expectEqual(V.State.unjudged, quiet.run.state);
     try testing.expectEqual(@as(i64, 0), L.exitCode(.{}, &.{quiet}));
+}
+
+test "A TOUR THAT ANNOUNCES ITS PLAN AND PRINTS NONE NEVER BEGAN: the run fails, though the process ended with 0" {
+    var arena = std.heap.ArenaAllocator.init(testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const base = V.Meta{ .exit = 0, .hung = false, .stderr = "", .wall_ms = 200, .seed = 5, .unreadable = false, .face = .{} };
+    var plans = base;
+    plans.plans = true;
+    // another program answers in the runner's place
+    const other = [_]V.Line{.{ .text = "4 passed in 0.02s", .at = 0.1 }};
+    const t = try V.verdict(a, selfDescribing("t.py"), &other, plans);
+    try testing.expectEqualStrings("not-started", t.run.end);
+    try testing.expectEqual(@as(i64, 1), L.exitCode(.{}, &.{t}));
+    // a file with no test says so: a plan of 0 is a plan
+    const none = [_]V.Line{.{ .text = "[testoor plan 0]", .at = 0.1 }};
+    const empty = try V.verdict(a, selfDescribing("t.py"), &none, plans);
+    try testing.expectEqualStrings("finished", empty.run.end);
+    try testing.expectEqual(@as(i64, 0), L.exitCode(.{}, &.{empty}));
+    // an ending that already says more is kept
+    var broke = plans;
+    broke.exit = 3;
+    try testing.expectEqualStrings("broke", (try V.verdict(a, selfDescribing("t.py"), &.{}, broke)).run.end);
+    // a manifest that says nothing of plans keeps its meaning
+    try testing.expectEqualStrings("finished", (try V.verdict(a, selfDescribing("t.py"), &other, base)).run.end);
+    const m = try fromValue(a, try J.parse(a, "{\"tours\":[{\"file\":\"a\",\"argv\":[\"x\"],\"plans\":1},{\"file\":\"b\",\"argv\":[\"x\"]}]}"));
+    try testing.expect(m.tours[0].plans and !m.tours[1].plans);
 }
 
 test "{seed} in an argv element is replaced by the seed, as Ring prints it" {

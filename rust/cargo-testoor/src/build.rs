@@ -249,7 +249,7 @@ pub fn manifest(a: &Args) {
                 argv.extend(["--module".into(), g.clone()]);
             }
             argv.extend(["--title".into(), file.clone()]);
-            tours.push(json!({"file": file, "cwd": ".", "argv": argv, "readable": 1}));
+            tours.push(json!({"file": file, "cwd": ".", "argv": argv, "readable": 1, "plans": 1}));
         }
     }
     if let Some(w) = unknown.iter().next() {

@@ -98,6 +98,8 @@ pub const Meta = struct {
     wall_ms: f64,
     seed: ?f64,
     unreadable: bool,
+    /// the manifest said that this tour prints a plan
+    plans: bool = false,
     face: Face,
     /// TESTOOR-COLD-DEADLINE-01: when the child's first output arrived, in ms from its start, as the native walk
     /// measures it; null when nothing was printed or nothing measured it (a golden, the Ring reference)
@@ -598,7 +600,13 @@ pub fn verdict(a: Allocator, rec: Record, lines: []const Line, meta: Meta) !Tour
         run.end = "unreadable";
         return .{ .file = rec.file, .dialect = rec.dialect, .run = run, .flaky = false, .weather = &.{}, .routes = rec.routes };
     }
-    const end = try endingOf(a, lines, meta.stderr, meta.exit, meta.hung, meta.face);
+    var end = try endingOf(a, lines, meta.stderr, meta.exit, meta.hung, meta.face);
+    if (meta.plans and std.mem.startsWith(u8, end, "finished")) {
+        const planned = for (lines) |ln| {
+            if (T.startsWith(T.trimSp(ln.text), "[testoor plan ")) break true;
+        } else false;
+        if (!planned) end = "not-started";
+    }
     var r = rec;
     var ls = lines;
     // a self-describing tour has no static record: build it from what it said
