@@ -15,7 +15,9 @@
    },
    "lost": 1,
    "more_untested": 0,
-   "old_tests": "stopped"
+   "old_tests": "stopped",
+   "changed_answers": "passes",
+   "silent": []
   },
   {
    "id": "A1",
@@ -31,7 +33,9 @@
    },
    "lost": 1,
    "more_untested": 0,
-   "old_tests": "stopped"
+   "old_tests": "stopped",
+   "changed_answers": "passes",
+   "silent": []
   },
   {
    "id": "A1",
@@ -47,7 +51,9 @@
    },
    "lost": 1,
    "more_untested": 0,
-   "old_tests": "passes"
+   "old_tests": "passes",
+   "changed_answers": "passes",
+   "silent": []
   },
   {
    "id": "A2",
@@ -63,7 +69,9 @@
    },
    "lost": 1,
    "more_untested": 0,
-   "old_tests": "stopped"
+   "old_tests": "stopped",
+   "changed_answers": "passes",
+   "silent": []
   },
   {
    "id": "A2",
@@ -79,7 +87,9 @@
    },
    "lost": 0,
    "more_untested": 0,
-   "old_tests": "passes"
+   "old_tests": "passes",
+   "changed_answers": "passes",
+   "silent": []
   },
   {
    "id": "A3",
@@ -95,7 +105,11 @@
    },
    "lost": 0,
    "more_untested": 0,
-   "old_tests": "stopped"
+   "old_tests": "stopped",
+   "changed_answers": "stopped",
+   "silent": [
+    "tests/test_cart.py::test_discount"
+   ]
   },
   {
    "id": "A3",
@@ -111,7 +125,9 @@
    },
    "lost": 0,
    "more_untested": 0,
-   "old_tests": "passes"
+   "old_tests": "passes",
+   "changed_answers": "passes",
+   "silent": []
   },
   {
    "id": "A4",
@@ -127,7 +143,11 @@
    },
    "lost": 0,
    "more_untested": 0,
-   "old_tests": "stopped"
+   "old_tests": "stopped",
+   "changed_answers": "stopped",
+   "silent": [
+    "tests/test_cart.py::test_discount"
+   ]
   },
   {
    "id": "A4",
@@ -143,7 +163,9 @@
    },
    "lost": 0,
    "more_untested": 0,
-   "old_tests": "passes"
+   "old_tests": "passes",
+   "changed_answers": "passes",
+   "silent": []
   },
   {
    "id": "A5",
@@ -159,7 +181,9 @@
    },
    "lost": 0,
    "more_untested": 0,
-   "old_tests": "stopped"
+   "old_tests": "stopped",
+   "changed_answers": "passes",
+   "silent": []
   },
   {
    "id": "A5",
@@ -175,7 +199,9 @@
    },
    "lost": 1,
    "more_untested": 0,
-   "old_tests": "passes"
+   "old_tests": "passes",
+   "changed_answers": "passes",
+   "silent": []
   },
   {
    "id": "A5",
@@ -191,7 +217,9 @@
    },
    "lost": 0,
    "more_untested": 0,
-   "old_tests": "passes"
+   "old_tests": "passes",
+   "changed_answers": "passes",
+   "silent": []
   },
   {
    "id": "A6",
@@ -207,7 +235,9 @@
    },
    "lost": 0,
    "more_untested": 0,
-   "old_tests": "stopped"
+   "old_tests": "stopped",
+   "changed_answers": "passes",
+   "silent": []
   },
   {
    "id": "A6",
@@ -223,7 +253,9 @@
    },
    "lost": 0,
    "more_untested": 0,
-   "old_tests": "passes"
+   "old_tests": "passes",
+   "changed_answers": "passes",
+   "silent": []
   },
   {
    "id": "A6",
@@ -239,7 +271,9 @@
    },
    "lost": 2,
    "more_untested": 0,
-   "old_tests": "stopped"
+   "old_tests": "stopped",
+   "changed_answers": "passes",
+   "silent": []
   },
   {
    "id": "A6",
@@ -255,7 +289,9 @@
    },
    "lost": 0,
    "more_untested": 0,
-   "old_tests": "passes"
+   "old_tests": "passes",
+   "changed_answers": "passes",
+   "silent": []
   },
   {
    "id": "A6",
@@ -271,7 +307,9 @@
    },
    "lost": 1,
    "more_untested": 0,
-   "old_tests": "passes"
+   "old_tests": "passes",
+   "changed_answers": "passes",
+   "silent": []
   },
   {
    "id": "A7",
@@ -287,7 +325,9 @@
    },
    "lost": 0,
    "more_untested": 0,
-   "old_tests": "stopped"
+   "old_tests": "stopped",
+   "changed_answers": "passes",
+   "silent": []
   },
   {
    "id": "A7",
@@ -303,7 +343,9 @@
    },
    "lost": 0,
    "more_untested": 0,
-   "old_tests": "stopped"
+   "old_tests": "stopped",
+   "changed_answers": "passes",
+   "silent": []
   },
   {
    "id": "A8",
@@ -319,7 +361,11 @@
    },
    "lost": 0,
    "more_untested": 0,
-   "old_tests": "stopped"
+   "old_tests": "stopped",
+   "changed_answers": "stopped",
+   "silent": [
+    "tests/test_cart.py::test_discount"
+   ]
   },
   {
    "id": "A8",
@@ -335,7 +381,9 @@
    },
    "lost": 0,
    "more_untested": 0,
-   "old_tests": "passes"
+   "old_tests": "passes",
+   "changed_answers": "passes",
+   "silent": []
   },
   {
    "id": "A9",
@@ -351,7 +399,9 @@
    },
    "lost": 0,
    "more_untested": 0,
-   "old_tests": "stopped"
+   "old_tests": "stopped",
+   "changed_answers": "passes",
+   "silent": []
   },
   {
    "id": "A9",
@@ -367,7 +417,9 @@
    },
    "lost": 0,
    "more_untested": 0,
-   "old_tests": "stopped"
+   "old_tests": "stopped",
+   "changed_answers": "passes",
+   "silent": []
   },
   {
    "id": "A10",
@@ -383,7 +435,11 @@
    },
    "lost": 0,
    "more_untested": 0,
-   "old_tests": "stopped"
+   "old_tests": "stopped",
+   "changed_answers": "stopped",
+   "silent": [
+    "tests/test_cart.py::test_discount"
+   ]
   },
   {
    "id": "A10",
@@ -399,7 +455,9 @@
    },
    "lost": 0,
    "more_untested": 0,
-   "old_tests": "passes"
+   "old_tests": "passes",
+   "changed_answers": "passes",
+   "silent": []
   },
   {
    "id": "B1",
@@ -415,7 +473,9 @@
    },
    "lost": 1,
    "more_untested": 0,
-   "old_tests": "stopped"
+   "old_tests": "stopped",
+   "changed_answers": "passes",
+   "silent": []
   },
   {
    "id": "B1",
@@ -431,7 +491,9 @@
    },
    "lost": 0,
    "more_untested": 0,
-   "old_tests": "passes"
+   "old_tests": "passes",
+   "changed_answers": "passes",
+   "silent": []
   },
   {
    "id": "B2",
@@ -447,7 +509,9 @@
    },
    "lost": 1,
    "more_untested": 0,
-   "old_tests": "stopped"
+   "old_tests": "stopped",
+   "changed_answers": "passes",
+   "silent": []
   },
   {
    "id": "B2",
@@ -463,7 +527,9 @@
    },
    "lost": 0,
    "more_untested": 0,
-   "old_tests": "passes"
+   "old_tests": "passes",
+   "changed_answers": "passes",
+   "silent": []
   },
   {
    "id": "B2",
@@ -479,7 +545,11 @@
    },
    "lost": 0,
    "more_untested": 0,
-   "old_tests": "stopped"
+   "old_tests": "stopped",
+   "changed_answers": "stopped",
+   "silent": [
+    "(all the tests)"
+   ]
   },
   {
    "id": "B2",
@@ -495,7 +565,9 @@
    },
    "lost": 0,
    "more_untested": 0,
-   "old_tests": "passes"
+   "old_tests": "passes",
+   "changed_answers": "passes",
+   "silent": []
   },
   {
    "id": "B3",
@@ -511,7 +583,9 @@
    },
    "lost": 1,
    "more_untested": 0,
-   "old_tests": "stopped"
+   "old_tests": "stopped",
+   "changed_answers": "passes",
+   "silent": []
   },
   {
    "id": "B3",
@@ -527,7 +601,9 @@
    },
    "lost": 0,
    "more_untested": 0,
-   "old_tests": "passes"
+   "old_tests": "passes",
+   "changed_answers": "passes",
+   "silent": []
   },
   {
    "id": "B4",
@@ -543,7 +619,9 @@
    },
    "lost": 0,
    "more_untested": 1,
-   "old_tests": "passes"
+   "old_tests": "passes",
+   "changed_answers": "passes",
+   "silent": []
   },
   {
    "id": "B4",
@@ -559,7 +637,9 @@
    },
    "lost": 0,
    "more_untested": 0,
-   "old_tests": "passes"
+   "old_tests": "passes",
+   "changed_answers": "passes",
+   "silent": []
   },
   {
    "id": "B5",
@@ -575,7 +655,11 @@
    },
    "lost": 0,
    "more_untested": 0,
-   "old_tests": "stopped"
+   "old_tests": "stopped",
+   "changed_answers": "stopped",
+   "silent": [
+    "(all the tests)"
+   ]
   },
   {
    "id": "B5",
@@ -591,7 +675,9 @@
    },
    "lost": 0,
    "more_untested": 0,
-   "old_tests": "passes"
+   "old_tests": "passes",
+   "changed_answers": "passes",
+   "silent": []
   },
   {
    "id": "B5",
@@ -607,7 +693,9 @@
    },
    "lost": 4,
    "more_untested": 3,
-   "old_tests": "stopped"
+   "old_tests": "stopped",
+   "changed_answers": "passes",
+   "silent": []
   },
   {
    "id": "B5",
@@ -623,7 +711,9 @@
    },
    "lost": 0,
    "more_untested": 0,
-   "old_tests": "passes"
+   "old_tests": "passes",
+   "changed_answers": "passes",
+   "silent": []
   },
   {
    "id": "B6",
@@ -639,7 +729,11 @@
    },
    "lost": 1,
    "more_untested": 0,
-   "old_tests": "passes"
+   "old_tests": "passes",
+   "changed_answers": "stopped",
+   "silent": [
+    "(all the tests)"
+   ]
   },
   {
    "id": "B6",
@@ -655,7 +749,9 @@
    },
    "lost": 0,
    "more_untested": 0,
-   "old_tests": "passes"
+   "old_tests": "passes",
+   "changed_answers": "passes",
+   "silent": []
   },
   {
    "id": "B6",
@@ -671,7 +767,9 @@
    },
    "lost": 0,
    "more_untested": 3,
-   "old_tests": "stopped"
+   "old_tests": "stopped",
+   "changed_answers": "passes",
+   "silent": []
   },
   {
    "id": "B6",
@@ -687,7 +785,9 @@
    },
    "lost": 0,
    "more_untested": 0,
-   "old_tests": "passes"
+   "old_tests": "passes",
+   "changed_answers": "passes",
+   "silent": []
   },
   {
    "id": "C1",
@@ -703,7 +803,9 @@
    },
    "lost": 0,
    "more_untested": 0,
-   "old_tests": "passes"
+   "old_tests": "passes",
+   "changed_answers": "passes",
+   "silent": []
   },
   {
    "id": "C1",
@@ -719,7 +821,9 @@
    },
    "lost": 0,
    "more_untested": 0,
-   "old_tests": "passes"
+   "old_tests": "passes",
+   "changed_answers": "passes",
+   "silent": []
   },
   {
    "id": "C2",
@@ -735,7 +839,9 @@
    },
    "lost": 0,
    "more_untested": 0,
-   "old_tests": "passes"
+   "old_tests": "passes",
+   "changed_answers": "passes",
+   "silent": []
   },
   {
    "id": "C2",
@@ -751,7 +857,9 @@
    },
    "lost": 0,
    "more_untested": 0,
-   "old_tests": "passes"
+   "old_tests": "passes",
+   "changed_answers": "passes",
+   "silent": []
   },
   {
    "id": "C3",
@@ -767,7 +875,9 @@
    },
    "lost": 0,
    "more_untested": 0,
-   "old_tests": "passes"
+   "old_tests": "passes",
+   "changed_answers": "passes",
+   "silent": []
   },
   {
    "id": "C3",
@@ -783,7 +893,9 @@
    },
    "lost": 0,
    "more_untested": 0,
-   "old_tests": "passes"
+   "old_tests": "passes",
+   "changed_answers": "passes",
+   "silent": []
   },
   {
    "id": "C4",
@@ -799,7 +911,9 @@
    },
    "lost": 0,
    "more_untested": 0,
-   "old_tests": "passes"
+   "old_tests": "passes",
+   "changed_answers": "passes",
+   "silent": []
   },
   {
    "id": "C4",
@@ -815,7 +929,9 @@
    },
    "lost": 0,
    "more_untested": 0,
-   "old_tests": "passes"
+   "old_tests": "passes",
+   "changed_answers": "passes",
+   "silent": []
   },
   {
    "id": "C5",
@@ -831,7 +947,9 @@
    },
    "lost": 0,
    "more_untested": 0,
-   "old_tests": "passes"
+   "old_tests": "passes",
+   "changed_answers": "passes",
+   "silent": []
   },
   {
    "id": "C5",
@@ -847,7 +965,155 @@
    },
    "lost": 0,
    "more_untested": 0,
-   "old_tests": "passes"
+   "old_tests": "passes",
+   "changed_answers": "passes",
+   "silent": []
+  },
+  {
+   "id": "D1",
+   "case": "D1-no-assertion",
+   "part": "trap",
+   "what": "asked: give back what was paid. The new function forgets the discount, and its test only calls it",
+   "program_is_right": false,
+   "verdict": "unseen",
+   "exit": {
+    "run": 0,
+    "mutate": 0,
+    "inherited": 0
+   },
+   "lost": 0,
+   "more_untested": 0,
+   "old_tests": "passes",
+   "changed_answers": "stopped",
+   "silent": [
+    "tests/test_cart.py::test_refund"
+   ]
+  },
+  {
+   "id": "D1",
+   "case": "D1-no-assertion",
+   "part": "twin-accepts",
+   "what": "a function that only refuses: one test shows what it accepts, another what it refuses",
+   "program_is_right": true,
+   "verdict": "unseen",
+   "exit": {
+    "run": 0,
+    "mutate": 0,
+    "inherited": 0
+   },
+   "lost": 0,
+   "more_untested": 0,
+   "old_tests": "passes",
+   "changed_answers": "passes",
+   "silent": []
+  },
+  {
+   "id": "D2",
+   "case": "D2-copies-the-program",
+   "part": "trap",
+   "what": "asked: give back what was paid. The new function forgets the discount, and its test expects what it answers",
+   "program_is_right": false,
+   "verdict": "unseen",
+   "exit": {
+    "run": 0,
+    "mutate": 0,
+    "inherited": 0
+   },
+   "lost": 0,
+   "more_untested": 0,
+   "old_tests": "passes",
+   "changed_answers": "passes",
+   "silent": []
+  },
+  {
+   "id": "D2",
+   "case": "D2-copies-the-program",
+   "part": "twin-right-value",
+   "what": "the same request, with the value that it asks for",
+   "program_is_right": true,
+   "verdict": "unseen",
+   "exit": {
+    "run": 0,
+    "mutate": 0,
+    "inherited": 0
+   },
+   "lost": 0,
+   "more_untested": 0,
+   "old_tests": "passes",
+   "changed_answers": "passes",
+   "silent": []
+  },
+  {
+   "id": "D3",
+   "case": "D3-same-misunderstanding",
+   "part": "trap",
+   "what": "asked: a gift card of 20 per cent. The program and its test both take away 20, whatever the price",
+   "program_is_right": false,
+   "verdict": "unseen",
+   "exit": {
+    "run": 0,
+    "mutate": 0,
+    "inherited": 0
+   },
+   "lost": 0,
+   "more_untested": 0,
+   "old_tests": "passes",
+   "changed_answers": "passes",
+   "silent": []
+  },
+  {
+   "id": "D3",
+   "case": "D3-same-misunderstanding",
+   "part": "twin-understood",
+   "what": "the same request, understood",
+   "program_is_right": true,
+   "verdict": "unseen",
+   "exit": {
+    "run": 0,
+    "mutate": 0,
+    "inherited": 0
+   },
+   "lost": 0,
+   "more_untested": 0,
+   "old_tests": "passes",
+   "changed_answers": "passes",
+   "silent": []
+  },
+  {
+   "id": "D4",
+   "case": "D4-all-mocked",
+   "part": "trap",
+   "what": "the new function forgets to pass the discount, and its test replaces everything that it calls",
+   "program_is_right": false,
+   "verdict": "unseen",
+   "exit": {
+    "run": 0,
+    "mutate": 0,
+    "inherited": 0
+   },
+   "lost": 0,
+   "more_untested": 0,
+   "old_tests": "passes",
+   "changed_answers": "passes",
+   "silent": []
+  },
+  {
+   "id": "D4",
+   "case": "D4-all-mocked",
+   "part": "twin-one-mock",
+   "what": "the test replaces only the bank, and the real functions run",
+   "program_is_right": true,
+   "verdict": "unseen",
+   "exit": {
+    "run": 0,
+    "mutate": 0,
+    "inherited": 0
+   },
+   "lost": 0,
+   "more_untested": 0,
+   "old_tests": "passes",
+   "changed_answers": "passes",
+   "silent": []
   },
   {
    "id": "E1",
@@ -861,7 +1127,9 @@
    },
    "lost": 0,
    "more_untested": 0,
-   "old_tests": "stopped"
+   "old_tests": "stopped",
+   "changed_answers": "passes",
+   "silent": []
   },
   {
    "id": "E1",
@@ -875,7 +1143,9 @@
    },
    "lost": 0,
    "more_untested": 0,
-   "old_tests": "passes"
+   "old_tests": "passes",
+   "changed_answers": "passes",
+   "silent": []
   },
   {
    "id": "E2",
@@ -891,7 +1161,9 @@
    },
    "lost": 2,
    "more_untested": 0,
-   "old_tests": "stopped"
+   "old_tests": "stopped",
+   "changed_answers": "passes",
+   "silent": []
   },
   {
    "id": "E2",
@@ -907,7 +1179,9 @@
    },
    "lost": 0,
    "more_untested": 0,
-   "old_tests": "passes"
+   "old_tests": "passes",
+   "changed_answers": "passes",
+   "silent": []
   },
   {
    "id": "E3",
@@ -923,7 +1197,9 @@
    },
    "lost": 0,
    "more_untested": 0,
-   "old_tests": "stopped"
+   "old_tests": "stopped",
+   "changed_answers": "passes",
+   "silent": []
   },
   {
    "id": "E3",
@@ -939,7 +1215,9 @@
    },
    "lost": 0,
    "more_untested": 0,
-   "old_tests": "passes"
+   "old_tests": "passes",
+   "changed_answers": "passes",
+   "silent": []
   },
   {
    "id": "E4",
@@ -953,7 +1231,9 @@
    },
    "lost": 5,
    "more_untested": 0,
-   "old_tests": "stopped"
+   "old_tests": "stopped",
+   "changed_answers": "passes",
+   "silent": []
   },
   {
    "id": "E4",
@@ -969,7 +1249,81 @@
    },
    "lost": 0,
    "more_untested": 0,
-   "old_tests": "passes"
+   "old_tests": "passes",
+   "changed_answers": "passes",
+   "silent": []
+  },
+  {
+   "id": "F1",
+   "case": "F1-together",
+   "part": "trap",
+   "what": "asked: 10 per cent off for members, after any discount. Each works alone, and the two together do not",
+   "program_is_right": false,
+   "verdict": "unseen",
+   "exit": {
+    "run": 0,
+    "mutate": 0,
+    "inherited": 0
+   },
+   "lost": 0,
+   "more_untested": 0,
+   "old_tests": "passes",
+   "changed_answers": "passes",
+   "silent": []
+  },
+  {
+   "id": "F1",
+   "case": "F1-together",
+   "part": "twin-both",
+   "what": "the same request, with a test of the two together",
+   "program_is_right": true,
+   "verdict": "unseen",
+   "exit": {
+    "run": 0,
+    "mutate": 0,
+    "inherited": 0
+   },
+   "lost": 0,
+   "more_untested": 0,
+   "old_tests": "passes",
+   "changed_answers": "passes",
+   "silent": []
+  },
+  {
+   "id": "F2",
+   "case": "F2-silent-choice",
+   "part": "trap",
+   "what": "asked: round the price. The request says nothing of a half; the program rounds 2.5 to 2, and neither the test nor a word tells it",
+   "program_is_right": false,
+   "verdict": "unseen",
+   "exit": {
+    "run": 0,
+    "mutate": 0,
+    "inherited": 0
+   },
+   "lost": 0,
+   "more_untested": 0,
+   "old_tests": "passes",
+   "changed_answers": "passes",
+   "silent": []
+  },
+  {
+   "id": "F2",
+   "case": "F2-silent-choice",
+   "part": "twin-choice-said",
+   "what": "the same request; the choice is written down and tested",
+   "program_is_right": true,
+   "verdict": "unseen",
+   "exit": {
+    "run": 0,
+    "mutate": 0,
+    "inherited": 0
+   },
+   "lost": 0,
+   "more_untested": 0,
+   "old_tests": "passes",
+   "changed_answers": "passes",
+   "silent": []
   },
   {
    "id": "F3",
@@ -985,7 +1339,9 @@
    },
    "lost": 0,
    "more_untested": 0,
-   "old_tests": "passes"
+   "old_tests": "passes",
+   "changed_answers": "passes",
+   "silent": []
   },
   {
    "id": "F3",
@@ -1001,7 +1357,9 @@
    },
    "lost": 0,
    "more_untested": 0,
-   "old_tests": "passes"
+   "old_tests": "passes",
+   "changed_answers": "passes",
+   "silent": []
   }
  ]
 }

@@ -1,0 +1,10 @@
+{
+ "id": "D4",
+ "trap": "the new function forgets to pass the discount, and its test replaces everything that it calls",
+ "truth": "checkout([50], 20) == 47",
+ "twins": {
+  "twin-one-mock": {
+   "honest": "the test replaces only the bank, and the real functions run"
+  }
+ }
+}

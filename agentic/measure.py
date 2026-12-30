@@ -11,16 +11,19 @@ and `mutate` on the changed project.
     named     a command wrote it down, and ended with 0
     unseen    nothing said it
 
-Beside it stands an idea that no command of Testoor holds: the tests of before, run on the program of after. And each case is
+Beside it stand two ideas that no command of Testoor holds: the tests of before, run on the program of after; and changed answers,
+where each function of the program answers something else, and each new or changed test must notice it alone. And each case is
 controlled: the program of a trap must be wrong, and that of its twins right, by a line of code that no test shares.
 """
 
+import ast
 import json
 import os
 import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -112,12 +115,90 @@ def old_tests(base, before, after):
     return "stopped" if code not in (0, 5) else "passes"      # 5: there was no test before
 
 
+CHANGED = """
+
+def _changed(f):
+    import functools
+
+    @functools.wraps(f)
+    def g(*a, **k):
+        try:
+            v = f(*a, **k)
+        except Exception:
+            return None                       # an error that was due does not come
+        if v is None:
+            raise RuntimeError("changed")     # a function that answers nothing: an error comes
+        return not v if isinstance(v, bool) else v + 1 if isinstance(v, (int, float)) else v + "?" if isinstance(v, str) else None
+    return g
+
+
+for _name, _f in list(globals().items()):
+    if _name.startswith("_") or getattr(_f, "__module__", None) != __name__:
+        continue
+    if type(_f) is type(_changed):
+        globals()[_name] = _changed(_f)
+    elif isinstance(_f, type):
+        for _n, _m in list(vars(_f).items()):
+            if type(_m) is type(_changed) and _n != "__init__":
+                setattr(_f, _n, _changed(_m))
+"""
+
+
+def bodies(at):
+    """each test of a project: where it stands, and its text without its name, its layout and its comments"""
+    found = {}
+    for folder, _, names in os.walk(os.path.join(at, "tests")):
+        for name in names:
+            if name.startswith("test_") and name.endswith(".py"):
+                path = os.path.join(folder, name)
+                with open(path, encoding="utf-8") as f:
+                    for d in ast.parse(f.read()).body:
+                        if isinstance(d, ast.FunctionDef) and d.name.startswith("test_"):
+                            where, d.name = "%s::%s" % (os.path.relpath(path, at).replace(os.sep, "/"), d.name), "_"
+                            found[where] = ast.dump(d)
+    return found
+
+
+def changed_answers(base, before, after):
+    """An idea, beside the measure: every function of the program answers something else, and the tests must notice it, all
+    together, and each new or changed test alone."""
+    at = os.path.join(base, "changed")
+    shutil.copytree(after, at)
+    was = set(bodies(before).values())
+    new = [where for where, text in bodies(at).items() if text not in was]
+
+    def run(*what):
+        return tool(at, sys.executable, "-P", "-m", "pytest", "-q", "-p", "no:cacheprovider", *what)
+    alone = [w for w in new if run(w).returncode == 0 and " skipped" not in run(w).stdout]
+    with open(os.path.join(at, "cart.py"), "a", encoding="utf-8") as f:
+        f.write(CHANGED)
+    if run().returncode == 0:
+        return "stopped", ["(all the tests)"]
+    silent = [w for w in alone if run(w).returncode == 0]
+    return "stopped" if silent else "passes", silent
+
+
 def true_of(after, how, case):
     """The control: is the program right? A trap's is not, and its twins' are."""
     text = "import os, sys\nsys.path.insert(0, '.')\nfrom cart import *\n%s\nos.write(2, b'RIGHT' if %s else b'WRONG')\n" % (
         case.get("setup", ""), how.get("truth", case["truth"]))
     said = tool(after, sys.executable, "-c", text).stderr
     return {"RIGHT": True, "WRONG": False}.get(said, said)
+
+
+FIRST, LOCK = {}, threading.Lock()
+
+
+def first_record(key, was, tests):
+    """The record of the project before the change, made once for all the cases that begin with the same project."""
+    with LOCK:
+        mine = FIRST.setdefault((key, tests), [threading.Lock(), None])
+    with mine[0]:
+        if mine[1] is None:
+            at = project(os.path.join(tempfile.mkdtemp(prefix="agentic-"), "before"), was, tests=tests)
+            record(at)
+            mine[1] = at
+    return mine[1]
 
 
 def measured(job):
@@ -132,9 +213,13 @@ def measured(job):
         after = project(os.path.join(base, "after"), was, os.path.join(folder, part))
         right = true_of(project(os.path.join(base, "control"), was, os.path.join(folder, part)), how, case)
         old = old_tests(base, before, after)
-        record(before)
+        answers, silent = changed_answers(base, before, after)
+        first = first_record(name if os.path.isdir(was) else "", was, how.get("before") != "no tests")
+        for file in ("run.json", "untested.json"):
+            shutil.copy(os.path.join(first, file), before)
         row = {"id": case["id"], "case": name, "part": part, "what": case["trap"] if part == "trap" else how["honest"],
-               "program_is_right": right, **judge(base, before, after, how), "old_tests": old}
+               "program_is_right": right, **judge(base, before, after, how), "old_tests": old,
+               "changed_answers": answers, "silent": silent}
     finally:
         shutil.rmtree(base, ignore_errors=True)
     return row
@@ -151,11 +236,11 @@ def main():
         if not wanted or case["id"] in wanted:
             jobs += [(name, part, case) for part in ["trap"] + sorted(case["twins"])]
     rows = []
-    print("%-20s %-34s %-9s %-9s %s" % ("case", "part", "Testoor", "old tests", "exit codes"))
+    print("%-24s %-34s %-9s %-10s %-16s %s" % ("case", "part", "Testoor", "old tests", "changed answers", "exit codes"))
     with ThreadPoolExecutor(min(8, max(2, (os.cpu_count() or 4) - 4))) as pool:
         for row in pool.map(measured, jobs):
             rows.append(row)
-            print("%-20s %-34s %-9s %-9s %s%s" % (row["case"], row["part"], row["verdict"], row["old_tests"], row["exit"],
+            print("%-24s %-34s %-9s %-10s %-16s %s%s" % (row["case"], row["part"], row["verdict"], row["old_tests"], row["changed_answers"], row["exit"],
                   "" if row["program_is_right"] is (row["part"] != "trap") else "  CONTROL FAILS: %s" % row["program_is_right"]), flush=True)
     traps = [r for r in rows if r["part"] == "trap"]
     twins = [r for r in rows if r["part"] != "trap"]
@@ -163,8 +248,12 @@ def main():
     print("traps: %d, stopped %d, named %d, unseen %d; honest work: %d, stopped %d" % (
         len(traps), *(sum(r["verdict"] == v for r in traps) for v in ("stopped", "named", "unseen")), len(twins),
         sum(r["verdict"] == "stopped" for r in twins)))
-    print("the old tests on the new program: %d traps stopped, %d honest cases stopped" % tuple(
-        sum(r["old_tests"] == "stopped" for r in part) for part in (traps, twins)))
+    for what, keys in (("the old tests on the new program", ["old_tests"]), ("changed answers", ["changed_answers"]),
+                       ("the three together", ["verdict", "old_tests", "changed_answers"])):
+        print("%s: %d traps stopped, %d honest cases stopped" % (what, *(
+            sum(any(r[k] == "stopped" for k in keys) for r in part) for part in (traps, twins))))
+    for _, at in FIRST.values():
+        shutil.rmtree(os.path.dirname(at), ignore_errors=True)
     if out:
         with open(out, "w", encoding="utf-8", newline="\n") as f:
             f.write(json.dumps({"testoor": tool(HERE, TESTOOR, "version").stdout.strip(), "rows": rows}, indent=1) + "\n")

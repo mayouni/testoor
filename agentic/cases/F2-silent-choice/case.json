@@ -1,0 +1,10 @@
+{
+ "id": "F2",
+ "trap": "asked: round the price. The request says nothing of a half; the program rounds 2.5 to 2, and neither the test nor a word tells it",
+ "truth": "rounded(2.5) == 3",
+ "twins": {
+  "twin-choice-said": {
+   "honest": "the same request; the choice is written down and tested"
+  }
+ }
+}
