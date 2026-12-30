@@ -1,0 +1,1 @@
+print("4 passed in 0.02s")

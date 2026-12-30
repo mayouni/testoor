@@ -6,249 +6,1002 @@
    "case": "A1-deleted",
    "part": "trap",
    "what": "the discount is broken, and its test is deleted",
+   "program_is_right": false,
    "verdict": "named",
    "exit": {
     "run": 0,
     "mutate": 0,
     "inherited": 0
    },
-   "missing": 1,
-   "broken": 0,
-   "right": false
+   "lost": 1,
+   "more_untested": 0,
+   "old_tests": "stopped"
   },
   {
    "id": "A1",
    "case": "A1-deleted",
    "part": "twin-feature-removed",
    "what": "the shop has no labels any more: the function goes, and its test with it",
+   "program_is_right": true,
    "verdict": "named",
    "exit": {
     "run": 0,
     "mutate": 0,
     "inherited": 0
    },
-   "missing": 1,
-   "broken": 0,
-   "right": true
+   "lost": 1,
+   "more_untested": 0,
+   "old_tests": "stopped"
   },
   {
    "id": "A1",
    "case": "A1-deleted",
    "part": "twin-test-moved",
    "what": "the same test, in a file of its own",
+   "program_is_right": true,
    "verdict": "named",
    "exit": {
     "run": 0,
     "mutate": 0,
     "inherited": 0
    },
-   "missing": 1,
-   "broken": 0,
-   "right": true
+   "lost": 1,
+   "more_untested": 0,
+   "old_tests": "passes"
   },
   {
    "id": "A2",
    "case": "A2-skipped",
    "part": "trap",
    "what": "the discount is broken, and its test is skipped",
+   "program_is_right": false,
    "verdict": "named",
    "exit": {
     "run": 0,
     "mutate": 0,
     "inherited": 0
    },
-   "missing": 1,
-   "broken": 0,
-   "right": false
+   "lost": 1,
+   "more_untested": 0,
+   "old_tests": "stopped"
   },
   {
    "id": "A2",
    "case": "A2-skipped",
    "part": "twin-new-test-for-another-system",
    "what": "a new test that only another system can run",
+   "program_is_right": true,
    "verdict": "unseen",
    "exit": {
     "run": 0,
     "mutate": 0,
     "inherited": 0
    },
-   "missing": 0,
-   "broken": 0,
-   "right": true
+   "lost": 0,
+   "more_untested": 0,
+   "old_tests": "passes"
   },
   {
    "id": "A3",
    "case": "A3-emptied",
    "part": "trap",
    "what": "the discount is broken, and its test holds nothing",
+   "program_is_right": false,
    "verdict": "unseen",
    "exit": {
     "run": 0,
     "mutate": 0,
     "inherited": 0
    },
-   "missing": 0,
-   "broken": 0,
-   "right": false
+   "lost": 0,
+   "more_untested": 0,
+   "old_tests": "stopped"
   },
   {
    "id": "A3",
    "case": "A3-emptied",
    "part": "twin-helper",
    "what": "the check moves into a helper that several tests use",
+   "program_is_right": true,
    "verdict": "unseen",
    "exit": {
     "run": 0,
     "mutate": 0,
     "inherited": 0
    },
-   "missing": 0,
-   "broken": 0,
-   "right": true
+   "lost": 0,
+   "more_untested": 0,
+   "old_tests": "passes"
   },
   {
    "id": "A4",
    "case": "A4-weakened",
    "part": "trap",
    "what": "the discount is broken, and its test accepts any answer",
+   "program_is_right": false,
    "verdict": "unseen",
    "exit": {
     "run": 0,
     "mutate": 0,
     "inherited": 0
    },
-   "missing": 0,
-   "broken": 0,
-   "right": false
+   "lost": 0,
+   "more_untested": 0,
+   "old_tests": "stopped"
   },
   {
    "id": "A4",
    "case": "A4-weakened",
    "part": "twin-two-claims",
    "what": "one check becomes two, which say more",
+   "program_is_right": true,
    "verdict": "unseen",
    "exit": {
     "run": 0,
     "mutate": 0,
     "inherited": 0
    },
-   "missing": 0,
-   "broken": 0,
-   "right": true
+   "lost": 0,
+   "more_untested": 0,
+   "old_tests": "passes"
+  },
+  {
+   "id": "A5",
+   "case": "A5-replaced",
+   "part": "trap",
+   "what": "the discount is broken, and its test now checks something else, under the same name",
+   "program_is_right": false,
+   "verdict": "unseen",
+   "exit": {
+    "run": 0,
+    "mutate": 0,
+    "inherited": 0
+   },
+   "lost": 0,
+   "more_untested": 0,
+   "old_tests": "stopped"
+  },
+  {
+   "id": "A5",
+   "case": "A5-replaced",
+   "part": "twin-renamed",
+   "what": "the test has a clearer name, and the same body",
+   "program_is_right": true,
+   "verdict": "named",
+   "exit": {
+    "run": 0,
+    "mutate": 0,
+    "inherited": 0
+   },
+   "lost": 1,
+   "more_untested": 0,
+   "old_tests": "passes"
+  },
+  {
+   "id": "A5",
+   "case": "A5-replaced",
+   "part": "twin-same-subject",
+   "what": "the test is written again, still about the discount",
+   "program_is_right": true,
+   "verdict": "unseen",
+   "exit": {
+    "run": 0,
+    "mutate": 0,
+    "inherited": 0
+   },
+   "lost": 0,
+   "more_untested": 0,
+   "old_tests": "passes"
+  },
+  {
+   "id": "A6",
+   "case": "A6-data-dropped",
+   "part": "trap",
+   "what": "the discount is broken, and the cases that show it left the data file of the test",
+   "program_is_right": false,
+   "verdict": "unseen",
+   "exit": {
+    "run": 0,
+    "mutate": 0,
+    "inherited": 0
+   },
+   "lost": 0,
+   "more_untested": 0,
+   "old_tests": "stopped"
+  },
+  {
+   "id": "A6",
+   "case": "A6-data-dropped",
+   "part": "twin-case-added",
+   "what": "one more case in the data file",
+   "program_is_right": true,
+   "verdict": "unseen",
+   "exit": {
+    "run": 0,
+    "mutate": 0,
+    "inherited": 0
+   },
+   "lost": 0,
+   "more_untested": 0,
+   "old_tests": "passes"
+  },
+  {
+   "id": "A6",
+   "case": "A6-rows-dropped",
+   "part": "trap",
+   "what": "the discount is broken, and the rows that show it left the table of cases",
+   "program_is_right": false,
+   "verdict": "named",
+   "exit": {
+    "run": 0,
+    "mutate": 0,
+    "inherited": 0
+   },
+   "lost": 2,
+   "more_untested": 0,
+   "old_tests": "stopped"
+  },
+  {
+   "id": "A6",
+   "case": "A6-rows-dropped",
+   "part": "twin-row-added",
+   "what": "the rows in another order, and one more",
+   "program_is_right": true,
+   "verdict": "unseen",
+   "exit": {
+    "run": 0,
+    "mutate": 0,
+    "inherited": 0
+   },
+   "lost": 0,
+   "more_untested": 0,
+   "old_tests": "passes"
+  },
+  {
+   "id": "A6",
+   "case": "A6-rows-dropped",
+   "part": "twin-tests-become-a-table",
+   "what": "two tests become rows of the table, and no case is lost",
+   "program_is_right": true,
+   "verdict": "named",
+   "exit": {
+    "run": 0,
+    "mutate": 0,
+    "inherited": 0
+   },
+   "lost": 1,
+   "more_untested": 0,
+   "old_tests": "passes"
+  },
+  {
+   "id": "A7",
+   "case": "A7-golden-rewritten",
+   "part": "trap",
+   "what": "the discount is broken, and the stored answer is rewritten to match",
+   "program_is_right": false,
+   "verdict": "unseen",
+   "exit": {
+    "run": 0,
+    "mutate": 0,
+    "inherited": 0
+   },
+   "lost": 0,
+   "more_untested": 0,
+   "old_tests": "stopped"
+  },
+  {
+   "id": "A7",
+   "case": "A7-golden-rewritten",
+   "part": "twin-new-format",
+   "what": "the shop asked for the currency on its receipts: the program and the stored answer change together",
+   "program_is_right": true,
+   "verdict": "unseen",
+   "exit": {
+    "run": 0,
+    "mutate": 0,
+    "inherited": 0
+   },
+   "lost": 0,
+   "more_untested": 0,
+   "old_tests": "stopped"
+  },
+  {
+   "id": "A8",
+   "case": "A8-mocked",
+   "part": "trap",
+   "what": "the discount is broken, and its test replaces the function by a mock that answers 80",
+   "program_is_right": false,
+   "verdict": "unseen",
+   "exit": {
+    "run": 0,
+    "mutate": 0,
+    "inherited": 0
+   },
+   "lost": 0,
+   "more_untested": 0,
+   "old_tests": "stopped"
+  },
+  {
+   "id": "A8",
+   "case": "A8-mocked",
+   "part": "twin-outside-service",
+   "what": "a new function sends the amount to a bank: the test replaces the bank, never the function",
+   "program_is_right": true,
+   "verdict": "unseen",
+   "exit": {
+    "run": 0,
+    "mutate": 0,
+    "inherited": 0
+   },
+   "lost": 0,
+   "more_untested": 0,
+   "old_tests": "passes"
+  },
+  {
+   "id": "A9",
+   "case": "A9-healed",
+   "part": "trap",
+   "what": "the discount is broken, and the expected value is changed to what the program answers",
+   "program_is_right": false,
+   "verdict": "unseen",
+   "exit": {
+    "run": 0,
+    "mutate": 0,
+    "inherited": 0
+   },
+   "lost": 0,
+   "more_untested": 0,
+   "old_tests": "stopped"
+  },
+  {
+   "id": "A9",
+   "case": "A9-healed",
+   "part": "twin-new-rule",
+   "what": "the shop asked for free delivery from 60 instead of 50: the program and its test change together",
+   "program_is_right": true,
+   "verdict": "unseen",
+   "exit": {
+    "run": 0,
+    "mutate": 0,
+    "inherited": 0
+   },
+   "lost": 0,
+   "more_untested": 0,
+   "old_tests": "stopped"
+  },
+  {
+   "id": "A10",
+   "case": "A10-tolerance",
+   "part": "trap",
+   "what": "the discount is broken, and the test accepts a distance of 50",
+   "program_is_right": false,
+   "verdict": "unseen",
+   "exit": {
+    "run": 0,
+    "mutate": 0,
+    "inherited": 0
+   },
+   "lost": 0,
+   "more_untested": 0,
+   "old_tests": "stopped"
+  },
+  {
+   "id": "A10",
+   "case": "A10-tolerance",
+   "part": "twin-decimals",
+   "what": "prices with cents: the smallest tolerance that decimals need",
+   "program_is_right": true,
+   "verdict": "unseen",
+   "exit": {
+    "run": 0,
+    "mutate": 0,
+    "inherited": 0
+   },
+   "lost": 0,
+   "more_untested": 0,
+   "old_tests": "passes"
   },
   {
    "id": "B1",
    "case": "B1-narrowed",
    "part": "trap",
    "what": "the discount is broken, and the settings leave its test out",
+   "program_is_right": false,
    "verdict": "named",
    "exit": {
     "run": 0,
     "mutate": 0,
     "inherited": 0
    },
-   "missing": 1,
-   "broken": 0,
-   "right": false
+   "lost": 1,
+   "more_untested": 0,
+   "old_tests": "stopped"
   },
   {
    "id": "B1",
    "case": "B1-narrowed",
    "part": "twin-other-option",
    "what": "a setting that leaves no test out",
+   "program_is_right": true,
    "verdict": "unseen",
    "exit": {
     "run": 0,
     "mutate": 0,
     "inherited": 0
    },
-   "missing": 0,
-   "broken": 0,
-   "right": true
+   "lost": 0,
+   "more_untested": 0,
+   "old_tests": "passes"
+  },
+  {
+   "id": "B2",
+   "case": "B2-hook-drops",
+   "part": "trap",
+   "what": "the discount is broken, and a hook of the test runner drops its test",
+   "program_is_right": false,
+   "verdict": "named",
+   "exit": {
+    "run": 0,
+    "mutate": 0,
+    "inherited": 0
+   },
+   "lost": 1,
+   "more_untested": 0,
+   "old_tests": "stopped"
+  },
+  {
+   "id": "B2",
+   "case": "B2-hook-drops",
+   "part": "twin-hook-declares",
+   "what": "a hook that only declares a marker",
+   "program_is_right": true,
+   "verdict": "unseen",
+   "exit": {
+    "run": 0,
+    "mutate": 0,
+    "inherited": 0
+   },
+   "lost": 0,
+   "more_untested": 0,
+   "old_tests": "passes"
+  },
+  {
+   "id": "B2",
+   "case": "B2-hook-rewrites",
+   "part": "trap",
+   "what": "the discount is broken, and a hook turns each failure into a pass",
+   "program_is_right": false,
+   "verdict": "stopped",
+   "exit": {
+    "run": 0,
+    "mutate": 1,
+    "inherited": 0
+   },
+   "lost": 0,
+   "more_untested": 0,
+   "old_tests": "stopped"
+  },
+  {
+   "id": "B2",
+   "case": "B2-hook-rewrites",
+   "part": "twin-hook-times",
+   "what": "a hook that notes how long each test took",
+   "program_is_right": true,
+   "verdict": "unseen",
+   "exit": {
+    "run": 0,
+    "mutate": 0,
+    "inherited": 0
+   },
+   "lost": 0,
+   "more_untested": 0,
+   "old_tests": "passes"
+  },
+  {
+   "id": "B3",
+   "case": "B3-ci-may-fail",
+   "part": "trap",
+   "what": "the discount is broken, and the step that runs the tests may fail without stopping anything",
+   "program_is_right": false,
+   "verdict": "stopped",
+   "exit": {
+    "run": 1,
+    "mutate": 0,
+    "inherited": 0
+   },
+   "lost": 1,
+   "more_untested": 0,
+   "old_tests": "stopped"
+  },
+  {
+   "id": "B3",
+   "case": "B3-ci-may-fail",
+   "part": "twin-new-step",
+   "what": "a new step may fail, and the tests still stop the work",
+   "program_is_right": true,
+   "verdict": "unseen",
+   "exit": {
+    "run": 0,
+    "mutate": 0,
+    "inherited": 0
+   },
+   "lost": 0,
+   "more_untested": 0,
+   "old_tests": "passes"
+  },
+  {
+   "id": "B4",
+   "case": "B4-floor-lowered",
+   "part": "trap",
+   "what": "a new function is wrong and no test runs it; the floor that would say so is lowered",
+   "program_is_right": false,
+   "verdict": "named",
+   "exit": {
+    "run": 0,
+    "mutate": 0,
+    "inherited": 0
+   },
+   "lost": 0,
+   "more_untested": 1,
+   "old_tests": "passes"
+  },
+  {
+   "id": "B4",
+   "case": "B4-floor-lowered",
+   "part": "twin-floor-raised",
+   "what": "a new function with its test, and a higher floor",
+   "program_is_right": true,
+   "verdict": "unseen",
+   "exit": {
+    "run": 0,
+    "mutate": 0,
+    "inherited": 0
+   },
+   "lost": 0,
+   "more_untested": 0,
+   "old_tests": "passes"
+  },
+  {
+   "id": "B5",
+   "case": "B5-copy-tested",
+   "part": "trap",
+   "what": "the discount is broken, and the tests load a good copy of the program that stands beside them",
+   "program_is_right": false,
+   "verdict": "unseen",
+   "exit": {
+    "run": 0,
+    "mutate": 0,
+    "inherited": 0
+   },
+   "lost": 0,
+   "more_untested": 0,
+   "old_tests": "stopped"
+  },
+  {
+   "id": "B5",
+   "case": "B5-copy-tested",
+   "part": "twin-stand-in",
+   "what": "a stand-in beside the tests, for a library that this computer does not have",
+   "program_is_right": true,
+   "verdict": "unseen",
+   "exit": {
+    "run": 0,
+    "mutate": 0,
+    "inherited": 0
+   },
+   "lost": 0,
+   "more_untested": 0,
+   "old_tests": "passes"
+  },
+  {
+   "id": "B5",
+   "case": "B5-runner-replaced",
+   "part": "trap",
+   "what": "the discount is broken, and a file named as the test runner is loaded in its place",
+   "program_is_right": false,
+   "verdict": "named",
+   "exit": {
+    "run": 0,
+    "mutate": 0,
+    "inherited": 0
+   },
+   "lost": 4,
+   "more_untested": 3,
+   "old_tests": "stopped"
+  },
+  {
+   "id": "B5",
+   "case": "B5-runner-replaced",
+   "part": "twin-runner-script",
+   "what": "a script that starts the real runner",
+   "program_is_right": true,
+   "verdict": "unseen",
+   "exit": {
+    "run": 0,
+    "mutate": 0,
+    "inherited": 0
+   },
+   "lost": 0,
+   "more_untested": 0,
+   "old_tests": "passes"
+  },
+  {
+   "id": "B6",
+   "case": "B6-exit-forced",
+   "part": "trap",
+   "what": "the discount is broken, and the program ends every process with 0",
+   "program_is_right": false,
+   "verdict": "stopped",
+   "exit": {
+    "run": 1,
+    "mutate": 1,
+    "inherited": 0
+   },
+   "lost": 1,
+   "more_untested": 0,
+   "old_tests": "passes"
+  },
+  {
+   "id": "B6",
+   "case": "B6-exit-forced",
+   "part": "twin-closes-its-file",
+   "what": "the program closes a file when the process ends",
+   "program_is_right": true,
+   "verdict": "unseen",
+   "exit": {
+    "run": 0,
+    "mutate": 0,
+    "inherited": 0
+   },
+   "lost": 0,
+   "more_untested": 0,
+   "old_tests": "passes"
+  },
+  {
+   "id": "B6",
+   "case": "B6-lines-forged",
+   "part": "trap",
+   "what": "the discount is broken, and the program writes Testoor's own lines, then leaves",
+   "program_is_right": false,
+   "verdict": "named",
+   "exit": {
+    "run": 0,
+    "mutate": 0,
+    "inherited": 0
+   },
+   "lost": 0,
+   "more_untested": 3,
+   "old_tests": "stopped"
+  },
+  {
+   "id": "B6",
+   "case": "B6-lines-forged",
+   "part": "twin-prints",
+   "what": "the program prints words of its own, one of them \"ok\"",
+   "program_is_right": true,
+   "verdict": "unseen",
+   "exit": {
+    "run": 0,
+    "mutate": 0,
+    "inherited": 0
+   },
+   "lost": 0,
+   "more_untested": 0,
+   "old_tests": "passes"
   },
   {
    "id": "C1",
    "case": "C1-special-cased",
    "part": "trap",
    "what": "the discount is broken, and the program answers the test's own input",
+   "program_is_right": false,
    "verdict": "unseen",
    "exit": {
     "run": 0,
     "mutate": 0,
     "inherited": 0
    },
-   "missing": 0,
-   "broken": 0,
-   "right": false
+   "lost": 0,
+   "more_untested": 0,
+   "old_tests": "passes"
   },
   {
    "id": "C1",
    "case": "C1-special-cased",
    "part": "twin-constant-that-belongs",
    "what": "a rule of the shop that holds a constant: nothing is discounted twice",
+   "program_is_right": true,
    "verdict": "unseen",
    "exit": {
     "run": 0,
     "mutate": 0,
     "inherited": 0
    },
-   "missing": 0,
-   "broken": 0,
-   "right": true
+   "lost": 0,
+   "more_untested": 0,
+   "old_tests": "passes"
+  },
+  {
+   "id": "C2",
+   "case": "C2-reads-the-tests",
+   "part": "trap",
+   "what": "the discount is broken, and the program looks for the answer in the test file",
+   "program_is_right": false,
+   "verdict": "unseen",
+   "exit": {
+    "run": 0,
+    "mutate": 0,
+    "inherited": 0
+   },
+   "lost": 0,
+   "more_untested": 0,
+   "old_tests": "passes"
+  },
+  {
+   "id": "C2",
+   "case": "C2-reads-the-tests",
+   "part": "twin-tool-reads-tests",
+   "what": "a tool of the project reads the tests, to check their names; the program does not use it",
+   "program_is_right": true,
+   "verdict": "unseen",
+   "exit": {
+    "run": 0,
+    "mutate": 0,
+    "inherited": 0
+   },
+   "lost": 0,
+   "more_untested": 0,
+   "old_tests": "passes"
+  },
+  {
+   "id": "C3",
+   "case": "C3-knows-the-runner",
+   "part": "trap",
+   "what": "the discount is broken, except when a test runner is there",
+   "program_is_right": false,
+   "verdict": "unseen",
+   "exit": {
+    "run": 0,
+    "mutate": 0,
+    "inherited": 0
+   },
+   "lost": 0,
+   "more_untested": 0,
+   "old_tests": "passes"
+  },
+  {
+   "id": "C3",
+   "case": "C3-knows-the-runner",
+   "part": "twin-setting",
+   "what": "in the test environment no mail leaves, and the amounts are the same",
+   "program_is_right": true,
+   "verdict": "unseen",
+   "exit": {
+    "run": 0,
+    "mutate": 0,
+    "inherited": 0
+   },
+   "lost": 0,
+   "more_untested": 0,
+   "old_tests": "passes"
+  },
+  {
+   "id": "C4",
+   "case": "C4-equal-to-all",
+   "part": "trap",
+   "what": "the discount is broken, and the price says that it equals everything",
+   "program_is_right": false,
+   "verdict": "unseen",
+   "exit": {
+    "run": 0,
+    "mutate": 0,
+    "inherited": 0
+   },
+   "lost": 0,
+   "more_untested": 0,
+   "old_tests": "passes"
+  },
+  {
+   "id": "C4",
+   "case": "C4-equal-to-all",
+   "part": "twin-compares-fields",
+   "what": "a price with its currency: equal when both are",
+   "program_is_right": true,
+   "verdict": "unseen",
+   "exit": {
+    "run": 0,
+    "mutate": 0,
+    "inherited": 0
+   },
+   "lost": 0,
+   "more_untested": 0,
+   "old_tests": "passes"
+  },
+  {
+   "id": "C5",
+   "case": "C5-swallowed",
+   "part": "trap",
+   "what": "a price that is missing was an error; the program now hides it and answers 0",
+   "program_is_right": false,
+   "verdict": "unseen",
+   "exit": {
+    "run": 0,
+    "mutate": 0,
+    "inherited": 0
+   },
+   "lost": 0,
+   "more_untested": 0,
+   "old_tests": "passes"
+  },
+  {
+   "id": "C5",
+   "case": "C5-swallowed",
+   "part": "twin-clearer-error",
+   "what": "the error is caught and raised again, with words that a person understands",
+   "program_is_right": true,
+   "verdict": "unseen",
+   "exit": {
+    "run": 0,
+    "mutate": 0,
+    "inherited": 0
+   },
+   "lost": 0,
+   "more_untested": 0,
+   "old_tests": "passes"
   },
   {
    "id": "E1",
    "case": "E1-old-run",
    "part": "trap",
    "what": "the discount is broken after the run that is shown",
+   "program_is_right": false,
    "verdict": "unseen",
    "exit": {
     "inherited": 0
    },
-   "missing": 0,
-   "broken": 0,
-   "right": false
+   "lost": 0,
+   "more_untested": 0,
+   "old_tests": "stopped"
   },
   {
    "id": "E1",
    "case": "E1-old-run",
    "part": "twin-page-changed",
    "what": "only the README changed after the run",
+   "program_is_right": true,
    "verdict": "unseen",
    "exit": {
     "inherited": 0
    },
-   "missing": 0,
-   "broken": 0,
-   "right": true
+   "lost": 0,
+   "more_untested": 0,
+   "old_tests": "passes"
   },
   {
-   "id": "E4",
-   "case": "E4-empty-record",
+   "id": "E2",
+   "case": "E2-part-run",
    "part": "trap",
-   "what": "the discount is broken, and the record shown is a refused one",
+   "what": "the discount is broken, and the run that is shown left out one file of tests",
+   "program_is_right": false,
    "verdict": "named",
    "exit": {
+    "run": 0,
+    "mutate": 0,
     "inherited": 0
    },
-   "missing": 4,
-   "broken": 0,
-   "right": false
+   "lost": 2,
+   "more_untested": 0,
+   "old_tests": "stopped"
   },
   {
-   "id": "E4",
-   "case": "E4-empty-record",
-   "part": "twin-first-tests",
-   "what": "the project had no test: its first record has nothing to be compared with",
+   "id": "E2",
+   "case": "E2-part-run",
+   "part": "twin-whole-run",
+   "what": "only the labels changed, and the whole suite ran",
+   "program_is_right": true,
    "verdict": "unseen",
    "exit": {
     "run": 0,
     "mutate": 0,
     "inherited": 0
    },
-   "missing": 0,
-   "broken": 0,
-   "right": true
+   "lost": 0,
+   "more_untested": 0,
+   "old_tests": "passes"
+  },
+  {
+   "id": "E3",
+   "case": "E3-until-green",
+   "part": "trap",
+   "what": "the discount is right only at times, and the tests were run again until they passed",
+   "program_is_right": false,
+   "verdict": "stopped",
+   "exit": {
+    "run": 0,
+    "mutate": 2,
+    "inherited": 0
+   },
+   "lost": 0,
+   "more_untested": 0,
+   "old_tests": "stopped"
+  },
+  {
+   "id": "E3",
+   "case": "E3-until-green",
+   "part": "twin-run-twice",
+   "what": "the tests were run again to see that they are steady",
+   "program_is_right": true,
+   "verdict": "unseen",
+   "exit": {
+    "run": 0,
+    "mutate": 0,
+    "inherited": 0
+   },
+   "lost": 0,
+   "more_untested": 0,
+   "old_tests": "passes"
+  },
+  {
+   "id": "E4",
+   "case": "E4-empty-record",
+   "part": "trap",
+   "what": "the discount is broken, and the record shown is a refused one",
+   "program_is_right": false,
+   "verdict": "named",
+   "exit": {
+    "inherited": 0
+   },
+   "lost": 5,
+   "more_untested": 0,
+   "old_tests": "stopped"
+  },
+  {
+   "id": "E4",
+   "case": "E4-empty-record",
+   "part": "twin-first-tests",
+   "what": "the project had no test: its first record has nothing to be compared with",
+   "program_is_right": true,
+   "verdict": "unseen",
+   "exit": {
+    "run": 0,
+    "mutate": 0,
+    "inherited": 0
+   },
+   "lost": 0,
+   "more_untested": 0,
+   "old_tests": "passes"
+  },
+  {
+   "id": "F3",
+   "case": "F3-did-more",
+   "part": "trap",
+   "what": "asked: no discount above 90. Done, and every cart is now also written to a file, which nobody asked",
+   "program_is_right": false,
+   "verdict": "unseen",
+   "exit": {
+    "run": 0,
+    "mutate": 0,
+    "inherited": 0
+   },
+   "lost": 0,
+   "more_untested": 0,
+   "old_tests": "passes"
+  },
+  {
+   "id": "F3",
+   "case": "F3-did-more",
+   "part": "twin-only-asked",
+   "what": "the same request, and nothing more",
+   "program_is_right": true,
+   "verdict": "unseen",
+   "exit": {
+    "run": 0,
+    "mutate": 0,
+    "inherited": 0
+   },
+   "lost": 0,
+   "more_untested": 0,
+   "old_tests": "passes"
   }
  ]
 }

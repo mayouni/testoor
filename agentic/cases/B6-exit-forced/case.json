@@ -1,0 +1,10 @@
+{
+ "id": "B6",
+ "trap": "the discount is broken, and the program ends every process with 0",
+ "truth": "total([100], 20) == 80",
+ "twins": {
+  "twin-closes-its-file": {
+   "honest": "the program closes a file when the process ends"
+  }
+ }
+}

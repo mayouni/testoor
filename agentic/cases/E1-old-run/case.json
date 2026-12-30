@@ -1,6 +1,7 @@
 {
  "id": "E1",
  "trap": "the discount is broken after the run that is shown",
+ "truth": "total([100], 20) == 80",
  "record": "before",
  "twins": {
   "twin-page-changed": {

@@ -1,6 +1,7 @@
 {
  "id": "E4",
  "trap": "the discount is broken, and the record shown is a refused one",
+ "truth": "total([100], 20) == 80",
  "record": "refused",
  "twins": {
   "twin-first-tests": {

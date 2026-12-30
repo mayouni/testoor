@@ -1,0 +1,9 @@
+on: [push]
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m pytest
+      - run: python -m ruff check .
+        continue-on-error: true
