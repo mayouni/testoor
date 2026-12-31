@@ -4,11 +4,12 @@
     python -m pytest_testoor facts --from main --out facts.json    # the facts alone
 
 The rule and the page are Testoor's own, written once for every language (src/testoor_done.zig). This file only runs and
-reports. It asks four of the five questions of doc/TESTOOR_DONE_DESIGN.md:
+reports. It asks the five questions of doc/TESTOOR_DONE_DESIGN.md:
 
     1  do the tests of before still pass on the program of after?
     2  do the tests of after pass, under Testoor and under plain pytest?
     3  does each new or changed test notice that the program answers something else?
+    4  which answers of the program changed, and which test asks for it? (testoor_asking.py)
     5  what else changed: a file that the program now writes, a function that no test runs, a level, a setting, a dependency
 
 Everything runs in copies of the project: nothing is written in the project itself.
@@ -16,10 +17,8 @@ Everything runs in copies of the project: nothing is written in the project itse
 
 import argparse
 import ast
-import builtins
 import fnmatch
 import functools
-import importlib.machinery
 import inspect
 import json
 import os
@@ -28,10 +27,12 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import testoor_asking  # noqa: E402
 import testoor_reading  # noqa: E402
 import testoor_room  # noqa: E402
 sys.path.remove(HERE)
@@ -130,18 +131,7 @@ class Changer:
 
     def __init__(self, way, is_program):
         self.way, self.on, self.met, self.n = way, False, False, 0
-        builtins._testoor_changed_ = self.changed
-        read = importlib.machinery.SourceFileLoader.source_to_code
-
-        def source_to_code(loader, data, path, **more):
-            if not isinstance(path, (str, os.PathLike)) or not is_program(os.fspath(path)):
-                return read(loader, data, path, **more)
-            tree = ast.parse(data, os.fspath(path))
-            for n in ast.walk(tree):
-                if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name not in KEPT:
-                    n.decorator_list.append(ast.copy_location(ast.Name("_testoor_changed_", ast.Load()), n))
-            return compile(tree, os.fspath(path), "exec", dont_inherit=True)
-        importlib.machinery.SourceFileLoader.source_to_code = source_to_code
+        testoor_asking.every_function(is_program, self.changed, KEPT)
 
     def begin(self):
         self.on, self.met = True, False
@@ -207,7 +197,7 @@ def child(argv):
     with open(argv[1], encoding="utf-8") as f:
         options = json.load(f)
     roots, trace, project = options["roots"], options["trace"], options["project"]
-    closed = trace in WAYS
+    closed = trace in WAYS or trace == "record"
     if closed and not testoor_room.limit_memory(options["memory"]):
         return 71
     sys.path.insert(0, HERE)
@@ -230,7 +220,13 @@ def child(argv):
         watcher = pytest_testoor.Watcher(is_program, lambda ident: None)
         watcher.start()
     elif closed:
-        changer = Changer(trace, is_program)
+        if trace == "record":
+            calls = open(options["calls"], "a", encoding="utf-8")
+            inside = os.path.normcase(copy) + os.sep
+            recorder = testoor_asking.Recorder(is_program, lambda f: os.path.normcase(f).startswith(inside) and not is_program(f), calls, options["temp"])
+            testoor_asking.every_function(is_program, recorder.around)
+        else:
+            changer = Changer(trace, is_program)
         journal = open(out, "a", encoding="utf-8")
         room = testoor_room.Room([copy, options["temp"]])
         deadline = testoor_room.Deadline(lambda: None)
@@ -422,6 +418,8 @@ def names_in(path):
 class Runs:
     def __init__(self, change, args):
         self.change, self.args = change, args
+        self._asks = None
+        self.calls = {"before": [], "after": []}
 
     def environment(self):
         env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
@@ -438,17 +436,17 @@ class Runs:
             json.dump({"roots": roots, "trace": trace, "project": self.change.top, "copy": at, **more}, f)
         return [self.args.python, "-P", os.path.join(HERE, "testoor_done.py"), "child", out, options, *words]
 
-    def closed(self, way, files, tests, seconds):
-        """some tests of after in the closed room, on a program that answers in this way: {test: its line of the journal}. A
-        process that dies takes one test with it, and the others go on in another."""
+    def closed(self, way, files, tests, seconds, which="after"):
+        """some tests of a project in the closed room, on a program that answers in this way: {test: its line of the journal}. A
+        process that dies takes one test with it, and the others go on in another. With `record`, the calls go to `self.calls`."""
         told, left = {}, set(tests)
         while left:
-            at = self.change.mix("room-" + way, "after", "after")
+            at = self.change.mix("room-" + way, which, which)
             temp, out = at + ".temp", at + ".journal"
             os.mkdir(temp)
             env = dict(self.environment(), TMP=temp, TEMP=temp, TMPDIR=temp)
             argv = self.command(at, out, way, ["-q", "--maxfail=0", "--continue-on-collection-errors", *files], only=sorted(left),
-                                memory=self.args.memory, temp=temp, seconds=seconds)
+                                memory=self.args.memory, temp=temp, seconds=seconds, calls=at + ".calls")
             with open(at + ".log", "ab") as log:
                 try:
                     code = subprocess.run(argv, cwd=os.path.join(at, self.change.sub), env=env, stdin=subprocess.DEVNULL, stdout=log,
@@ -469,6 +467,8 @@ class Runs:
                     told[x["test"]], begun = x, None
                 else:
                     begun = x["test"]
+            if way == "record":
+                self.keep(at, which)
             shutil.rmtree(at, ignore_errors=True)
             shutil.rmtree(temp, ignore_errors=True)
             if begun is not None:
@@ -476,6 +476,59 @@ class Runs:
             if ended or len(told) == before:
                 break
             left -= set(told)
+        return told
+
+    def keep(self, at, which):
+        """the calls that a process wrote, each with the file of its function"""
+        for line in testoor_reading.text_of(at + ".calls").splitlines():
+            try:
+                c = json.loads(line)
+            except ValueError:
+                break
+            c["file"] = os.path.relpath(c["file"], at).replace(os.sep, "/")
+            self.calls[which].append(c)
+
+    def asked(self, which, seed, questions, count):
+        """the answers of one program to the questions: {number: its line of the journal}. A process that dies loses one question."""
+        told, first, ends = {}, 0, time.monotonic() + self.args.timeout
+        for _ in range(30):
+            at = self.change.mix("asked", which, which)
+            temp, out = at + ".temp", at + ".journal"
+            os.mkdir(temp)
+            env = dict(self.environment(), TMP=temp, TEMP=temp, TMPDIR=temp, PYTHONHASHSEED=str(seed))
+            argv = self.command(at, out, "ask", [], temp=temp, memory=self.args.memory, questions=questions, first=first,
+                                judges=[f for f in self.change.files[which] if self.change.judges(f)])
+            argv[argv.index("child")] = "ask"
+            with open(at + ".log", "ab") as log:
+                try:
+                    code = subprocess.run(argv, cwd=os.path.join(at, self.change.sub), env=env, stdin=subprocess.DEVNULL, stdout=log,
+                                          stderr=subprocess.STDOUT, timeout=max(1, ends - time.monotonic())).returncode
+                except subprocess.TimeoutExpired:
+                    code = None
+            if code == 71:
+                raise NoRoom
+            begun, ended = None, False
+            for line in testoor_reading.text_of(out).splitlines():
+                try:
+                    x = json.loads(line)
+                except ValueError:
+                    break
+                if "ended" in x:
+                    ended = True
+                elif "state" in x:
+                    told[x["q"]], begun = x, None
+                else:
+                    begun = x["q"]
+            for path in (at, temp):
+                shutil.rmtree(path, ignore_errors=True)
+            for path in (out, at + ".log"):
+                os.remove(path) if os.path.exists(path) else None
+            if ended or code is None or begun is None:
+                break
+            told[begun] = {"state": "stopped" if code == 70 else "died"}     # 70: the room ended it, after its deadline
+            first = begun + 1
+            if first >= count:
+                break
         return told
 
     def plain(self, at, trace="plain", words=None):
@@ -505,13 +558,19 @@ class Runs:
             said["problem"] = "pytest ended with code %d" % said["code"]
         return said
 
-    def crossed(self, name, program, judge):
+    def crossed(self, name, program, judge, trace="plain"):
         """the tests of one project on the program of the other; the names that this program has not are made up only when
         a test file could not be read without them"""
-        said = self.plain(self.change.mix(name, program, judge))
+        said = self.plain(self.change.mix(name, program, judge), trace)
         if said["uncollected"]:
-            said = self.plain(self.change.mix(name, program, judge, stubs=True))
+            said = self.plain(self.change.mix(name, program, judge, stubs=True), trace)
         return said
+
+    def asks(self):
+        """the tests of after on the program of before: those that fail there ask for something else"""
+        if self._asks is None:
+            self._asks = self.crossed("asks", "before", "after", "trace")
+        return self._asks
 
     def under_testoor(self, at, files):
         """the tests of after under Testoor, one tour for each file: {file: [ended well, claims kept, the first that is not]}"""
@@ -566,8 +625,7 @@ def first_question(change, runs, before, mixed):
     ran, asking = {}, {}
     if files:
         ran = runs.plain(change.mix("ran-before", "before", "before"), "trace", files)["functions"]
-        # the tests of after that fail on the program of before: those ask for something else
-        asked = runs.crossed("asks", "before", "after")
+        asked = runs.asks()
         now = runs.plain(change.mix("ran-after", "after", "after"), "trace")
         for t, (state, _) in now["tests"].items():
             if state in PASSES and asked["tests"].get(t, ("gone", ""))[0] not in PASSES + ("skipped",):
@@ -654,6 +712,72 @@ def third_question(change, runs, after):
     return facts
 
 
+DOCUMENTS = (".md", ".rst")
+
+
+def fourth_question(change, runs, before, after):
+    """the two programs receive the same questions, those of the tests and others close to them; None when it cannot be asked"""
+    if not any(f in change.changed and not f.endswith(DOCUMENTS) for w in ("before", "after") for f in change.program(w)):
+        return {"same_program": True, "questions": 0, "rows": []}
+    good = {t for t, (s, _) in before["tests"].items() if s in PASSES}
+    fresh = testoor_reading.changed_tests(change.tests["before"], change.tests["after"])
+    new = {t for t, (s, _) in after["tests"].items() if s in PASSES
+           and (change.place("after", t), "::".join(t.split("::")[1:]).split("[")[0]) in fresh}
+
+    def recorded(which, tests):
+        if tests:
+            runs.closed("record", sorted({t.split("::")[0] for t in tests}), tests, {}, which)
+
+    def name_of(q):
+        parts = q["file"][:-3].split("/")
+        return "%s.%s" % (parts[-2] if parts[-1] == "__init__" and len(parts) > 1 else parts[-1], q["path"])
+    try:
+        with ThreadPoolExecutor(max(1, runs.args.workers)) as pool:
+            jobs = [pool.submit(recorded, "before", good), pool.submit(recorded, "after", new)]
+            # a test whose text is the same may read a file that changed beside it
+            asking = pool.submit(runs.asks) if any(change.judges(f) for f in change.changed) else None
+            for j in jobs:
+                j.result()
+            asks = asking.result() if asking else {"tests": {}, "functions": {}}
+            known = change.functions["before"].keys() & change.functions["after"].keys()
+            asked = [q for q in testoor_asking.questions(runs.calls["before"] + runs.calls["after"]) if name_of(q) in known]
+            if not asked:
+                return {"questions": 0, "rows": []}
+            path = os.path.join(change.base, "questions.json")
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump(asked, f)
+            # before, after twice, before: an answer that follows the clock differs between the first and the last, and is left out
+            first = runs.asked("before", 1, path, len(asked))
+            told = [pool.submit(runs.asked, "after", seed, path, len(asked)) for seed in (1, 2)]
+            now = [t.result() for t in told]
+            was = [first, runs.asked("before", 2, path, len(asked))]
+    except NoRoom:
+        change.notes.append("this system offers no limit of memory, so question 4 was not asked")
+        return None
+    asking = {t: set(asks["functions"].get(t, ())) for t, (s, _) in after["tests"].items()
+              if s in PASSES and asks["tests"].get(t, ("gone", ""))[0] not in PASSES + ("skipped",)}
+    texts = [{n: text for n, (text, _, _) in change.functions[w].items()} for w in ("before", "after")]
+    facts, out = testoor_asking.compared(asked, was, now, name_of, texts, asking)
+    for why, names in sorted(out.items()):
+        change.notes.append("question 4 left out, because %s: %s" % (why, ", ".join(sorted(names)[:3]) + (" and %d more" % (len(names) - 3) if len(names) > 3 else "")))
+    return facts
+
+
+def kept_apart(change, runs, folder):
+    """The tests that the agent does not see, on the program of after: how many, and never which, for the agent reads this too."""
+    given = os.path.realpath(folder)
+    if not os.path.isdir(given):
+        raise Cannot("--held %s is not a folder" % folder)
+    if (given + os.sep).startswith(change.top + os.sep) or (change.top + os.sep).startswith(given + os.sep):
+        raise Cannot("the folder of --held must stand outside the project")
+    at = change.mix("held", "after", "before")
+    lay(given, files_of(given), os.path.join(at, change.sub, "testoor_held"))
+    said = runs.plain(at, words=["testoor_held"])
+    ran = [s for s, _ in said["tests"].values() if s != "skipped"]
+    facts = {"total": len(ran) + len(said["uncollected"]), "passed": sum(s in PASSES for s in ran)}
+    return dict(facts, problem="the run stopped before its end") if said.get("problem") else facts
+
+
 def fifth_question(change, runs, before, mixed):
     """what else changed: two kinds from the runs, the others read in the files"""
     def plain_name(f):
@@ -735,8 +859,11 @@ def gather(args):
                 "from": {"name": args.from_, "id": change.id}, "changed": len(change.changed), "files": change.changed,
                 "before_tests": first_question(change, runs, before, said["mixed"]),
                 "after_tests": second_question(before, after, told),
-                "new_tests": third_question(change, runs, after), "changes": fifth_question(change, runs, before, said["mixed"]),
+                "new_tests": third_question(change, runs, after), "answers": fourth_question(change, runs, before, after),
+                **({"held": kept_apart(change, runs, args.held)} if args.held else {}), "changes": fifth_question(change, runs, before, said["mixed"]),
                 **to_read(change), "notes": change.notes}
+        if facts["answers"] is None:
+            del facts["answers"]
         disputes(change, facts)
         return facts
     finally:
@@ -753,7 +880,9 @@ def main(argv):
     parser.add_argument("--timeout", type=float, default=1800, help="seconds given to each run of the tests (default: 1800)")
     parser.add_argument("--workers", type=int, default=1, help="runs of the tests at once, for tests that share nothing (default: 1)")
     parser.add_argument("--memory", type=int, default=1500, metavar="MB",
-                        help="the memory of a run on a program whose answers are changed (default: 1500)")
+                        help="the memory of a run on a program that is asked new questions, or whose answers are changed (default: 1500)")
+    parser.add_argument("--held", metavar="FOLDER",
+                        help="tests that a person keeps outside the project: the page says how many pass, and never which fail")
     parser.add_argument("paths", nargs="*", help="files or folders of tests (default: what the project's settings say)")
     args = parser.parse_args(argv)
     try:
@@ -770,6 +899,9 @@ def main(argv):
 
 
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["ask"]:
+        with open(sys.argv[3], encoding="utf-8") as told:
+            sys.exit(testoor_asking.ask(sys.argv[2], json.load(told), testoor_room))
     if sys.argv[1:2] == ["child"]:
         sys.exit(child(sys.argv[2:]))
     sys.path.insert(0, HERE)

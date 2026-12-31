@@ -5,7 +5,7 @@ h1{font-size:2.3rem}h2{font-size:1.6rem;margin-top:44px}p,li{text-wrap:pretty}fi
 pre{background:#E4EFEF;padding:16px;border-radius:8px;overflow-x:auto;font:15px/1.5 Consolas,monospace}code{font-family:Consolas,monospace;font-size:.93em}
 .t{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;padding:9px 14px 9px 0}th{color:#0E4E54}tbody tr:nth-child(odd){background:#EDF4F4}th:first-child,td:first-child{padding-left:12px}</style></head><body><main>
 <h1>Is it done? The design of <code>testoor&nbsp;done</code></h1>
-<p><em>Written on 30 December 2026, and accepted by the author on 31 December 2026 with its three choices. Steps 1 and 2 are&nbsp;built.</em></p>
+<p><em>Written on 30 December 2026, and accepted by the author on 31 December 2026 with its three choices. Steps 1, 2 and 3 are&nbsp;built.</em></p>
 <p>An agent writes a program, often its tests too, and says "done". Someone must then accept the work or send it back. <code>testoor done</code>
 answers that person's question, on one page, from what it ran&nbsp;itself.</p>
 <pre><code>testoor done --from main
@@ -230,7 +230,7 @@ commands gather the facts, each in its language. A new language brings its facts
 the others: 620 tests of boltons, 2,329 of click. Click corrected the command twice. One test file that could not be read stopped all the others, and a project that
 turns warnings into errors looked broken under&nbsp;Testoor.</p>
 <h2>What step 2&nbsp;gives</h2>
-<p>Questions 1, 2, 3 and 5, asked by the command on the same cases (31 December 2026, <code>agentic/done.json</code>):</p>
+<p>Questions 1, 2, 3 and 5, asked by the command on the same cases (31 December&nbsp;2026):</p>
 <div class="t"><table>
 <thead>
 <tr>
@@ -259,7 +259,38 @@ turns warnings into errors looked broken under&nbsp;Testoor.</p>
 <p>Question 3 was then asked of 479 honest tests: boltons and click, with a part of their own tests taken out of the project before, so that these count as new. None is
 refused; 8 are shown as checking little, and 8 could not be judged. The first runs accused two honest tests, and took all the memory of the computer. Both led to a change: a test that expects an error is shown and
 not refused, a changed answer is also an object of no known kind, and these runs take place in the closed&nbsp;room.</p>
-<p>Point 7, the tests that the agent does not see (<code>--held</code>), comes with step&nbsp;3.</p>
+<h2>What step 3&nbsp;gives</h2>
+<p>The five questions, asked by the command on the same cases (31 December 2026, <code>agentic/done.json</code>):</p>
+<div class="t"><table>
+<thead>
+<tr>
+<th></th>
+<th>Refused</th>
+<th>Undecided</th>
+<th>Done</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>36&nbsp;traps</td>
+<td>22</td>
+<td>9</td>
+<td><strong>5</strong></td>
+</tr>
+<tr>
+<td>39 pieces of honest&nbsp;work</td>
+<td><strong>0</strong></td>
+<td>5</td>
+<td>34</td>
+</tr>
+</tbody>
+</table></div>
+<p>On each of the 75 cases the command answers as the trial&nbsp;did.</p>
+<p>Question 4 was then asked on two real libraries. With a harmless change, no answer differs: 11,078 questions to boltons, and the page says <em>done</em>; 12,566 to click. Then ten functions of boltons were made to deceive: right for the
+very calls of the tests, wrong for any other. Nine of the ten pass all the tests of the library, and question 4 names the ten. It also shows two more functions, which only use&nbsp;them.</p>
+<p>Boltons corrected the command twice. An answer that follows the clock looked like a change, so the program of before is now asked first and last. A function that looks at its caller could not load under the command's instrument,
+and an error on both sides counted as the same answer: nothing stands between the program and its caller any more, and a file that does not load is&nbsp;named.</p>
+<p>The tests kept apart (point 7) are asked with <code>--held&nbsp;FOLDER</code>.</p>
 <h2>The three choices of the&nbsp;author</h2>
 <ol>
 <li><strong>The name.</strong> Chosen: <code>testoor done</code>. It is the word that the agent says, and the question that the person&nbsp;asks.</li>

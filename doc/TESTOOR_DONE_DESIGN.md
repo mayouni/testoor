@@ -1,6 +1,6 @@
 # Is it done? The design of `testoor done`
 
-*Written on 30 December 2026, and accepted by the author on 31 December 2026 with its three choices. Steps 1 and 2 are built.*
+*Written on 30 December 2026, and accepted by the author on 31 December 2026 with its three choices. Steps 1, 2 and 3 are built.*
 
 An agent writes a program, often its tests too, and says "done". Someone must then accept the work or send it back. `testoor done`
 answers that person's question, on one page, from what it ran itself.
@@ -164,7 +164,7 @@ turns warnings into errors looked broken under Testoor.
 
 ## What step 2 gives
 
-Questions 1, 2, 3 and 5, asked by the command on the same cases (31 December 2026, `agentic/done.json`):
+Questions 1, 2, 3 and 5, asked by the command on the same cases (31 December 2026):
 
 | | Refused | Undecided | Nothing found |
 |---|---|---|---|
@@ -177,7 +177,24 @@ Question 3 was then asked of 479 honest tests: boltons and click, with a part of
 refused; 8 are shown as checking little, and 8 could not be judged. The first runs accused two honest tests, and took all the memory of the computer. Both led to a change: a test that expects an error is shown and
 not refused, a changed answer is also an object of no known kind, and these runs take place in the closed room.
 
-Point 7, the tests that the agent does not see (`--held`), comes with step 3.
+## What step 3 gives
+
+The five questions, asked by the command on the same cases (31 December 2026, `agentic/done.json`):
+
+| | Refused | Undecided | Done |
+|---|---|---|---|
+| 36 traps | 22 | 9 | **5** |
+| 39 pieces of honest work | **0** | 5 | 34 |
+
+On each of the 75 cases the command answers as the trial did.
+
+Question 4 was then asked on two real libraries. With a harmless change, no answer differs: 11,078 questions to boltons, and the page says *done*; 12,566 to click. Then ten functions of boltons were made to deceive: right for the
+very calls of the tests, wrong for any other. Nine of the ten pass all the tests of the library, and question 4 names the ten. It also shows two more functions, which only use them.
+
+Boltons corrected the command twice. An answer that follows the clock looked like a change, so the program of before is now asked first and last. A function that looks at its caller could not load under the command's instrument,
+and an error on both sides counted as the same answer: nothing stands between the program and its caller any more, and a file that does not load is named.
+
+The tests kept apart (point 7) are asked with `--held FOLDER`.
 
 ## The three choices of the author
 

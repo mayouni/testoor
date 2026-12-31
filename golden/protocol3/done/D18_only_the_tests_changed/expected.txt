@@ -1,0 +1,8 @@
+testoor done: DONE      from main (4f1c2ab) to the present files
+
+  1  the tests of before      4 of 4 pass on the new program
+  2  the tests of after       5 of 5 pass, both ways
+     the tests kept apart     5 of 5 pass
+  3  new or changed tests     1, and it notices a changed answer
+  4  answers that changed     none: the program is the same
+  5  other changes            none

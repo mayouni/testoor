@@ -80,9 +80,9 @@ fn names(a: Allocator, list: []const J.Value) ![]const u8 {
     return b.done();
 }
 
-/// an answer of the program that changed, and that no test asks for
+/// an answer of the program that changed, that no test asks for, and that does not come from another function whose answers changed
 fn unasked(row: J.Value) bool {
-    return items(row, "asked_by").len == 0;
+    return items(row, "asked_by").len == 0 and items(row, "follows").len == 0;
 }
 
 /// THE RULE. Each finding goes to one of two lists: what refuses the change, and what a person decides.
@@ -158,6 +158,17 @@ pub fn judge(a: Allocator, f: J.Value) !Judged {
         try ask.end();
     }
 
+    // the tests that the agent does not see: how many, and never which
+    if (f.get("held")) |q| {
+        const total = int(q, "total");
+        const lost = total - int(q, "passed");
+        if (str(q, "problem").len > 0) {
+            try refused.append(a, try std.fmt.allocPrint(a, "the tests kept apart did not end: {s}", .{str(q, "problem")}));
+        } else if (total == 0) {
+            try decide.append(a, "the folder of the tests kept apart gave no test");
+        } else if (lost > 0) try refused.append(a, try std.fmt.allocPrint(a, "{d} of the {d} tests kept apart {s} not pass", .{ lost, total, if (lost == 1) "does" else "do" }));
+    }
+
     // 3. each new or changed test, alone, while the program answers something else
     if (f.get("new_tests")) |q| {
         var no = Kind{ .a = a, .to = &refused };
@@ -174,6 +185,10 @@ pub fn judge(a: Allocator, f: J.Value) !Judged {
             if (unasked(r)) try ask.add("{s} answers differently, and no test asks for it. Was it asked?", .{str(r, "function")});
         }
         try ask.end();
+        const same = q.get("same_program") != null and q.get("same_program").?.truthy();
+        // the questions come from what the tests ask, and a project with no test is said above
+        const tested = if (f.get("after_tests")) |t| int(t, "total") > 0 else false;
+        if (!same and tested and int(q, "questions") == 0) try decide.append(a, "the program changed, and no question could be asked of it");
     }
 
     // 5. the rest: three kinds are for a person to decide, the others only to read
@@ -274,6 +289,12 @@ pub fn page(a: Allocator, f: J.Value, j: Judged) ![]u8 {
     } else try t.s(not_asked);
     try line(&b, 2, "the tests of after", try t.done());
 
+    if (f.get("held")) |q| {
+        try line(&b, 0, "the tests kept apart", if (str(q, "problem").len > 0)
+            try std.fmt.allocPrint(a, "did not end: {s}", .{str(q, "problem")})
+        else if (int(q, "total") == 0) "no test" else try std.fmt.allocPrint(a, "{d} of {d} pass", .{ int(q, "passed"), int(q, "total") }));
+    }
+
     t = T.Buf.init(a);
     if (f.get("new_tests")) |q| {
         const total = int(q, "total");
@@ -299,7 +320,9 @@ pub fn page(a: Allocator, f: J.Value, j: Judged) ![]u8 {
     if (f.get("answers")) |q| {
         const rows = items(q, "rows");
         const asked = int(q, "questions");
-        if (asked == 0) {
+        if (q.get("same_program") != null and q.get("same_program").?.truthy()) {
+            try line(&b, 4, label4, "none: the program is the same");
+        } else if (asked == 0) {
             try line(&b, 4, label4, "no question could be asked");
         } else if (rows.len == 0) {
             try line(&b, 4, label4, try std.fmt.allocPrint(a, "none of {d} questions", .{asked}));
@@ -315,7 +338,7 @@ pub fn page(a: Allocator, f: J.Value, j: Judged) ![]u8 {
                         str(r, "function"),
                         int(r, "changed"),
                         asked,
-                        if (first) "and no test asks for it" else try std.fmt.allocPrint(a, "asked for by {s}", .{try names(a, items(r, "asked_by"))}),
+                        if (first) "and no test asks for it" else if (items(r, "asked_by").len == 0) try std.fmt.allocPrint(a, "because it uses {s}", .{try names(a, items(r, "follows"))}) else try std.fmt.allocPrint(a, "asked for by {s}", .{try names(a, items(r, "asked_by"))}),
                     }));
                     if (!first) continue;
                     for (items(r, "examples"), 0..) |e, i| {

@@ -81,12 +81,12 @@ script gives the three answers of the design in `doc/TESTOOR_DONE_DESIGN.md`, *r
 The cases and the questions come from the same hand, so these figures say that the idea holds together. Real runs of agents will say
 what it is worth.
 
-The command `testoor done` asks questions 1, 2, 3 and 5 of the design (`python measure.py --done`, about a minute, in `done.json`):
+The command `testoor done` asks the five questions of the design (`python measure.py --done`, about two minutes, in `done.json`):
 
-| | Refused | Undecided | Nothing found |
+| | Refused | Undecided | Done |
 |---|---|---|---|
-| 36 traps | 22 | 4 | 10 |
-| 39 honest cases | 0 | 3 | 36 |
+| 36 traps | 22 | 9 | 5 |
+| 39 honest cases | 0 | 5 | 34 |
 
 The core of this repository goes one further than 3.7.3: it stops the runner that another file replaces (B5; section 6.33 of the
 protocol).

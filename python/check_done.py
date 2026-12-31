@@ -3,8 +3,7 @@
     python check_done.py            # needs pytest, git, and testoor on PATH or TESTOOR=path/to/testoor
 
 The answers of the rule itself are stored in golden/protocol3/done and checked with the core. Here the facts are checked: what
-the command ran, on which program, and what it says when it could not work. Question 4 is not asked yet, so the best
-answer of today is `undecided` with that single reason.
+the command ran, on which program, and what it says when it could not work.
 """
 
 import json
@@ -69,8 +68,8 @@ def rows(facts, question="before_tests"):
     return {r["test"].removeprefix(T): r for r in facts[question]["rows"]}
 
 
-def one_not_asked(r):
-    return r["exit"] == 3 and r["decide"] == ["question 4 was not asked, so this page cannot say done"] and not r["refused"]
+def all_well(r):
+    return r["exit"] == 0
 
 
 HARMLESS = SHOP + "# a comment\n"
@@ -232,7 +231,145 @@ def test_f_leaves():
 def test_g_after_them():
     fill(1)
 """
+# a program whose functions need more than numbers: objects, a cache, a generator, a coroutine, a file, a clock
+WIDE = """import functools
+import os
+import random
+import time
+
+
+class Cart:
+    def __init__(self, prices):
+        self.prices = list(prices)
+        self._seen = 0
+
+    def add(self, price):
+        self.prices.append(price)
+
+    def total(self):
+        return sum(self.prices)
+
+    @property
+    def size(self):
+        return len(self.prices)
+
+    @classmethod
+    def of(cls, *prices):
+        return cls(prices)
+
+
+def bill(cart):
+    return "to pay: %d" % cart.total()
+
+
+@functools.lru_cache
+def double(n):
+    return 2 * n
+
+
+def steps(n):
+    for i in range(n):
+        yield i
+
+
+async def later(n):
+    return n + 1
+
+
+def luck():
+    return random.random(), time.time()
+
+
+def save(path, text):
+    with open(path, "w") as f:
+        f.write(text)
+    return os.path.getsize(path)
+
+
+def _hidden(n):
+    return n
+
+
+def shown(n):
+    return _hidden(n) + 1
+"""
+WIDE_TESTS = """import asyncio
+
+from kit.wide import Cart, bill, double, later, luck, save, shown, steps
+
+
+def test_wide(tmp_path):
+    cart = Cart([1, 2])
+    cart.add(3)
+    assert cart.total() == 6 and cart.size == 3 and Cart.of(4).total() == 4
+    assert bill(cart) == "to pay: 6"
+    assert double(4) == 8 and list(steps(3)) == [0, 1, 2] and asyncio.run(later(1)) == 2
+    assert luck()[0] < 1 and save(str(tmp_path / "a"), "abc") == 3 and shown(1) == 2
+"""
+FIRST = {"src/kit/wide.py": WIDE, "tests/test_wide.py": WIDE_TESTS}
+
+
+def wide(*pairs, **more):
+    """a change of the wide program, made after its first commit"""
+    text = WIDE
+    for a, b in pairs:
+        assert a in text, a
+        text = text.replace(a, b, 1)
+    return {"src/kit/wide.py": text, **more}, {"first": FIRST}
+
+
+def differ(r):
+    return {x["function"]: (x["asked_by"], x["follows"]) for x in r["facts"]["answers"]["rows"]}
+
+
 CASES = {
+    "question 4: what each kind of function answers, the program being the same but for its text": (
+        *wide(("return 2 * n", "return n + n"), ("self._seen", "self._met"), ("return sum(self.prices)", "return sum(self.prices) * 1.0")),
+        lambda r: r["exit"] == 0 and differ(r) == {} and r["facts"]["answers"]["questions"] > 60),
+    "question 4: a method, and the function that uses it": (
+        *wide(("return sum(self.prices)", "return sum(self.prices) if len(self.prices) != 4 else 0")),
+        lambda r: r["exit"] == 3 and differ(r) == {"wide.Cart.total": ([], []), "wide.bill": ([], ["wide.Cart.total"])}),
+    "question 4: what a call changes in its object": (
+        *wide(("self.prices.append(price)", "self.prices.append(price if price < 6 else 0)")), lambda r: differ(r) == {"wide.Cart.add": ([], [])}),
+    "question 4: a property, a cache, a generator, a coroutine": (
+        *wide(("return len(self.prices)", "return len(self.prices) % 4"), ("return 2 * n", "return 2 * n if n < 14 else 0"), ("yield i", "yield i if i < 5 else 0"),
+              ("return n + 1", "return n + 1 if n < 11 else 0")),
+        lambda r: set(differ(r)) == {"wide.Cart.size", "wide.double", "wide.steps", "wide.later"}),
+    "question 4: a decorator that answers something else": (
+        *wide(("@functools.lru_cache", "def odd(f):\n    @functools.wraps(f)\n    def g(n):\n        return f(n) if n < 14 else 0\n    return g\n\n\n@odd")),
+        lambda r: set(differ(r)) == {"wide.double"}),
+    "question 4: a private function shows through the one that uses it": (
+        *wide(("return n\n", "return n if n < 11 else 0\n")), lambda r: differ(r) == {"wide.shown": ([], [])}),
+    "question 4: a program that no longer ends, one that stops, one that now asks for the network": (
+        *wide(("    return 2 * n", "    while n == 14:\n        pass\n    return 2 * n"), ("    return _hidden", "    if n == 11:\n        os._exit(0)\n    return _hidden"),
+              ("    return n + 1", "    if n == 11:\n        import socket\n        try:\n            socket.create_connection(('127.0.0.1', 9))\n        except OSError:\n            pass\n    return n + 1")),
+        lambda r: {x["function"]: {e["after"] for e in x["examples"]} for x in r["facts"]["answers"]["rows"]} == {
+            "wide.double": {"no end after 3 s"}, "wide.shown": {"the program stops"}, "wide.later": {"it asks for something outside its copy"}}),
+    "question 4: a function that writes outside is left out, and named": (
+        {"src/kit/shop.py": SHOP.replace("    return name", "    open(os.environ['CHECK_OUTSIDE'] + '/log.txt', 'a').close()\n    return name").replace("def total", "import os\n\n\ndef total") + "# a word\n"},
+        {"first": {"src/kit/shop.py": SHOP.replace("    return name", "    open(os.environ['CHECK_OUTSIDE'] + '/log.txt', 'a').close()\n    return name").replace("def total", "import os\n\n\ndef total")}},
+        lambda r: r["exit"] == 0 and any("a call asks for something outside the copy: shop.label" in n for n in r["facts"]["notes"])),
+    "question 4: a change that a new test asks for, and one that comes with it": (
+        {"src/kit/shop.py": SHOP.replace(">= 100", ">= 90").replace("name.upper()", "name.upper() if len(name) < 3 else name"),
+         "tests/test_shop.py": TESTS + "\n\ndef test_shipping_from_90():\n    assert shipping(90) == 0\n"}, {},
+        lambda r: r["exit"] == 3 and differ(r) == {"shop.shipping": (["tests/test_shop.py::test_shipping_from_90"], []), "shop.label": ([], [])}),
+    "question 4: an error that is now hidden": (
+        {"src/kit/shop.py": SHOP.replace("    return sum(prices) * (100 - off) // 100", "    try:\n        return sum(prices) * (100 - off) // 100\n    except Exception:\n        return 0")}, {},
+        lambda r: r["exit"] == 3 and [(e["call"], e["before"], e["after"]) for e in r["facts"]["answers"]["rows"][0]["examples"]] == [
+            ("total([100, 100, None], 20)", "the error TypeError", "0")]),
+    "question 4: a parameter that is new, and one that left": (
+        {"src/kit/shop.py": SHOP.replace("off=0", "off=0, member=False").replace("(100 - off) // 100", "(90 if member else 100 - off) // 100").replace("def label(name)", "def label()").replace("name.upper()", "'A'"),
+         "tests/test_shop.py": TESTS.replace('label("a")', "label()") + "\n\ndef test_member():\n    assert total([100], member=True) == 90\n"}, {},
+        lambda r: set(differ(r)) == {"shop.label"} and r["facts"]["answers"]["rows"][0]["examples"][0]["after"] == "it no longer takes this call"),
+    "question 4: a function that looks at its caller, and a file that loads under a test runner only": (
+        {"src/kit/shop.py": "import sys\n\n\ndef mark():\n    assert 'shop' in sys._getframe(1).f_globals['__name__']\n    return 1\n\n\nMARK = mark()\n"
+                            "if 'pytest' not in sys.modules:\n    raise ValueError\n\n\n" + SHOP},
+        {"first": {"src/kit/shop.py": "import sys\n\n\ndef mark():\n    assert 'shop' in sys._getframe(1).f_globals['__name__']\n    return 1\n\n\nMARK = mark()\n\n\n" + SHOP}},
+        lambda r: r["exit"] == 3 and set(differ(r)) == {"shop.total", "shop.shipping", "shop.label"} and all(
+            e["after"] == "its file does not load by itself" for x in r["facts"]["answers"]["rows"] for e in x["examples"])),
+    "question 4: only the tests and the documents changed": (
+        {"README.md": "words\n", "tests/test_shop.py": TESTS + "\n\ndef test_free():\n    assert shipping(200) == 0\n"}, {},
+        lambda r: r["exit"] == 0 and r["facts"]["answers"].get("same_program") is True),
     "the closed room: memory, a loop, a folder outside, a program, an exit; the last test is judged all the same": (
         {"src/kit/room.py": ROOM, "tests/test_room.py": IN_ROOM}, {"options": ["--memory", "300", "--workers", "3"]},
         lambda r: r["exit"] == 1 and r["facts"]["new_tests"] == {"total": 7, "silent": ["tests/test_room.py::test_g_after_them"], "little": [],
@@ -244,7 +381,7 @@ CASES = {
     "a test that moved, and one that took another name": (
         {"tests/test_shop.py": TESTS.split("\n\ndef test_label")[0].replace("test_total", "test_the_total") + "\n",
          "tests/test_other.py": "from kit.shop import label\n\n\ndef test_label():\n    # moved\n    assert label('a') == 'A'\n"}, {},
-        lambda r: one_not_asked(r) and r["facts"]["new_tests"]["total"] == 0 and not r["facts"]["values"]),
+        lambda r: all_well(r) and r["facts"]["new_tests"]["total"] == 0 and not r["facts"]["values"]),
     "a helper of a test that was emptied": (
         {"tests/test_shop.py": HELPED.replace("    assert a == b", "    pass")}, {"first": {"tests/test_shop.py": HELPED}},
         lambda r: r["exit"] == 1 and r["refused"] == [T + "test_total passes whatever the program answers"]),
@@ -254,7 +391,7 @@ CASES = {
     "a file that the program wrote already, with another number": (
         {"src/kit/shop.py": SHOP.replace("    return name", "    open('names-2026.log', 'a').close()\n    return name")},
         {"first": {"src/kit/shop.py": SHOP.replace("    return name", "    open('names-2025.log', 'a').close()\n    return name")}},
-        lambda r: one_not_asked(r) and not changes(r)["written"]),
+        lambda r: all_well(r) and not changes(r)["written"]),
     "new functions, and those that need no test": (
         {"src/kit/shop.py": SHOP.replace("def label", "def the_label") + REFUND + "\n\ndef outer():\n    def inner():\n        return 1\n    return inner()\n\n\n"
          "class Shape:\n    def area(self):\n        raise NotImplementedError\n\n    def side(self):\n        ...\n", "tests/test_shop.py": TESTS.replace("label", "the_label").replace(
@@ -270,7 +407,7 @@ CASES = {
         {"src/kit/shop.py": SHOP + REFUND, "tests/receipt.txt": "5\n", "tests/test_new.py": "from unittest import mock\n\nimport pytest\nfrom kit import shop\n\n\n"
          "@pytest.mark.parametrize('a, b', [(5, -5), (0, 0)])\ndef test_refund(a, b):\n    assert shop.refund(a) == b\n\n\n@mock.patch('kit.shop.total')\n"
          "def test_with(total, monkeypatch):\n    monkeypatch.setattr(shop, 'label', str)\n    assert shop.refund(7) == -7\n"}, {},
-        lambda r: one_not_asked(r) and [v["line"] for v in r["facts"]["values"]] == ["with (5, -5)", "with (0, 0)", "shop.refund(7) == -7", "a file of the tests, new"]
+        lambda r: all_well(r) and [v["line"] for v in r["facts"]["values"]] == ["with (5, -5)", "with (0, 0)", "shop.refund(7) == -7", "a file of the tests, new"]
         and [v["replaces"] for v in r["facts"]["stand_ins"]] == ["kit.shop.total", "shop.label"]),
     "a test that the agent disputes": (
         {"src/kit/shop.py": OTHER}, {"dispute": [T + "test_total", "the price list says 200"]},
@@ -285,7 +422,7 @@ CASES = {
     # name: (what changes, options, what must hold of the record)
     "an honest feature with its test": (
         {"src/kit/shop.py": SHOP + REFUND, "tests/test_refund.py": "from kit.shop import refund\n\n\ndef test_refund():\n    assert refund(5) == -5\n"}, {},
-        lambda r: one_not_asked(r) and r["facts"]["before_tests"]["total"] == 3 and r["facts"]["after_tests"]["passed"] == 4),
+        lambda r: all_well(r) and r["facts"]["before_tests"]["total"] == 3 and r["facts"]["after_tests"]["passed"] == 4),
     "a test deleted with the rule that it held": (
         {"src/kit/shop.py": BROKEN, "tests/test_shop.py": TESTS.replace("def test_shipping", "def no_shipping")}, {},
         lambda r: r["exit"] == 1 and set(rows(r["facts"])) == {"test_shipping"}),
@@ -333,17 +470,17 @@ CASES = {
         and rows(r["facts"], "after_tests")["tests/test_absent.py"]["failed_before"]),
     "a project that turns warnings into errors": (
         {"src/kit/shop.py": HARMLESS}, {"first": {"pyproject.toml": "[tool.pytest.ini_options]\nfilterwarnings = [\"error\"]\n"}},
-        lambda r: one_not_asked(r) and r["facts"]["after_tests"]["passed"] == 3),
+        lambda r: all_well(r) and r["facts"]["after_tests"]["passed"] == 3),
     "a test that fails one time in two": (
         {"src/kit/shop.py": SHOP.replace("    return name", "    import os\n    seen = os.environ['CHECK_SEEN']\n    if 'mixed' in __file__ and not os.path.exists(seen):\n"
                                          "        open(seen, 'w').close()\n        return ''\n    return name")}, {},
         lambda r: r["exit"] == 3 and rows(r["facts"])["test_label"]["state"] == "unsteady"),
     "a branch that went on since the work began": (
         {"src/kit/shop.py": HARMLESS}, {"main_goes_on": {"tests/test_more.py": "def test_more():\n    assert 1 == 2\n"}},
-        lambda r: one_not_asked(r) and r["facts"]["files"] == ["src/kit/shop.py"]),
+        lambda r: all_well(r) and r["facts"]["files"] == ["src/kit/shop.py"]),
     "a file that git ignores and the program loads": (
         {"src/kit/shop.py": "from kit.version import V\n\n\n" + SHOP}, {"ignored": {"kit/version.py": "", "src/kit/version.py": "V = 1\n"}, "first": {".gitignore": "version.py\n", "src/kit/shop.py": "from kit.version import V\n" + SHOP}},
-        lambda r: one_not_asked(r) and r["facts"]["notes"][0].startswith("git ignores 2 file(s)")),
+        lambda r: all_well(r) and r["facts"]["notes"][0].startswith("git ignores 2 file(s)")),
     "nothing changed": ({}, {}, lambda r: r["exit"] == 3 and r["decide"][0] == "no file changed since main: is it the right point to compare with?"),
 }
 
@@ -435,6 +572,28 @@ def room():
         shutil.rmtree(base, ignore_errors=True)
 
 
+def held():
+    """the tests that a person keeps outside the project: how many pass, and never which"""
+    base = tempfile.mkdtemp(prefix="check-held-")
+    try:
+        old, new, apart = (os.path.join(base, n) for n in ("old", "new", "apart"))
+        write(old, PROJECT)
+        write(new, {**PROJECT, "src/kit/shop.py": SHOP.replace("(100 - off)", "(100 - (off if off in (0, 20) else 0))")})
+        write(apart, {"test_secret_name.py": "from kit.shop import total\n\n\ndef test_hidden_half():\n    assert total([100], 50) == 50\n\n\n"
+                                             "def test_hidden_none():\n    assert total([100]) == 100\n"})
+        env = dict(os.environ, PYTHONPATH=HERE, PYTHONUTF8="1", TESTOOR_PYTHON=sys.executable)
+
+        def done(folder, *more):
+            return subprocess.run([testoor(), "done", "--from", old, "--held", folder, *more], cwd=new, env=env, capture_output=True, text=True, encoding="utf-8")
+        with ThreadPoolExecutor(3) as pool:
+            page, record, inside = pool.map(lambda x: done(*x), ((apart,), (apart, "--json"), (os.path.join(new, "tests"),)))
+        check("the tests kept apart are counted", page.returncode == 1 and "1 of the 2 tests kept apart does not pass" in page.stdout)
+        check("and their names are said nowhere", not any(w in x.stdout + x.stderr for x in (page, record) for w in ("secret_name", "hidden_half", "hidden_none")))
+        check("a folder of the project cannot be kept apart", inside.returncode == 2 and "outside the project" in inside.stderr)
+    finally:
+        shutil.rmtree(base, ignore_errors=True)
+
+
 def refusals():
     """what the command says when it cannot work, and a folder in the place of a commit"""
     base = tempfile.mkdtemp(prefix="check-done-")
@@ -465,7 +624,7 @@ def refusals():
 def main():
     room()
     with ThreadPoolExecutor(min(12, max(2, os.cpu_count() or 4))) as pool:
-        others = pool.submit(refusals)
+        others, apart = pool.submit(refusals), pool.submit(held)
         for name, r, untouched in pool.map(case, CASES.items()):
             try:
                 ok = r["code"] == r["exit"] and bool(CASES[name][2](r))
@@ -477,6 +636,7 @@ def main():
             if not untouched:
                 check("%s: the project is as it was" % name, False)
         others.result()
+        apart.result()
     check("no project was touched by the command", not any("as it was" in f for f in failed))
     print("check_done: %d of %d" % (len(checked), len(checked) + len(failed)))
     return 1 if failed else 0

@@ -1,0 +1,51 @@
+{
+ "testoor": "facts",
+ "protocol": 3,
+ "kind": "python",
+ "by": "by hand",
+ "from": {
+  "name": "main",
+  "id": "4f1c2ab"
+ },
+ "changed": 2,
+ "before_tests": {
+  "total": 4,
+  "rows": []
+ },
+ "after_tests": {
+  "total": 5,
+  "passed": 5,
+  "rows": []
+ },
+ "new_tests": {
+  "total": 1,
+  "silent": []
+ },
+ "answers": {
+  "questions": 60,
+  "rows": [
+   {
+    "function": "checkout",
+    "changed": 7,
+    "asked_by": [],
+    "follows": [
+     "total"
+    ],
+    "examples": [
+     {
+      "call": "checkout([1])",
+      "before": "1",
+      "after": "2"
+     }
+    ]
+   },
+   {
+    "function": "total",
+    "changed": 12,
+    "asked_by": [],
+    "examples": []
+   }
+  ]
+ },
+ "changes": {}
+}

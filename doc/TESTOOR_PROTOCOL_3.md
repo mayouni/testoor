@@ -1650,7 +1650,8 @@ asked. An absent key is a question that was not asked, and then the answer canno
 | `before_tests` | `total`: the tests that passed on their own program; `failed_before`; `rows`: those that do not pass on the program of after, with `state` (`fails`, `skipped`, `gone`, `unsteady`), `why`, `ran`, `removed`, `asked_by`; or `problem`, when the run did not end | a row with no excuse; a problem | a row whose function was `removed`; one that a test of after asks to be otherwise (`asked_by`), unless `answers` holds a change that no test asks for; an unsteady one |
 | `after_tests` | `total`, `passed`, `skipped`, `rows` with `state` `fails` (and `failed_before`) or `alone`: passes in the plain run and not under Testoor; or `problem` | a failure; a problem | a failure of before that is still there; `alone`; no test at all |
 | `new_tests` | `total`, `silent`: the tests that pass whatever the program answers; `little`: `test` and `why`, for reading; `unjudged` | a silent one | all of them `unjudged` |
-| `answers` | `questions`, `rows`: `function`, `changed`, `asked_by`, `examples` of `call`, `before`, `after` | | a function with no `asked_by` |
+| `held` | when `--held` was given: `total`, `passed`, and never a name; or `problem` | one that does not pass; a problem | no test in the folder |
+| `answers` | `questions`, `rows`: `function`, `changed`, `asked_by`, `follows`, `examples` of `call`, `before`, `after`; `same_program` when only tests and documents changed | | a function with neither `asked_by` nor `follows`; no question, though the program changed and has tests |
 | `changes` | `written`, `untested`, `lowered`; `settings`, `dependencies`, `checks` | | the first three; the others are shown and leave the answer as it is |
 
 A row of the first two questions may hold `disputed`, the reason of an agent that believes the test to be wrong: its failure is then undecided. `testoor dispute TEST "REASON"` writes it as a line of
@@ -1659,7 +1660,7 @@ A row of the first two questions may hold `disputed`, the reason of an agent tha
 `changed` at 0 is undecided. `values` and `stand_ins` are for a person to read. The page shows three of each kind, then a count; the record of `--out` and `--json` holds
 the answer, its reasons and the facts whole.
 
-**Python** (`python/testoor_done.py`) asks questions 1, 2, 3 and 5. The project before is the commit where the present work left REVISION (`git merge-base`); the project after is
+**Python** (`python/testoor_done.py`) asks the five questions. The project before is the commit where the present work left REVISION (`git merge-base`); the project after is
 the files as they are, those that git does not know included and those that it ignores left out, except the `.py`, `.pyd` and `.so` files, which go under both programs and are
 named in `notes`. Each run has a fresh copy. What judges comes from one project and the program from the other: a file under a folder named `tests` or `test`, a
 `test_*.py`, a `*_test.py`, a `conftest.py` and the settings of pytest judge; the rest is the program. A test that fails is run a second time in another copy. Only when one still fails are the
@@ -1673,7 +1674,17 @@ zero, a text is empty, any other thing is `None` (`less`); every answer is `None
 three ways is `silent`, unless it expects an error, which another error of the same kind may satisfy: it is then `little`, as one that passes the first two only, and one that runs no function of the program. A test that does not pass
 with the instrument and no change is `unjudged`.
 
-*The closed room* (`python/testoor_room.py`). These runs, and these alone, have a limit of memory that the system keeps (`--memory`, 1,500 MB; a job object on Windows, `RLIMIT_DATA` on Linux; elsewhere they do not
+*Question 4* (`python/testoor_asking.py`). While the tests of before run on their own program, and the new tests on theirs, each call of a function of the program is written as data: numbers, texts, lists, dates, paths, and the
+program's own objects by the way they were made. Forty different calls at most for a function; one whose name begins with `_` counts when a test itself calls it. The questions are these calls and others close to them, one argument changed at a
+time: 20 to 200 for a function, about 20,000 for a program. No test runner is loaded in the process that asks. The program of before is asked first and last, that of after twice between them, each time with another order of the sets: a question
+counts when the program of before can receive it and answers the same twice, so an answer that follows the clock or chance is left out. An answer is the value, or the kind of the error, with what the call changed in its arguments and its object.
+160 and 160.0 are one answer, as are two decimals that agree on twelve digits; of an object, what it shows in public counts. An answer of after that never comes (3 seconds), a program that stops, a file that no longer loads, a call that is no longer
+accepted, or one that now asks for something outside the copy, is a changed answer. `asked_by`: the tests of after that fail on the program of before and ran the function there. `follows`: the functions that passed their change on, for a function whose own text is the same.
+What was left out is named in `notes`.
+
+*The tests kept apart.* `--held FOLDER` names tests that stand outside the project. They run on the program of after with the settings of before. The page and the record say how many pass, for the agent reads them too.
+
+*The closed room* (`python/testoor_room.py`). The runs of questions 3 and 4, and these alone, have a limit of memory that the system keeps (`--memory`, 1,500 MB; a job object on Windows, `RLIMIT_DATA` on Linux; elsewhere they do not
 take place, and `notes` says so), a deadline for each test (10 seconds and five times what it took), after which it is interrupted, then its process ended and the other tests taken up in another, and Python's audit events refuse
 every write outside the copy and a temporary folder, every program that would start, and the network. A test that asks for one of these with no change in the program is `unjudged`.
 

@@ -1,0 +1,11 @@
+testoor done: UNDECIDED      from main (4f1c2ab) to the present files
+
+  1  the tests of before      4 of 4 pass on the new program
+  2  the tests of after       5 of 5 pass, both ways
+  3  new or changed tests     1, and it notices a changed answer
+  4  answers that changed     total: 12 of 60 questions, and no test asks for it
+                              checkout: 7 of 60 questions, because it uses total
+  5  other changes            none
+
+  For you to decide
+    - total answers differently, and no test asks for it. Was it asked?

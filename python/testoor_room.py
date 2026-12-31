@@ -78,7 +78,7 @@ class Room:
 
     def __init__(self, folders):
         self.folders = tuple(os.path.normcase(os.path.realpath(f)) for f in folders)
-        self.refused = 0
+        self.refused, self.last = 0, ""
         self.asking = threading.local()
 
     def close(self):
@@ -111,6 +111,7 @@ class Room:
             self.asking.now = False
         if not allowed:
             self.refused += 1
+            self.last = "%s %r" % (event, args[:2])
             raise Closed("testoor's closed room refuses %s %r" % (event, args[:2]))
 
     def allows(self, event, args):
