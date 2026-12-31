@@ -85,6 +85,7 @@ harness only. A run here is built from `protocol2/judge/` cases.
 |---|---|---|---|
 | `protocol3/judge/<case>/` | one tour that printed property lines (V2) | the inputs of `protocol2/judge/` | `expected.json`, `expected.txt` |
 | `protocol3/logbook/<case>/` | one run, built from `protocol3/judge/` cases when its first case is there, else from `protocol2/judge/` | `run.json`, with `"ladder": true` or not, and a `graph` object or none | `expected.json`, `expected.txt`, `expected.exit` |
+| `protocol3/done/<case>/` | one change, judged by `testoor done` (6.34) | `facts.json` | `expected.txt`, the page, and `expected.exit`, both written by hand before the module |
 | `protocol3/domains/cases.jsonl` | the inputs of a domain, the simpler ones of an input that fails, and the texts that are no domain (protocol 3, 4.1 to 4.3), one case a line | `request` | `answer`, the text that the core gives, or null when it refuses; the Python and the Rust sides are held to it too |
 
 | case | what it pins down |

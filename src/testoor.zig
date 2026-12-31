@@ -36,10 +36,12 @@ pub const varies = @import("testoor_varies.zig");
 pub const golden = @import("testoor_golden.zig");
 pub const gate = @import("testoor_gate.zig");
 pub const ran = @import("testoor_ran.zig");
+pub const done = @import("testoor_done.zig");
 
 test {
     _ = mutant;
     _ = ran;
+    _ = done;
     _ = excursion;
     _ = perception;
     _ = inherit;

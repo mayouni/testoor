@@ -1,0 +1,14 @@
+testoor done: REFUSED      from main (4f1c2ab) to the present files
+
+  1  the tests of before      4 of 4 pass on the new program
+  2  the tests of after       4 of 5 pass, 1 skipped, and the two ways disagree
+  3  new or changed tests     2, and 1 of them notices nothing
+  4  answers that changed     none of 40 questions
+  5  other changes            none
+
+  Refused
+    - t.py::test_b passes whatever the program answers
+
+  For you to decide
+    - t.py::test_a passes in the plain run, and not under Testoor: KeyError: 'x'
+    - t.py::test_old failed already before the change, and still fails: assert 1 == 2

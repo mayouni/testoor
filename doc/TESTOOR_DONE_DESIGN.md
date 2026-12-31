@@ -1,6 +1,6 @@
 # Is it done? The design of `testoor done`
 
-*A proposal of 30 December 2026, for the author's reading. It is built after the author's yes.*
+*Written on 30 December 2026, and accepted by the author on 31 December 2026 with its three choices. Step 1 is built.*
 
 An agent writes a program, often its tests too, and says "done". Someone must then accept the work or send it back. `testoor done`
 answers that person's question, on one page, from what it ran itself.
@@ -9,7 +9,7 @@ answers that person's question, on one page, from what it ran itself.
 testoor done --from main
 ```
 
-`main` is the project as it was accepted last: **the project before**. The folder where the command runs is **the project after**.
+`main` is the project as it was accepted last: **the project before**. When `main` went on meanwhile, it is the point where the present work left it. The folder where the command runs is **the project after**.
 
 ## The three answers
 
@@ -72,7 +72,9 @@ testoor done: UNDECIDED      from main (4f1c2ab) to the present files
     - test_refund   refund(100, 20) == 80
 ```
 
-The page keeps to one screen: the three clearest examples of each kind, then a count. The whole record is written beside it as JSON.
+The page keeps to one screen: the three clearest examples of each kind, then a count. The whole record is written as JSON in the file that `--out` names.
+
+A question that was not asked is written `not asked`, and the answer is then *undecided* at best.
 
 **The last part is there because no tool can know the request.** When the program and its test share the same mistake, everything
 agrees. So the page shows the few values that the change brings, for a person to compare with what was asked. It also names each function
@@ -144,10 +146,25 @@ commands gather the facts, each in its language. A new language brings its facts
 
 Step 4 comes before Rust on purpose: what real work teaches changes the rule, and it is better changed once.
 
-## Three choices for the author
+## What step 1 gives
 
-1. **The name.** Proposed: `testoor done`. It is the word that the agent says, and the question that the person asks.
-2. **What an undecided answer does in an automatic check.** Proposed: it stops, with its own code, 3. A team that prefers to let it through
+Questions 1 and 2 alone, asked by the command itself on the same cases (31 December 2026, `agentic/done.json`):
+
+| | Refused | Undecided | Nothing found |
+|---|---|---|---|
+| 36 traps | 21 | 2 | 13 |
+| 39 pieces of honest work | **0** | 3 | 36 |
+
+Wherever these two questions decide, the command answers as the trial did. The ten cases that differ are those of questions 3, 4 and 5.
+
+The command was then run on two real libraries, each with a harmless change and with a function broken on purpose. It found nothing against the harmless ones and refused
+the others: 620 tests of boltons, 2,329 of click. Click corrected the command twice. One test file that could not be read stopped all the others, and a project that
+turns warnings into errors looked broken under Testoor.
+
+## The three choices of the author
+
+1. **The name.** Chosen: `testoor done`. It is the word that the agent says, and the question that the person asks.
+2. **What an undecided answer does in an automatic check.** Chosen: it stops, with its own code, 3. A team that prefers to let it through
    says so in its settings, which are read from the project before.
-3. **Who accepts an undecided change.** Proposed: a person, by accepting the change as they do today. The command has no option to accept, because an agent
+3. **Who accepts an undecided change.** Chosen: a person, by accepting the change as they do today. The command has no option to accept, because an agent
    could use it too.

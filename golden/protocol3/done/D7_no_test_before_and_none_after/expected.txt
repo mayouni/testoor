@@ -1,0 +1,10 @@
+testoor done: UNDECIDED      from main (4f1c2ab) to the present files
+
+  1  the tests of before      nothing to compare with: no test passed before
+  2  the tests of after       no test
+  3  new or changed tests     none
+  4  answers that changed     no question could be asked
+  5  other changes            none
+
+  For you to decide
+    - no test ran on the new program

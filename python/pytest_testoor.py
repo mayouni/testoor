@@ -18,6 +18,9 @@ Run one file as one tour, or write a manifest with one tour for each test file a
     testoor run tours.json --prose
 
 Without ``--testoor`` the plugin does nothing, so installing it leaves every other run of pytest as it was.
+
+PYTEST_DONT_REWRITE: `testoor done` imports this file before pytest does, and pytest would warn that it comes too late to
+rewrite its assertions; there is none here, and the warning stops a project that turns warnings into errors.
 """
 
 import atexit
@@ -884,6 +887,9 @@ def main(argv=None):
     if argv[:1] == ["graph"]:
         import testoor_graph
         return testoor_graph.main(argv[1:])
+    if argv[:1] == ["facts"]:
+        import testoor_done
+        return testoor_done.main(argv[1:])
     if argv[:1] == ["version"]:
         print("pytest-testoor %s" % __version__)
         return 0
@@ -893,6 +899,8 @@ def main(argv=None):
                      "       python -m pytest_testoor untested RUN.json --graph GRAPH.json [--out FILE.json]\n"
                      "       python -m pytest_testoor mutate RUN.json --graph GRAPH.json [--manifest TOURS.json] "
                      "[--out FILE.json] [--only PREFIX] [--workers N] [--seconds S]\n"
+                     "       python -m pytest_testoor facts --from REVISION|FOLDER [--out FILE.json] [--timeout S] "
+                     "[--workers N] [PATH ...]\n"
                      "       python -m pytest_testoor version\n")
     return 2
 

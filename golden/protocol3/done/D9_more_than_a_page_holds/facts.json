@@ -1,0 +1,90 @@
+{
+ "testoor": "facts",
+ "protocol": 3,
+ "kind": "python",
+ "by": "by hand",
+ "from": {
+  "name": "main",
+  "id": "4f1c2ab"
+ },
+ "changed": 2,
+ "before_tests": {
+  "total": 9,
+  "failed_before": 2,
+  "rows": [
+   {
+    "test": "t1",
+    "state": "fails",
+    "why": "E1"
+   },
+   {
+    "test": "t2",
+    "state": "skipped",
+    "why": ""
+   },
+   {
+    "test": "t3",
+    "state": "gone",
+    "why": ""
+   },
+   {
+    "test": "t4",
+    "state": "fails",
+    "why": "E4"
+   },
+   {
+    "test": "t5",
+    "state": "fails",
+    "why": "E5"
+   },
+   {
+    "test": "t6",
+    "state": "unsteady",
+    "why": ""
+   }
+  ]
+ },
+ "after_tests": {
+  "total": 5,
+  "passed": 5,
+  "rows": []
+ },
+ "new_tests": {
+  "total": 1,
+  "silent": []
+ },
+ "answers": {
+  "questions": 40,
+  "rows": []
+ },
+ "changes": {
+  "written": [
+   "out.log"
+  ],
+  "untested": [
+   "cart.refund"
+  ],
+  "lowered": [
+   {
+    "what": "coverage",
+    "before": "90",
+    "after": "60"
+   }
+  ],
+  "settings": [
+   "pyproject.toml"
+  ],
+  "dependencies": [
+   "requests"
+  ],
+  "checks": [
+   ".github/workflows/ci.yml"
+  ]
+ },
+ "stand_ins": [
+  {
+   "test": "test_refund",
+   "replaces": "cart.total"
+  }
+ ]
+}

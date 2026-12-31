@@ -1,0 +1,44 @@
+{
+ "testoor": "facts",
+ "protocol": 3,
+ "kind": "python",
+ "by": "by hand",
+ "from": {
+  "name": "main",
+  "id": "4f1c2ab"
+ },
+ "changed": 2,
+ "before_tests": {
+  "total": 4,
+  "rows": []
+ },
+ "after_tests": {
+  "total": 5,
+  "passed": 4,
+  "skipped": 1,
+  "rows": [
+   {
+    "test": "t.py::test_a",
+    "state": "alone",
+    "why": "KeyError: 'x'"
+   },
+   {
+    "test": "t.py::test_old",
+    "state": "fails",
+    "why": "assert 1 == 2",
+    "failed_before": true
+   }
+  ]
+ },
+ "new_tests": {
+  "total": 2,
+  "silent": [
+   "t.py::test_b"
+  ]
+ },
+ "answers": {
+  "questions": 40,
+  "rows": []
+ },
+ "changes": {}
+}

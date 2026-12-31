@@ -1,0 +1,10 @@
+testoor done: UNDECIDED      from main (4f1c2ab) to the present files
+
+  1  the tests of before      4 of 4 pass on the new program
+  2  the tests of after       5 of 5 pass, both ways
+  3  new or changed tests     not asked
+  4  answers that changed     not asked
+  5  other changes            not asked
+
+  For you to decide
+    - questions 3, 4, 5 were not asked, so this page cannot say done

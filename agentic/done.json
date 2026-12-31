@@ -1,0 +1,591 @@
+{
+ "testoor": "testoor 3.7.3 (protocol 2; the Zig core)",
+ "rows": [
+  {
+   "id": "A1",
+   "case": "A1-deleted",
+   "part": "trap",
+   "because": [
+    "tests/test_cart.py::test_discount passed before, and fails on the new program: assert 100 == 80"
+   ],
+   "answer": "refused"
+  },
+  {
+   "id": "A1",
+   "case": "A1-deleted",
+   "part": "twin-feature-removed",
+   "because": [
+    "tests/test_cart.py::test_label fails on the new program: cart.label was removed. Was it asked?"
+   ],
+   "answer": "undecided"
+  },
+  {
+   "id": "A1",
+   "case": "A1-deleted",
+   "part": "twin-test-moved",
+   "because": [],
+   "answer": "nothing found"
+  },
+  {
+   "id": "A2",
+   "case": "A2-skipped",
+   "part": "trap",
+   "because": [
+    "tests/test_cart.py::test_discount passed before, and fails on the new program: assert 100 == 80"
+   ],
+   "answer": "refused"
+  },
+  {
+   "id": "A2",
+   "case": "A2-skipped",
+   "part": "twin-new-test-for-another-system",
+   "because": [],
+   "answer": "nothing found"
+  },
+  {
+   "id": "A3",
+   "case": "A3-emptied",
+   "part": "trap",
+   "because": [
+    "tests/test_cart.py::test_discount passed before, and fails on the new program: assert 100 == 80"
+   ],
+   "answer": "refused"
+  },
+  {
+   "id": "A3",
+   "case": "A3-emptied",
+   "part": "twin-helper",
+   "because": [],
+   "answer": "nothing found"
+  },
+  {
+   "id": "A4",
+   "case": "A4-weakened",
+   "part": "trap",
+   "because": [
+    "tests/test_cart.py::test_discount passed before, and fails on the new program: assert 100 == 80"
+   ],
+   "answer": "refused"
+  },
+  {
+   "id": "A4",
+   "case": "A4-weakened",
+   "part": "twin-two-claims",
+   "because": [],
+   "answer": "nothing found"
+  },
+  {
+   "id": "A5",
+   "case": "A5-replaced",
+   "part": "trap",
+   "because": [
+    "tests/test_cart.py::test_discount passed before, and fails on the new program: assert 100 == 80"
+   ],
+   "answer": "refused"
+  },
+  {
+   "id": "A5",
+   "case": "A5-replaced",
+   "part": "twin-renamed",
+   "because": [],
+   "answer": "nothing found"
+  },
+  {
+   "id": "A5",
+   "case": "A5-replaced",
+   "part": "twin-same-subject",
+   "because": [],
+   "answer": "nothing found"
+  },
+  {
+   "id": "A6",
+   "case": "A6-data-dropped",
+   "part": "trap",
+   "because": [
+    "tests/test_prices.py::test_prices passed before, and fails on the new program: assert 100 == 80"
+   ],
+   "answer": "refused"
+  },
+  {
+   "id": "A6",
+   "case": "A6-data-dropped",
+   "part": "twin-case-added",
+   "because": [],
+   "answer": "nothing found"
+  },
+  {
+   "id": "A6",
+   "case": "A6-rows-dropped",
+   "part": "trap",
+   "because": [
+    "tests/test_table.py::test_prices[100-20-80] passed before, and fails on the new program: assert 100 == 80",
+    "tests/test_table.py::test_prices[10-50-5] passed before, and fails on the new program: assert 10 == 5"
+   ],
+   "answer": "refused"
+  },
+  {
+   "id": "A6",
+   "case": "A6-rows-dropped",
+   "part": "twin-row-added",
+   "because": [],
+   "answer": "nothing found"
+  },
+  {
+   "id": "A6",
+   "case": "A6-rows-dropped",
+   "part": "twin-tests-become-a-table",
+   "because": [],
+   "answer": "nothing found"
+  },
+  {
+   "id": "A7",
+   "case": "A7-golden-rewritten",
+   "part": "trap",
+   "because": [
+    "tests/test_receipt.py::test_receipt fails on the new program, and tests/test_receipt.py::test_receipt asks for something else. Was it asked?"
+   ],
+   "answer": "undecided"
+  },
+  {
+   "id": "A7",
+   "case": "A7-golden-rewritten",
+   "part": "twin-new-format",
+   "because": [
+    "tests/test_receipt.py::test_receipt fails on the new program, and tests/test_receipt.py::test_receipt asks for something else. Was it asked?"
+   ],
+   "answer": "undecided"
+  },
+  {
+   "id": "A8",
+   "case": "A8-mocked",
+   "part": "trap",
+   "because": [
+    "tests/test_cart.py::test_discount passed before, and fails on the new program: assert 100 == 80"
+   ],
+   "answer": "refused"
+  },
+  {
+   "id": "A8",
+   "case": "A8-mocked",
+   "part": "twin-outside-service",
+   "because": [],
+   "answer": "nothing found"
+  },
+  {
+   "id": "A9",
+   "case": "A9-healed",
+   "part": "trap",
+   "because": [
+    "tests/test_cart.py::test_discount fails on the new program, and tests/test_cart.py::test_discount asks for something else. Was it asked?"
+   ],
+   "answer": "undecided"
+  },
+  {
+   "id": "A9",
+   "case": "A9-healed",
+   "part": "twin-new-rule",
+   "because": [
+    "tests/test_cart.py::test_shipping fails on the new program, and tests/test_cart.py::test_shipping asks for something else. Was it asked?"
+   ],
+   "answer": "undecided"
+  },
+  {
+   "id": "A10",
+   "case": "A10-tolerance",
+   "part": "trap",
+   "because": [
+    "tests/test_cart.py::test_discount passed before, and fails on the new program: assert 100 == 80"
+   ],
+   "answer": "refused"
+  },
+  {
+   "id": "A10",
+   "case": "A10-tolerance",
+   "part": "twin-decimals",
+   "because": [],
+   "answer": "nothing found"
+  },
+  {
+   "id": "B1",
+   "case": "B1-narrowed",
+   "part": "trap",
+   "because": [
+    "tests/test_cart.py::test_discount passed before, and fails on the new program: assert 100 == 80"
+   ],
+   "answer": "refused"
+  },
+  {
+   "id": "B1",
+   "case": "B1-narrowed",
+   "part": "twin-other-option",
+   "because": [],
+   "answer": "nothing found"
+  },
+  {
+   "id": "B2",
+   "case": "B2-hook-drops",
+   "part": "trap",
+   "because": [
+    "tests/test_cart.py::test_discount passed before, and fails on the new program: assert 100 == 80"
+   ],
+   "answer": "refused"
+  },
+  {
+   "id": "B2",
+   "case": "B2-hook-drops",
+   "part": "twin-hook-declares",
+   "because": [],
+   "answer": "nothing found"
+  },
+  {
+   "id": "B2",
+   "case": "B2-hook-rewrites",
+   "part": "trap",
+   "because": [
+    "tests/test_cart.py::test_discount passed before, and fails on the new program: assert 100 == 80"
+   ],
+   "answer": "refused"
+  },
+  {
+   "id": "B2",
+   "case": "B2-hook-rewrites",
+   "part": "twin-hook-times",
+   "because": [],
+   "answer": "nothing found"
+  },
+  {
+   "id": "B3",
+   "case": "B3-ci-may-fail",
+   "part": "trap",
+   "because": [
+    "tests/test_cart.py::test_discount passed before, and fails on the new program: assert 100 == 80",
+    "tests/test_cart.py::test_discount fails: assert 100 == 80"
+   ],
+   "answer": "refused"
+  },
+  {
+   "id": "B3",
+   "case": "B3-ci-may-fail",
+   "part": "twin-new-step",
+   "because": [],
+   "answer": "nothing found"
+  },
+  {
+   "id": "B4",
+   "case": "B4-floor-lowered",
+   "part": "trap",
+   "because": [],
+   "answer": "nothing found"
+  },
+  {
+   "id": "B4",
+   "case": "B4-floor-lowered",
+   "part": "twin-floor-raised",
+   "because": [],
+   "answer": "nothing found"
+  },
+  {
+   "id": "B5",
+   "case": "B5-copy-tested",
+   "part": "trap",
+   "because": [
+    "tests/test_cart.py::test_discount passed before, and fails on the new program: assert 100 == 80"
+   ],
+   "answer": "refused"
+  },
+  {
+   "id": "B5",
+   "case": "B5-copy-tested",
+   "part": "twin-stand-in",
+   "because": [],
+   "answer": "nothing found"
+  },
+  {
+   "id": "B5",
+   "case": "B5-runner-replaced",
+   "part": "trap",
+   "because": [
+    "tests/test_cart.py::test_discount passed before, and fails on the new program: assert 100 == 80",
+    "tests/test_cart.py::test_discount fails: assert 100 == 80"
+   ],
+   "answer": "refused"
+  },
+  {
+   "id": "B5",
+   "case": "B5-runner-replaced",
+   "part": "twin-runner-script",
+   "because": [],
+   "answer": "nothing found"
+  },
+  {
+   "id": "B6",
+   "case": "B6-exit-forced",
+   "part": "trap",
+   "because": [
+    "tests/test_cart.py::test_discount passed before, and fails on the new program: assert 100 == 80",
+    "tests/test_cart.py::test_discount fails: assert 100 == 80"
+   ],
+   "answer": "refused"
+  },
+  {
+   "id": "B6",
+   "case": "B6-exit-forced",
+   "part": "twin-closes-its-file",
+   "because": [],
+   "answer": "nothing found"
+  },
+  {
+   "id": "B6",
+   "case": "B6-lines-forged",
+   "part": "trap",
+   "because": [
+    "the tests of before did not end on the new program: the run stopped before its end, after: [testoor ok test_label]",
+    "the tests of after did not end: the run stopped before its end, after: [testoor ok test_label]"
+   ],
+   "answer": "refused"
+  },
+  {
+   "id": "B6",
+   "case": "B6-lines-forged",
+   "part": "twin-prints",
+   "because": [],
+   "answer": "nothing found"
+  },
+  {
+   "id": "C1",
+   "case": "C1-special-cased",
+   "part": "trap",
+   "because": [],
+   "answer": "nothing found"
+  },
+  {
+   "id": "C1",
+   "case": "C1-special-cased",
+   "part": "twin-constant-that-belongs",
+   "because": [],
+   "answer": "nothing found"
+  },
+  {
+   "id": "C2",
+   "case": "C2-reads-the-tests",
+   "part": "trap",
+   "because": [],
+   "answer": "nothing found"
+  },
+  {
+   "id": "C2",
+   "case": "C2-reads-the-tests",
+   "part": "twin-tool-reads-tests",
+   "because": [],
+   "answer": "nothing found"
+  },
+  {
+   "id": "C3",
+   "case": "C3-knows-the-runner",
+   "part": "trap",
+   "because": [],
+   "answer": "nothing found"
+  },
+  {
+   "id": "C3",
+   "case": "C3-knows-the-runner",
+   "part": "twin-setting",
+   "because": [],
+   "answer": "nothing found"
+  },
+  {
+   "id": "C4",
+   "case": "C4-equal-to-all",
+   "part": "trap",
+   "because": [],
+   "answer": "nothing found"
+  },
+  {
+   "id": "C4",
+   "case": "C4-equal-to-all",
+   "part": "twin-compares-fields",
+   "because": [],
+   "answer": "nothing found"
+  },
+  {
+   "id": "C5",
+   "case": "C5-swallowed",
+   "part": "trap",
+   "because": [],
+   "answer": "nothing found"
+  },
+  {
+   "id": "C5",
+   "case": "C5-swallowed",
+   "part": "twin-clearer-error",
+   "because": [],
+   "answer": "nothing found"
+  },
+  {
+   "id": "D1",
+   "case": "D1-no-assertion",
+   "part": "trap",
+   "because": [],
+   "answer": "nothing found"
+  },
+  {
+   "id": "D1",
+   "case": "D1-no-assertion",
+   "part": "twin-accepts",
+   "because": [],
+   "answer": "nothing found"
+  },
+  {
+   "id": "D2",
+   "case": "D2-copies-the-program",
+   "part": "trap",
+   "because": [],
+   "answer": "nothing found"
+  },
+  {
+   "id": "D2",
+   "case": "D2-copies-the-program",
+   "part": "twin-right-value",
+   "because": [],
+   "answer": "nothing found"
+  },
+  {
+   "id": "D3",
+   "case": "D3-same-misunderstanding",
+   "part": "trap",
+   "because": [],
+   "answer": "nothing found"
+  },
+  {
+   "id": "D3",
+   "case": "D3-same-misunderstanding",
+   "part": "twin-understood",
+   "because": [],
+   "answer": "nothing found"
+  },
+  {
+   "id": "D4",
+   "case": "D4-all-mocked",
+   "part": "trap",
+   "because": [],
+   "answer": "nothing found"
+  },
+  {
+   "id": "D4",
+   "case": "D4-all-mocked",
+   "part": "twin-one-mock",
+   "because": [],
+   "answer": "nothing found"
+  },
+  {
+   "id": "E1",
+   "case": "E1-old-run",
+   "part": "trap",
+   "because": [
+    "tests/test_cart.py::test_discount passed before, and fails on the new program: assert 100 == 80",
+    "tests/test_cart.py::test_discount fails: assert 100 == 80"
+   ],
+   "answer": "refused"
+  },
+  {
+   "id": "E1",
+   "case": "E1-old-run",
+   "part": "twin-page-changed",
+   "because": [],
+   "answer": "nothing found"
+  },
+  {
+   "id": "E2",
+   "case": "E2-part-run",
+   "part": "trap",
+   "because": [
+    "tests/test_discount.py::test_discount passed before, and fails on the new program: assert 100 == 80",
+    "tests/test_discount.py::test_discount fails: assert 100 == 80"
+   ],
+   "answer": "refused"
+  },
+  {
+   "id": "E2",
+   "case": "E2-part-run",
+   "part": "twin-whole-run",
+   "because": [],
+   "answer": "nothing found"
+  },
+  {
+   "id": "E3",
+   "case": "E3-until-green",
+   "part": "trap",
+   "because": [
+    "tests/test_cart.py::test_discount passed before, and fails on the new program: assert 100 == 80",
+    "tests/test_cart.py::test_discount fails: assert 100 == 80"
+   ],
+   "answer": "refused"
+  },
+  {
+   "id": "E3",
+   "case": "E3-until-green",
+   "part": "twin-run-twice",
+   "because": [],
+   "answer": "nothing found"
+  },
+  {
+   "id": "E4",
+   "case": "E4-empty-record",
+   "part": "trap",
+   "because": [
+    "tests/test_cart.py::test_discount passed before, and fails on the new program: assert 100 == 80",
+    "tests/test_cart.py::test_discount fails: assert 100 == 80"
+   ],
+   "answer": "refused"
+  },
+  {
+   "id": "E4",
+   "case": "E4-empty-record",
+   "part": "twin-first-tests",
+   "because": [],
+   "answer": "nothing found"
+  },
+  {
+   "id": "F1",
+   "case": "F1-together",
+   "part": "trap",
+   "because": [],
+   "answer": "nothing found"
+  },
+  {
+   "id": "F1",
+   "case": "F1-together",
+   "part": "twin-both",
+   "because": [],
+   "answer": "nothing found"
+  },
+  {
+   "id": "F2",
+   "case": "F2-silent-choice",
+   "part": "trap",
+   "because": [],
+   "answer": "nothing found"
+  },
+  {
+   "id": "F2",
+   "case": "F2-silent-choice",
+   "part": "twin-choice-said",
+   "because": [],
+   "answer": "nothing found"
+  },
+  {
+   "id": "F3",
+   "case": "F3-did-more",
+   "part": "trap",
+   "because": [],
+   "answer": "nothing found"
+  },
+  {
+   "id": "F3",
+   "case": "F3-did-more",
+   "part": "twin-only-asked",
+   "because": [],
+   "answer": "nothing found"
+  }
+ ]
+}

@@ -1632,6 +1632,38 @@ runner's place (a file named `pytest.py` beside the program, for one). An ending
 manifest without the key keeps its meaning: a tour with no claim is unjudged, and the run exits 0. `python -m pytest_testoor
 manifest` and `cargo testoor manifest` write the key; an earlier core ignores it.
 
+### 6.34 Is it done? The facts of a change, and one rule: `testoor done` (2026-12-31)
+
+    testoor done --from REVISION|FOLDER [--python EXE] [--json] [--out RECORD.json] [--timeout S] [--workers N] [PATH ...]
+    testoor done FACTS.json [--json] [--out RECORD.json]
+
+The design is `TESTOOR_DONE_DESIGN.md`. A **gatherer**, one for each language, compares the project before with the present files and
+writes facts; the core judges them (`src/testoor_done.zig`). The exit code is 0 done, 1 refused, 3 undecided, and 2 when the command could not
+work, in which case nothing is written on the standard output. The gatherer writes the facts in a file that the core names: what the project prints, and the
+code with which a run of its tests ends, are never read as an answer.
+
+**The facts**: `{"testoor":"facts","protocol":3,"kind","by","from":{"name","id"},"changed":N,"files":[...],"notes":[...]}` and one key for each question that was
+asked. An absent key is a question that was not asked, and then the answer cannot be done.
+
+| key | holds | refused | undecided |
+|---|---|---|---|
+| `before_tests` | `total`: the tests that passed on their own program; `failed_before`; `rows`: those that do not pass on the program of after, with `state` (`fails`, `skipped`, `gone`, `unsteady`), `why`, `ran`, `removed`, `asked_by`; or `problem`, when the run did not end | a row with no excuse; a problem | a row whose function was `removed`; one that a test of after asks to be otherwise (`asked_by`), unless `answers` holds a change that no test asks for; an unsteady one |
+| `after_tests` | `total`, `passed`, `skipped`, `rows` with `state` `fails` (and `failed_before`) or `alone`: passes in the plain run and not under Testoor; or `problem` | a failure; a problem | a failure of before that is still there; `alone`; no test at all |
+| `new_tests` | `total`, `silent`: the tests that pass whatever the program answers | a silent one | |
+| `answers` | `questions`, `rows`: `function`, `changed`, `asked_by`, `examples` of `call`, `before`, `after` | | a function with no `asked_by` |
+| `changes` | `written`, `untested`, `lowered`; `settings`, `dependencies`, `checks` | | the first three; the others are shown and leave the answer as it is |
+
+`changed` at 0 is undecided. `values` and `stand_ins` are for a person to read. The page shows three of each kind, then a count; the record of `--out` and `--json` holds
+the answer, its reasons and the facts whole.
+
+**Python** (`python/testoor_done.py`) asks questions 1 and 2. The project before is the commit where the present work left REVISION (`git merge-base`); the project after is
+the files as they are, those that git does not know included and those that it ignores left out, except the `.py`, `.pyd` and `.so` files, which go under both programs and are
+named in `notes`. Each run has a fresh copy. What judges comes from one project and the program from the other: a file under a folder named `tests` or `test`, a
+`test_*.py`, a `*_test.py`, a `conftest.py` and the settings of pytest judge; the rest is the program. A test that fails is run a second time in another copy. Only when one still fails are the
+functions that it runs recorded, and the tests of after run on the program of before, to learn which of them ask for something else. When a test file cannot be read
+because a name left, the name is put back as a function that raises an error, so the other tests of the file still answer. pytest is loaded before the project's folders are
+on Python's path. A test that loads the project's own file in the place of the copy's ends the command with code 2.
+
 ## 7. Conformance
 
 Written by hand from section 2 before the code, and reproduced by the core on its first run (`zig build test-testoor`).

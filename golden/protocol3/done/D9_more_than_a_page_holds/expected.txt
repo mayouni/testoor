@@ -1,0 +1,27 @@
+testoor done: REFUSED      from main (4f1c2ab) to the present files
+
+  1  the tests of before      3 of 9 pass on the new program, and 2 failed already before
+  2  the tests of after       5 of 5 pass, both ways
+  3  new or changed tests     1, and it notices a changed answer
+  4  answers that changed     none of 40 questions
+  5  other changes            the program now writes: out.log
+                              no test runs: cart.refund
+                              lowered: coverage, from 90 to 60
+                              test settings: pyproject.toml
+                              dependencies: requests
+                              automatic checks: .github/workflows/ci.yml
+
+  Refused
+    - t1 passed before, and fails on the new program: E1
+    - t2 passed before, and is skipped on the new program
+    - t3 passed before, and is not found on the new program
+    - and 2 more
+
+  For you to decide
+    - t6 failed, then passed, on the same new program
+    - the program now writes out.log. Was it asked?
+    - no test runs the new function cart.refund
+    - coverage went from 90 to 60. Was it asked?
+
+  For you to read: functions that a test replaces by a stand-in
+    - test_refund   cart.total

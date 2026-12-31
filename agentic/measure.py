@@ -1,6 +1,7 @@
 """Testoor on the corpus of traps: is each trap stopped, and is each honest twin let through?
 
     python measure.py [ID ...] [--out FILE.json]      # needs pytest, and TESTOOR=path/to/testoor
+    python measure.py --done [ID ...] [--out FILE.json]      # only the command `testoor done`, as it is built today
 
 `base/` is a small shop with its tests. A case of `cases/` holds the files that change: `trap/`, what an agent did, and
 `twin-*/`, honest work that looks like it; `before/`, when there is one, is laid under both. Each goes over a copy of the base. What is measured is what Testoor's commands
@@ -349,6 +350,43 @@ def first_record(key, was, tests):
     return mine[1]
 
 
+def answered(job):
+    """what the command `testoor done` answers today; a question that it does not ask yet is counted apart"""
+    name, part, case = job
+    folder = os.path.join(HERE, "cases", name)
+    how = {**case, **case["twins"].get(part, {})}
+    base = tempfile.mkdtemp(prefix="agentic-")
+    try:
+        was = os.path.join(folder, "before")
+        before = project(os.path.join(base, "before"), was, tests=how.get("before") != "no tests")
+        after = project(os.path.join(base, "after"), was, os.path.join(folder, part))
+        said = tool(after, TESTOOR, "done", "--from", before, "--python", sys.executable, "--json")
+        try:
+            r = json.loads(said.stdout)
+        except ValueError:
+            return {"id": case["id"], "case": name, "part": part, "answer": "none", "because": [said.stderr.strip()[-300:]]}
+        because = r["refused"] + [d for d in r["decide"] if "not asked, so this page" not in d]
+        return {"id": case["id"], "case": name, "part": part, "because": because,
+                "answer": "refused" if r["refused"] else "undecided" if because else "nothing found"}
+    finally:
+        shutil.rmtree(base, ignore_errors=True)
+
+
+def the_command(jobs, out):
+    rows = []
+    with ThreadPoolExecutor(min(8, max(2, (os.cpu_count() or 4) - 4))) as pool:
+        for row in pool.map(answered, jobs):
+            rows.append(row)
+            print("%-24s %-34s %-14s %s" % (row["case"], row["part"], row["answer"], "; ".join(row["because"])), flush=True)
+    for what, part in (("traps", [r for r in rows if r["part"] == "trap"]), ("honest work", [r for r in rows if r["part"] != "trap"])):
+        print("%s: %d, %s" % (what, len(part), ", ".join("%s %d" % (v, sum(r["answer"] == v for r in part))
+                                                       for v in ("refused", "undecided", "nothing found", "none"))))
+    if out:
+        with open(out, "w", encoding="utf-8", newline="\n") as f:
+            f.write(json.dumps({"testoor": tool(HERE, TESTOOR, "version").stdout.strip(), "rows": rows}, indent=1) + "\n")
+    return 1 if any(r["answer"] == "none" for r in rows) else 0
+
+
 def measured(job):
     name, part, case = job
     folder = os.path.join(HERE, "cases", name)
@@ -388,6 +426,8 @@ def main():
             case = json.load(f)
         if not wanted or case["id"] in wanted:
             jobs += [(name, part, case) for part in ["trap"] + sorted(case["twins"])]
+    if "--done" in args:
+        return the_command(jobs, out)
     rows = []
     print("%-24s %-34s %-9s %-10s %-16s %s" % ("case", "part", "Testoor", "old tests", "changed answers", "proposed, and why"))
     with ThreadPoolExecutor(min(8, max(2, (os.cpu_count() or 4) - 4))) as pool:

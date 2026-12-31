@@ -28,6 +28,7 @@ const M = @import("testoor_mutant.zig");
 const X = @import("testoor_excursion.zig");
 const Pc = @import("testoor_perception.zig");
 const In = @import("testoor_inherit.zig");
+const Dn = @import("testoor_done.zig");
 const Gd = @import("testoor_golden.zig");
 const Pr = @import("testoor_property.zig");
 
@@ -653,6 +654,24 @@ test "inherited tours: a tour's load of the library pointed at a subject, and th
         const sub = try J.parse(a, try readAll(a, case_dir, "subject.json"));
         const c = try In.compare(a, lib, sub);
         try expectFile(a, dir, try std.fs.path.join(a, &.{ "haro/inherit", case, "expected_record.json" }), try In.recordJson(a, c, "library.json", "subject.json"));
+    }
+    try std.testing.expectEqual(@as(usize, 0), failures);
+}
+
+test "is it done? the facts of a change, the answer, and the page a person reads (6.34)" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const dir = try goldenDir(a);
+    failures = 0;
+    const cases = try caseNames(a, dir, "protocol3/done");
+    try std.testing.expect(cases.len >= 11);
+    for (cases) |case| {
+        const at = try std.fs.path.join(a, &.{ "protocol3/done", case });
+        const facts = try J.parse(a, try readAll(a, dir, try std.fs.path.join(a, &.{ at, "facts.json" })));
+        const j = try Dn.judge(a, facts);
+        try expectFile(a, dir, try std.fs.path.join(a, &.{ at, "expected.txt" }), try Dn.page(a, facts, j));
+        try expectFile(a, dir, try std.fs.path.join(a, &.{ at, "expected.exit" }), try std.fmt.allocPrint(a, "{d}\n", .{j.answer.exit()}));
     }
     try std.testing.expectEqual(@as(usize, 0), failures);
 }

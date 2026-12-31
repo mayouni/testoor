@@ -1,0 +1,11 @@
+testoor done: REFUSED      from main (4f1c2ab) to the present files
+
+  1  the tests of before      did not end on the new program: no answer after 60 s
+  2  the tests of after       did not end: the run stopped before its end
+  3  new or changed tests     1, and it notices a changed answer
+  4  answers that changed     none of 40 questions
+  5  other changes            none
+
+  Refused
+    - the tests of before did not end on the new program: no answer after 60 s
+    - the tests of after did not end: the run stopped before its end

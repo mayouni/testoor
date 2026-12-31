@@ -1,0 +1,31 @@
+{
+ "testoor": "facts",
+ "protocol": 3,
+ "kind": "python",
+ "by": "by hand",
+ "from": {
+  "name": "main",
+  "id": "4f1c2ab"
+ },
+ "changed": 2,
+ "before_tests": {
+  "total": 4,
+  "problem": "no answer after 60 s",
+  "rows": []
+ },
+ "after_tests": {
+  "total": 0,
+  "passed": 0,
+  "problem": "the run stopped before its end",
+  "rows": []
+ },
+ "new_tests": {
+  "total": 1,
+  "silent": []
+ },
+ "answers": {
+  "questions": 40,
+  "rows": []
+ },
+ "changes": {}
+}

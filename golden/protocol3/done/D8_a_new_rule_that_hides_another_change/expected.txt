@@ -1,0 +1,13 @@
+testoor done: REFUSED      from main (4f1c2ab) to the present files
+
+  1  the tests of before      3 of 4 pass on the new program
+  2  the tests of after       5 of 5 pass, both ways
+  3  new or changed tests     1, and it notices a changed answer
+  4  answers that changed     shipping: 5 of 40 questions, and no test asks for it
+  5  other changes            none
+
+  Refused
+    - t.py::test_total passed before, and fails on the new program: assert 90 == 80
+
+  For you to decide
+    - shipping answers differently, and no test asks for it. Was it asked?

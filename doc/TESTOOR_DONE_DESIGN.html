@@ -5,12 +5,12 @@ h1{font-size:2.3rem}h2{font-size:1.6rem;margin-top:44px}p,li{text-wrap:pretty}fi
 pre{background:#E4EFEF;padding:16px;border-radius:8px;overflow-x:auto;font:15px/1.5 Consolas,monospace}code{font-family:Consolas,monospace;font-size:.93em}
 .t{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;padding:9px 14px 9px 0}th{color:#0E4E54}tbody tr:nth-child(odd){background:#EDF4F4}th:first-child,td:first-child{padding-left:12px}</style></head><body><main>
 <h1>Is it done? The design of <code>testoor&nbsp;done</code></h1>
-<p><em>A proposal of 30 December 2026, for the author's reading. It is built after the author's&nbsp;yes.</em></p>
+<p><em>Written on 30 December 2026, and accepted by the author on 31 December 2026 with its three choices. Step 1 is&nbsp;built.</em></p>
 <p>An agent writes a program, often its tests too, and says "done". Someone must then accept the work or send it back. <code>testoor done</code>
 answers that person's question, on one page, from what it ran&nbsp;itself.</p>
 <pre><code>testoor done --from main
 </code></pre>
-<p><code>main</code> is the project as it was accepted last: <strong>the project before</strong>. The folder where the command runs is <strong>the project after</strong>.</p>
+<p><code>main</code> is the project as it was accepted last: <strong>the project before</strong>. When <code>main</code> went on meanwhile, it is the point where the present work left it. The folder where the command runs is <strong>the project after</strong>.</p>
 <h2>The three&nbsp;answers</h2>
 <div class="t"><table>
 <thead>
@@ -91,7 +91,8 @@ setting, a dependency, a step of the automatic checks. Question 1 has already sh
   For you to read: values written for the first time in this change
     - test_refund   refund(100, 20) == 80
 </code></pre>
-<p>The page keeps to one screen: the three clearest examples of each kind, then a count. The whole record is written beside it as&nbsp;JSON.</p>
+<p>The page keeps to one screen: the three clearest examples of each kind, then a count. The whole record is written as JSON in the file that <code>--out</code>&nbsp;names.</p>
+<p>A question that was not asked is written <code>not asked</code>, and the answer is then <em>undecided</em> at&nbsp;best.</p>
 <p><strong>The last part is there because no tool can know the request.</strong> When the program and its test share the same mistake, everything
 agrees. So the page shows the few values that the change brings, for a person to compare with what was asked. It also names each function
 of the program that a test replaced by a&nbsp;stand-in.</p>
@@ -197,12 +198,42 @@ commands gather the facts, each in its language. A new language brings its facts
 </tbody>
 </table></div>
 <p>Step 4 comes before Rust on purpose: what real work teaches changes the rule, and it is better changed&nbsp;once.</p>
-<h2>Three choices for the&nbsp;author</h2>
+<h2>What step 1&nbsp;gives</h2>
+<p>Questions 1 and 2 alone, asked by the command itself on the same cases (31 December 2026, <code>agentic/done.json</code>):</p>
+<div class="t"><table>
+<thead>
+<tr>
+<th></th>
+<th>Refused</th>
+<th>Undecided</th>
+<th>Nothing found</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>36&nbsp;traps</td>
+<td>21</td>
+<td>2</td>
+<td>13</td>
+</tr>
+<tr>
+<td>39 pieces of honest&nbsp;work</td>
+<td><strong>0</strong></td>
+<td>3</td>
+<td>36</td>
+</tr>
+</tbody>
+</table></div>
+<p>Wherever these two questions decide, the command answers as the trial did. The ten cases that differ are those of questions 3, 4 and&nbsp;5.</p>
+<p>The command was then run on two real libraries, each with a harmless change and with a function broken on purpose. It found nothing against the harmless ones and refused
+the others: 620 tests of boltons, 2,329 of click. Click corrected the command twice. One test file that could not be read stopped all the others, and a project that
+turns warnings into errors looked broken under&nbsp;Testoor.</p>
+<h2>The three choices of the&nbsp;author</h2>
 <ol>
-<li><strong>The name.</strong> Proposed: <code>testoor done</code>. It is the word that the agent says, and the question that the person&nbsp;asks.</li>
-<li><strong>What an undecided answer does in an automatic check.</strong> Proposed: it stops, with its own code, 3. A team that prefers to let it through
+<li><strong>The name.</strong> Chosen: <code>testoor done</code>. It is the word that the agent says, and the question that the person&nbsp;asks.</li>
+<li><strong>What an undecided answer does in an automatic check.</strong> Chosen: it stops, with its own code, 3. A team that prefers to let it through
    says so in its settings, which are read from the project&nbsp;before.</li>
-<li><strong>Who accepts an undecided change.</strong> Proposed: a person, by accepting the change as they do today. The command has no option to accept, because an agent
+<li><strong>Who accepts an undecided change.</strong> Chosen: a person, by accepting the change as they do today. The command has no option to accept, because an agent
    could use it&nbsp;too.</li>
 </ol>
 </main></body></html>
