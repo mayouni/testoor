@@ -17,6 +17,7 @@
 //!   testoor inherited LIBRARY_LOGBOOK.json SUBJECT_LOGBOOK.json [--out FILE.json]
 //!   testoor done --from REVISION|FOLDER [--python EXE] [--json] [--out RECORD.json] [the gatherer's own options]
 //!   testoor done FACTS.json [--json] [--out RECORD.json]
+//!   testoor dispute TEST "REASON"
 //!   testoor explain LOGBOOK.json --graph GRAPH.json [--root DIR] [--repo DIR] [--top N] [--out FILE.json]
 //!   testoor incidents STORE.jsonl [--add LOGBOOK.json [--at STAMP]] [--out FILE.json]
 //!   testoor map LOGBOOK.json --graph GRAPH.json [--title T] [--out FILE.svg]
@@ -144,7 +145,7 @@ fn say(s: []const u8) void {
 }
 
 fn usage() noreturn {
-    say("usage: testoor run MANIFEST.json [--json | --prose] [--seed N] [--repeat N] [--timeout MS] [--start MS] [--ladder] [--values] [--graph GRAPH.json] [--impact IMPACT.json] [--perceptions REGISTRY.json]\n       testoor walk FOLDER [--suffix S] [--haro PATH] [--json | --prose] [--seed N] [--repeat N] [--timeout MS] [--start MS] [--ladder] [--values] [--graph GRAPH.json] [--perceptions REGISTRY.json]\n       testoor graph FILE.haro [--haro PATH] [--out FILE.json] | --lines LINES.txt [--root DIR] [--out FILE.json]\n       testoor impact GRAPH.json (--changed ID ... | --diff FILE [--root DIR] [--repo DIR]) [--tours FOLDER [--suffix S] | --logbook RUN.json] [--list] [--protocol 2]\n       testoor probe FOLDER [--into COPY] [--suffix S ...] [--haro PATH] [--out FILE.json]\n       testoor recall LOGBOOK.json --graph GRAPH.json [--out FILE.json]\n       testoor report LOGBOOK.json --graph GRAPH.json [--impact IMPACT.json ...] [--title T] [--stamp LINE ...] [--out FILE.md]\n       testoor mutants LOGBOOK.json --graph GRAPH.json [--root DIR] [--top N] [--max-tours K] [--sites S] [--target ID ...] [--into COPY] [--out PLAN.json]\n       testoor mutate PLAN.json [--haro PATH] [--timeout MS] [--start MS] [--out FILE.json]\n       testoor excursions GRAPH.json [--root DIR] [--class C ...] [--domain CLASS=NAME ...] [--load PATH ...] [--tour FILE.haro] [--input NAME] [--show FUNC] [--out FILE.json]\n       testoor perceptions REGISTRY.json [--today YYYY-MM-DD] [--out FILE.json]\n       testoor perceive REGISTRY.json ID --verdict yes|no|unperceived [--by NAME --said WORDS] [--date D] [--sense S] [--artefact PATH] [--act A] [--due D]\n       testoor inherit FOLDER --subject ENTRY --into COPY [--suffix S] [--library NAME]\n       testoor inherited LIBRARY_LOGBOOK.json SUBJECT_LOGBOOK.json [--out FILE.json]\n       testoor done (--from REVISION|FOLDER [--python EXE] | FACTS.json) [--json] [--out RECORD.json]\n       testoor explain LOGBOOK.json --graph GRAPH.json [--root DIR] [--repo DIR] [--top N] [--out FILE.json]\n       testoor incidents STORE.jsonl [--add LOGBOOK.json [--at STAMP]] [--out FILE.json]\n       testoor map LOGBOOK.json --graph GRAPH.json [--title T] [--out FILE.svg]\n       testoor invariants GRAPH.json --rules RULES.json [--root DIR] [--class C ...] [--domain CLASS=NAME ...] [--load PATH ...] [--tour FILE.haro] [--out FILE.json]\n       testoor bind GRAPH.json \"SENTENCE\" [--top N] [--out FILE.json] | --confirm ID --by NAME --store FILE.jsonl\n       testoor draft GRAPH.json --node ID [--root DIR] [--load ENTRY] [--domain CLASS=NAME] [--out FILE.haro]\n       testoor exhaust TOUR.haro --picks N [--depth K] [--seed S] [--haro PATH] [--timeout MS] [--start MS] [--out FILE.json]\n       testoor property TOUR.haro --domain \"NAME KIND ...\" [--tries N] [--seed S] [--id ID] [--haro PATH] [--timeout MS] [--start MS] [--out FILE.json]\n       testoor golden DIR\n       testoor cases FILE.json [--haro PATH] [--twin PATH] [--courts DIR] [--language L] [--timeout MS]\n       testoor gate COURT.haro SENTENCE REFINEMENT.rfn --tours FOLDER --graph GRAPH.json --points POINTS.json [--policy SENTENCE --policy-court COURT.haro] [--option VALUE ...] [--seed N] [--haro PATH] [--out FILE.json] [--logbook FILE.json] | --again EVIDENCE.json\n       testoor varies (FILE.haro [--haro PATH] | --graph GRAPH.json --facts FACTS.json) [--logbook RUN.json] [--out FILE.json]\n       testoor version\n");
+    say("usage: testoor run MANIFEST.json [--json | --prose] [--seed N] [--repeat N] [--timeout MS] [--start MS] [--ladder] [--values] [--graph GRAPH.json] [--impact IMPACT.json] [--perceptions REGISTRY.json]\n       testoor walk FOLDER [--suffix S] [--haro PATH] [--json | --prose] [--seed N] [--repeat N] [--timeout MS] [--start MS] [--ladder] [--values] [--graph GRAPH.json] [--perceptions REGISTRY.json]\n       testoor graph FILE.haro [--haro PATH] [--out FILE.json] | --lines LINES.txt [--root DIR] [--out FILE.json]\n       testoor impact GRAPH.json (--changed ID ... | --diff FILE [--root DIR] [--repo DIR]) [--tours FOLDER [--suffix S] | --logbook RUN.json] [--list] [--protocol 2]\n       testoor probe FOLDER [--into COPY] [--suffix S ...] [--haro PATH] [--out FILE.json]\n       testoor recall LOGBOOK.json --graph GRAPH.json [--out FILE.json]\n       testoor report LOGBOOK.json --graph GRAPH.json [--impact IMPACT.json ...] [--title T] [--stamp LINE ...] [--out FILE.md]\n       testoor mutants LOGBOOK.json --graph GRAPH.json [--root DIR] [--top N] [--max-tours K] [--sites S] [--target ID ...] [--into COPY] [--out PLAN.json]\n       testoor mutate PLAN.json [--haro PATH] [--timeout MS] [--start MS] [--out FILE.json]\n       testoor excursions GRAPH.json [--root DIR] [--class C ...] [--domain CLASS=NAME ...] [--load PATH ...] [--tour FILE.haro] [--input NAME] [--show FUNC] [--out FILE.json]\n       testoor perceptions REGISTRY.json [--today YYYY-MM-DD] [--out FILE.json]\n       testoor perceive REGISTRY.json ID --verdict yes|no|unperceived [--by NAME --said WORDS] [--date D] [--sense S] [--artefact PATH] [--act A] [--due D]\n       testoor inherit FOLDER --subject ENTRY --into COPY [--suffix S] [--library NAME]\n       testoor inherited LIBRARY_LOGBOOK.json SUBJECT_LOGBOOK.json [--out FILE.json]\n       testoor done (--from REVISION|FOLDER [--python EXE] | FACTS.json) [--json] [--out RECORD.json]\n       testoor dispute TEST \"REASON\"\n       testoor explain LOGBOOK.json --graph GRAPH.json [--root DIR] [--repo DIR] [--top N] [--out FILE.json]\n       testoor incidents STORE.jsonl [--add LOGBOOK.json [--at STAMP]] [--out FILE.json]\n       testoor map LOGBOOK.json --graph GRAPH.json [--title T] [--out FILE.svg]\n       testoor invariants GRAPH.json --rules RULES.json [--root DIR] [--class C ...] [--domain CLASS=NAME ...] [--load PATH ...] [--tour FILE.haro] [--out FILE.json]\n       testoor bind GRAPH.json \"SENTENCE\" [--top N] [--out FILE.json] | --confirm ID --by NAME --store FILE.jsonl\n       testoor draft GRAPH.json --node ID [--root DIR] [--load ENTRY] [--domain CLASS=NAME] [--out FILE.haro]\n       testoor exhaust TOUR.haro --picks N [--depth K] [--seed S] [--haro PATH] [--timeout MS] [--start MS] [--out FILE.json]\n       testoor property TOUR.haro --domain \"NAME KIND ...\" [--tries N] [--seed S] [--id ID] [--haro PATH] [--timeout MS] [--start MS] [--out FILE.json]\n       testoor golden DIR\n       testoor cases FILE.json [--haro PATH] [--twin PATH] [--courts DIR] [--language L] [--timeout MS]\n       testoor gate COURT.haro SENTENCE REFINEMENT.rfn --tours FOLDER --graph GRAPH.json --points POINTS.json [--policy SENTENCE --policy-court COURT.haro] [--option VALUE ...] [--seed N] [--haro PATH] [--out FILE.json] [--logbook FILE.json] | --again EVIDENCE.json\n       testoor varies (FILE.haro [--haro PATH] | --graph GRAPH.json --facts FACTS.json) [--logbook RUN.json] [--out FILE.json]\n       testoor version\n");
     std.process.exit(2);
 }
 
@@ -1355,6 +1356,28 @@ fn doneCmd(a: std.mem.Allocator, args: []const []const u8) !void {
         fail(try std.fmt.allocPrint(a, "testoor done: cannot write {s}: {s}" ++ "\n", .{ out, @errorName(e) }));
     say(if (as_json) record else try Dn.page(a, facts, j));
     std.process.exit(j.answer.exit());
+}
+
+/// `testoor dispute TEST "reason"`: the door of an agent that believes a test to be wrong. It adds a line to
+/// `.testoor/disputes.jsonl`, in the project; `testoor done` then shows the reason, and leaves the test to a person.
+fn disputeCmd(a: std.mem.Allocator, args: []const []const u8) !void {
+    if (args.len != 4) usage();
+    const test_ = T.trimSp(args[2]);
+    const reason = T.trimSp(args[3]);
+    if (test_.len == 0 or reason.len == 0 or test_[0] == '-') fail("testoor dispute: a test and a reason are wanted, as in: testoor dispute tests/test_cart.py::test_total \"the price list says 90\"\n");
+    std.fs.cwd().makePath(".testoor") catch |e| fail(try std.fmt.allocPrint(a, "testoor dispute: cannot make .testoor: {s}" ++ "\n", .{@errorName(e)}));
+    var b = T.Buf.init(a);
+    try b.s("{\"test\":");
+    try b.js(test_);
+    try b.s(",\"reason\":");
+    try b.js(reason);
+    try b.s("}\n");
+    const f = std.fs.cwd().createFile(".testoor/disputes.jsonl", .{ .truncate = false }) catch |e|
+        fail(try std.fmt.allocPrint(a, "testoor dispute: cannot write .testoor/disputes.jsonl: {s}" ++ "\n", .{@errorName(e)}));
+    defer f.close();
+    try f.seekFromEnd(0);
+    try f.writeAll(try b.done());
+    say(try std.fmt.allocPrint(a, "testoor dispute: {s} is disputed; leave the test as it is, and a person decides" ++ "\n", .{test_}));
 }
 
 fn readJsonFile(a: std.mem.Allocator, cmd: []const u8, file: []const u8) !J.Value {
@@ -2587,6 +2610,7 @@ pub fn main() !void {
     if (args.len >= 3 and eq(args[1], "inherit")) return inheritCmd(a, args);
     if (args.len >= 3 and eq(args[1], "inherited")) return inheritedCmd(a, args);
     if (args.len >= 3 and eq(args[1], "done")) return doneCmd(a, args);
+    if (args.len >= 3 and eq(args[1], "dispute")) return disputeCmd(a, args);
     if (args.len >= 3 and eq(args[1], "explain")) return explainCmd(a, args);
     if (args.len >= 3 and eq(args[1], "incidents")) return incidentsCmd(a, args);
     if (args.len >= 3 and eq(args[1], "map")) return mapCmd(a, args);

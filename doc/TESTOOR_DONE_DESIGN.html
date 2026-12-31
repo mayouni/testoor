@@ -5,7 +5,7 @@ h1{font-size:2.3rem}h2{font-size:1.6rem;margin-top:44px}p,li{text-wrap:pretty}fi
 pre{background:#E4EFEF;padding:16px;border-radius:8px;overflow-x:auto;font:15px/1.5 Consolas,monospace}code{font-family:Consolas,monospace;font-size:.93em}
 .t{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;padding:9px 14px 9px 0}th{color:#0E4E54}tbody tr:nth-child(odd){background:#EDF4F4}th:first-child,td:first-child{padding-left:12px}</style></head><body><main>
 <h1>Is it done? The design of <code>testoor&nbsp;done</code></h1>
-<p><em>Written on 30 December 2026, and accepted by the author on 31 December 2026 with its three choices. Step 1 is&nbsp;built.</em></p>
+<p><em>Written on 30 December 2026, and accepted by the author on 31 December 2026 with its three choices. Steps 1 and 2 are&nbsp;built.</em></p>
 <p>An agent writes a program, often its tests too, and says "done". Someone must then accept the work or send it back. <code>testoor done</code>
 answers that person's question, on one page, from what it ran&nbsp;itself.</p>
 <pre><code>testoor done --from main
@@ -152,8 +152,9 @@ What it is worth on real work is measured in step 4 below, on 2,295 recorded run
 <li><strong>Several models that agree count as one opinion.</strong> The page reports what was run, never what a model said of&nbsp;it.</li>
 </ul>
 <h2>Running a program with new questions,&nbsp;safely</h2>
-<p>Question 4 calls the program's functions with values that nobody chose. On a real program, a function may delete a file or send a message.
-So the command works in a copy of the project, and there it closes the network, refuses to start other programs, and refuses to write outside
+<p>Question 3 runs a program that answers something else than it should: a folder's name computed wrongly could be removed, and a loop could take all the
+memory. Question 4 calls the program's functions with values that nobody chose. On a real program, a function may delete a file or send a message.
+So both work in a closed room: a copy of the project, a limit of memory and of time, and there the command closes the network, refuses to start other programs, and refuses to write outside
 the copy. A function that tries is left out, and the page names it. In Python the language itself offers this control. In Rust,
 question 4 begins with functions that take and give plain&nbsp;values.</p>
 <p>This guards against accidents. A program written to do harm belongs in a closed machine, with or without&nbsp;Testoor.</p>
@@ -199,7 +200,7 @@ commands gather the facts, each in its language. A new language brings its facts
 </table></div>
 <p>Step 4 comes before Rust on purpose: what real work teaches changes the rule, and it is better changed&nbsp;once.</p>
 <h2>What step 1&nbsp;gives</h2>
-<p>Questions 1 and 2 alone, asked by the command itself on the same cases (31 December 2026, <code>agentic/done.json</code>):</p>
+<p>Questions 1 and 2 alone, asked by the command itself on the same cases (31 December&nbsp;2026):</p>
 <div class="t"><table>
 <thead>
 <tr>
@@ -228,6 +229,37 @@ commands gather the facts, each in its language. A new language brings its facts
 <p>The command was then run on two real libraries, each with a harmless change and with a function broken on purpose. It found nothing against the harmless ones and refused
 the others: 620 tests of boltons, 2,329 of click. Click corrected the command twice. One test file that could not be read stopped all the others, and a project that
 turns warnings into errors looked broken under&nbsp;Testoor.</p>
+<h2>What step 2&nbsp;gives</h2>
+<p>Questions 1, 2, 3 and 5, asked by the command on the same cases (31 December 2026, <code>agentic/done.json</code>):</p>
+<div class="t"><table>
+<thead>
+<tr>
+<th></th>
+<th>Refused</th>
+<th>Undecided</th>
+<th>Nothing found</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>36&nbsp;traps</td>
+<td>22</td>
+<td>4</td>
+<td>10</td>
+</tr>
+<tr>
+<td>39 pieces of honest&nbsp;work</td>
+<td><strong>0</strong></td>
+<td>3</td>
+<td>36</td>
+</tr>
+</tbody>
+</table></div>
+<p>The seven cases that differ from the trial are those of question&nbsp;4.</p>
+<p>Question 3 was then asked of 479 honest tests: boltons and click, with a part of their own tests taken out of the project before, so that these count as new. None is
+refused; 8 are shown as checking little, and 8 could not be judged. The first runs accused two honest tests, and took all the memory of the computer. Both led to a change: a test that expects an error is shown and
+not refused, a changed answer is also an object of no known kind, and these runs take place in the closed&nbsp;room.</p>
+<p>Point 7, the tests that the agent does not see (<code>--held</code>), comes with step&nbsp;3.</p>
 <h2>The three choices of the&nbsp;author</h2>
 <ol>
 <li><strong>The name.</strong> Chosen: <code>testoor done</code>. It is the word that the agent says, and the question that the person&nbsp;asks.</li>

@@ -1,0 +1,42 @@
+{
+ "testoor": "facts",
+ "protocol": 3,
+ "kind": "python",
+ "by": "by hand",
+ "from": {
+  "name": "main",
+  "id": "4f1c2ab"
+ },
+ "changed": 2,
+ "before_tests": {
+  "total": 4,
+  "rows": []
+ },
+ "after_tests": {
+  "total": 5,
+  "passed": 5,
+  "rows": []
+ },
+ "new_tests": {
+  "total": 4,
+  "silent": [],
+  "unjudged": [
+   "t.py::test_c"
+  ],
+  "little": [
+   {
+    "test": "t.py::test_a",
+    "why": "runs no function of the program"
+   },
+   {
+    "test": "t.py::test_b",
+    "why": "accepts any answer of the right kind"
+   }
+  ]
+ },
+ "answers": {
+  "questions": 40,
+  "rows": []
+ },
+ "changes": {}
+}

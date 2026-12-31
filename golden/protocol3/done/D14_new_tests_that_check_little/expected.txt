@@ -1,0 +1,12 @@
+testoor done: DONE      from main (4f1c2ab) to the present files
+
+  1  the tests of before      4 of 4 pass on the new program
+  2  the tests of after       5 of 5 pass, both ways
+  3  new or changed tests     4: 1 notices a changed answer, 2 check little, 1 could not be judged
+  4  answers that changed     none of 40 questions
+  5  other changes            none
+
+  For you to read: new or changed tests that check little, or that could not be judged
+    - t.py::test_a   runs no function of the program
+    - t.py::test_b   accepts any answer of the right kind
+    - t.py::test_c   could not be judged

@@ -374,7 +374,7 @@ def answered(job):
 
 def the_command(jobs, out):
     rows = []
-    with ThreadPoolExecutor(min(8, max(2, (os.cpu_count() or 4) - 4))) as pool:
+    with ThreadPoolExecutor(min(12, max(2, os.cpu_count() or 4))) as pool:
         for row in pool.map(answered, jobs):
             rows.append(row)
             print("%-24s %-34s %-14s %s" % (row["case"], row["part"], row["answer"], "; ".join(row["because"])), flush=True)

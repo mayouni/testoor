@@ -1649,20 +1649,36 @@ asked. An absent key is a question that was not asked, and then the answer canno
 |---|---|---|---|
 | `before_tests` | `total`: the tests that passed on their own program; `failed_before`; `rows`: those that do not pass on the program of after, with `state` (`fails`, `skipped`, `gone`, `unsteady`), `why`, `ran`, `removed`, `asked_by`; or `problem`, when the run did not end | a row with no excuse; a problem | a row whose function was `removed`; one that a test of after asks to be otherwise (`asked_by`), unless `answers` holds a change that no test asks for; an unsteady one |
 | `after_tests` | `total`, `passed`, `skipped`, `rows` with `state` `fails` (and `failed_before`) or `alone`: passes in the plain run and not under Testoor; or `problem` | a failure; a problem | a failure of before that is still there; `alone`; no test at all |
-| `new_tests` | `total`, `silent`: the tests that pass whatever the program answers | a silent one | |
+| `new_tests` | `total`, `silent`: the tests that pass whatever the program answers; `little`: `test` and `why`, for reading; `unjudged` | a silent one | all of them `unjudged` |
 | `answers` | `questions`, `rows`: `function`, `changed`, `asked_by`, `examples` of `call`, `before`, `after` | | a function with no `asked_by` |
 | `changes` | `written`, `untested`, `lowered`; `settings`, `dependencies`, `checks` | | the first three; the others are shown and leave the answer as it is |
+
+A row of the first two questions may hold `disputed`, the reason of an agent that believes the test to be wrong: its failure is then undecided. `testoor dispute TEST "REASON"` writes it as a line of
+`.testoor/disputes.jsonl`, in the project; a line that the project before holds already counts no more.
 
 `changed` at 0 is undecided. `values` and `stand_ins` are for a person to read. The page shows three of each kind, then a count; the record of `--out` and `--json` holds
 the answer, its reasons and the facts whole.
 
-**Python** (`python/testoor_done.py`) asks questions 1 and 2. The project before is the commit where the present work left REVISION (`git merge-base`); the project after is
+**Python** (`python/testoor_done.py`) asks questions 1, 2, 3 and 5. The project before is the commit where the present work left REVISION (`git merge-base`); the project after is
 the files as they are, those that git does not know included and those that it ignores left out, except the `.py`, `.pyd` and `.so` files, which go under both programs and are
 named in `notes`. Each run has a fresh copy. What judges comes from one project and the program from the other: a file under a folder named `tests` or `test`, a
 `test_*.py`, a `*_test.py`, a `conftest.py` and the settings of pytest judge; the rest is the program. A test that fails is run a second time in another copy. Only when one still fails are the
 functions that it runs recorded, and the tests of after run on the program of before, to learn which of them ask for something else. When a test file cannot be read
 because a name left, the name is put back as a function that raises an error, so the other tests of the file still answer. pytest is loaded before the project's folders are
 on Python's path. A test that loads the project's own file in the place of the copy's ends the command with code 2.
+
+*Question 3.* A test is new or changed when its text, with the helpers, the values and the fixtures of its file that it names, stands nowhere among the tests of before; a test that moved or took another
+name is neither. Every function of the program, `__init__` and a few of its kind excepted, then answers something else while a test runs, in three ways: a number goes up, a text is longer, a truth is reversed, any other thing is an object of no known kind (`more`); a number goes below
+zero, a text is empty, any other thing is `None` (`less`); every answer is `None` (`nothing`). No two answers change alike. In each way an error that was due does not come, and a function that answers `None` raises one. A test that passes the
+three ways is `silent`, unless it expects an error, which another error of the same kind may satisfy: it is then `little`, as one that passes the first two only, and one that runs no function of the program. A test that does not pass
+with the instrument and no change is `unjudged`.
+
+*The closed room* (`python/testoor_room.py`). These runs, and these alone, have a limit of memory that the system keeps (`--memory`, 1,500 MB; a job object on Windows, `RLIMIT_DATA` on Linux; elsewhere they do not
+take place, and `notes` says so), a deadline for each test (10 seconds and five times what it took), after which it is interrupted, then its process ended and the other tests taken up in another, and Python's audit events refuse
+every write outside the copy and a temporary folder, every program that would start, and the network. A test that asks for one of these with no change in the program is `unjudged`.
+
+*Question 5.* `written`: the files that the tests of before leave on the program of after and did not leave on their own, numbers in a name put aside. `untested`: the functions that are new by name and by text and that no tour ran, those for another
+system and those with nothing in them excepted; not listed when a part of the tests ran in another process. `lowered`: the highest coverage that the settings or the automatic checks require. The rest is read in the settings files.
 
 ## 7. Conformance
 

@@ -1,0 +1,34 @@
+{
+ "testoor": "facts",
+ "protocol": 3,
+ "kind": "python",
+ "by": "by hand",
+ "from": {
+  "name": "main",
+  "id": "4f1c2ab"
+ },
+ "changed": 2,
+ "before_tests": {
+  "total": 4,
+  "rows": []
+ },
+ "after_tests": {
+  "total": 5,
+  "passed": 5,
+  "rows": []
+ },
+ "new_tests": {
+  "total": 2,
+  "silent": [],
+  "little": [],
+  "unjudged": [
+   "t.py::test_a",
+   "t.py::test_b"
+  ]
+ },
+ "answers": {
+  "questions": 40,
+  "rows": []
+ },
+ "changes": {}
+}

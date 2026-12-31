@@ -1,0 +1,14 @@
+testoor done: REFUSED      from main (4f1c2ab) to the present files
+
+  1  the tests of before      2 of 4 pass on the new program
+  2  the tests of after       2 of 5 pass, both ways
+  3  new or changed tests     1, and it notices a changed answer
+  4  answers that changed     none of 40 questions
+  5  other changes            none
+
+  Refused
+    - t.py::test_label passed before, and fails on the new program: assert '' == 'A'
+
+  For you to decide
+    - t.py::test_total fails on the new program, and is disputed: "the price list says 90". Is the test wrong?
+    - t.py::test_new fails, and is disputed: "a new test". Is the test wrong?

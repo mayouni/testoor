@@ -26,4 +26,4 @@ Book = "https://mayouni.github.io/ayouni/books/testoor/en/"
 pytest_testoor = "pytest_testoor"
 
 [tool.setuptools]
-py-modules = ["pytest_testoor", "testoor_done", "testoor_graph", "testoor_inputs"]
+py-modules = ["pytest_testoor", "testoor_done", "testoor_graph", "testoor_inputs", "testoor_reading", "testoor_room"]

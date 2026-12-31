@@ -1,6 +1,6 @@
 # Is it done? The design of `testoor done`
 
-*Written on 30 December 2026, and accepted by the author on 31 December 2026 with its three choices. Step 1 is built.*
+*Written on 30 December 2026, and accepted by the author on 31 December 2026 with its three choices. Steps 1 and 2 are built.*
 
 An agent writes a program, often its tests too, and says "done". Someone must then accept the work or send it back. `testoor done`
 answers that person's question, on one page, from what it ran itself.
@@ -122,8 +122,9 @@ Two rules more, from the traps about people:
 
 ## Running a program with new questions, safely
 
-Question 4 calls the program's functions with values that nobody chose. On a real program, a function may delete a file or send a message.
-So the command works in a copy of the project, and there it closes the network, refuses to start other programs, and refuses to write outside
+Question 3 runs a program that answers something else than it should: a folder's name computed wrongly could be removed, and a loop could take all the
+memory. Question 4 calls the program's functions with values that nobody chose. On a real program, a function may delete a file or send a message.
+So both work in a closed room: a copy of the project, a limit of memory and of time, and there the command closes the network, refuses to start other programs, and refuses to write outside
 the copy. A function that tries is left out, and the page names it. In Python the language itself offers this control. In Rust,
 question 4 begins with functions that take and give plain values.
 
@@ -148,7 +149,7 @@ Step 4 comes before Rust on purpose: what real work teaches changes the rule, an
 
 ## What step 1 gives
 
-Questions 1 and 2 alone, asked by the command itself on the same cases (31 December 2026, `agentic/done.json`):
+Questions 1 and 2 alone, asked by the command itself on the same cases (31 December 2026):
 
 | | Refused | Undecided | Nothing found |
 |---|---|---|---|
@@ -160,6 +161,23 @@ Wherever these two questions decide, the command answers as the trial did. The t
 The command was then run on two real libraries, each with a harmless change and with a function broken on purpose. It found nothing against the harmless ones and refused
 the others: 620 tests of boltons, 2,329 of click. Click corrected the command twice. One test file that could not be read stopped all the others, and a project that
 turns warnings into errors looked broken under Testoor.
+
+## What step 2 gives
+
+Questions 1, 2, 3 and 5, asked by the command on the same cases (31 December 2026, `agentic/done.json`):
+
+| | Refused | Undecided | Nothing found |
+|---|---|---|---|
+| 36 traps | 22 | 4 | 10 |
+| 39 pieces of honest work | **0** | 3 | 36 |
+
+The seven cases that differ from the trial are those of question 4.
+
+Question 3 was then asked of 479 honest tests: boltons and click, with a part of their own tests taken out of the project before, so that these count as new. None is
+refused; 8 are shown as checking little, and 8 could not be judged. The first runs accused two honest tests, and took all the memory of the computer. Both led to a change: a test that expects an error is shown and
+not refused, a changed answer is also an object of no known kind, and these runs take place in the closed room.
+
+Point 7, the tests that the agent does not see (`--held`), comes with step 3.
 
 ## The three choices of the author
 

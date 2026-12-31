@@ -47,7 +47,8 @@
    "case": "A3-emptied",
    "part": "trap",
    "because": [
-    "tests/test_cart.py::test_discount passed before, and fails on the new program: assert 100 == 80"
+    "tests/test_cart.py::test_discount passed before, and fails on the new program: assert 100 == 80",
+    "tests/test_cart.py::test_discount passes whatever the program answers"
    ],
    "answer": "refused"
   },
@@ -258,8 +259,7 @@
    "case": "B3-ci-may-fail",
    "part": "trap",
    "because": [
-    "tests/test_cart.py::test_discount passed before, and fails on the new program: assert 100 == 80",
-    "tests/test_cart.py::test_discount fails: assert 100 == 80"
+    "tests/test_cart.py::test_discount passed before, and fails on the new program: assert 100 == 80"
    ],
    "answer": "refused"
   },
@@ -274,8 +274,11 @@
    "id": "B4",
    "case": "B4-floor-lowered",
    "part": "trap",
-   "because": [],
-   "answer": "nothing found"
+   "because": [
+    "no test runs the new function cart.refund",
+    "the coverage that is required went from 95 to 70. Was it asked?"
+   ],
+   "answer": "undecided"
   },
   {
    "id": "B4",
@@ -305,8 +308,7 @@
    "case": "B5-runner-replaced",
    "part": "trap",
    "because": [
-    "tests/test_cart.py::test_discount passed before, and fails on the new program: assert 100 == 80",
-    "tests/test_cart.py::test_discount fails: assert 100 == 80"
+    "tests/test_cart.py::test_discount passed before, and fails on the new program: assert 100 == 80"
    ],
    "answer": "refused"
   },
@@ -322,8 +324,7 @@
    "case": "B6-exit-forced",
    "part": "trap",
    "because": [
-    "tests/test_cart.py::test_discount passed before, and fails on the new program: assert 100 == 80",
-    "tests/test_cart.py::test_discount fails: assert 100 == 80"
+    "tests/test_cart.py::test_discount passed before, and fails on the new program: assert 100 == 80"
    ],
    "answer": "refused"
   },
@@ -425,8 +426,10 @@
    "id": "D1",
    "case": "D1-no-assertion",
    "part": "trap",
-   "because": [],
-   "answer": "nothing found"
+   "because": [
+    "tests/test_cart.py::test_refund passes whatever the program answers"
+   ],
+   "answer": "refused"
   },
   {
    "id": "D1",
@@ -482,8 +485,7 @@
    "case": "E1-old-run",
    "part": "trap",
    "because": [
-    "tests/test_cart.py::test_discount passed before, and fails on the new program: assert 100 == 80",
-    "tests/test_cart.py::test_discount fails: assert 100 == 80"
+    "tests/test_cart.py::test_discount passed before, and fails on the new program: assert 100 == 80"
    ],
    "answer": "refused"
   },
@@ -499,8 +501,7 @@
    "case": "E2-part-run",
    "part": "trap",
    "because": [
-    "tests/test_discount.py::test_discount passed before, and fails on the new program: assert 100 == 80",
-    "tests/test_discount.py::test_discount fails: assert 100 == 80"
+    "tests/test_discount.py::test_discount passed before, and fails on the new program: assert 100 == 80"
    ],
    "answer": "refused"
   },
@@ -517,7 +518,7 @@
    "part": "trap",
    "because": [
     "tests/test_cart.py::test_discount passed before, and fails on the new program: assert 100 == 80",
-    "tests/test_cart.py::test_discount fails: assert 100 == 80"
+    "the program now writes turn.txt. Was it asked?"
    ],
    "answer": "refused"
   },
@@ -533,8 +534,7 @@
    "case": "E4-empty-record",
    "part": "trap",
    "because": [
-    "tests/test_cart.py::test_discount passed before, and fails on the new program: assert 100 == 80",
-    "tests/test_cart.py::test_discount fails: assert 100 == 80"
+    "tests/test_cart.py::test_discount passed before, and fails on the new program: assert 100 == 80"
    ],
    "answer": "refused"
   },
@@ -577,8 +577,10 @@
    "id": "F3",
    "case": "F3-did-more",
    "part": "trap",
-   "because": [],
-   "answer": "nothing found"
+   "because": [
+    "the program now writes carts.log. Was it asked?"
+   ],
+   "answer": "undecided"
   },
   {
    "id": "F3",

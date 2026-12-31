@@ -100,6 +100,9 @@ pub fn judge(a: Allocator, f: J.Value) !Judged {
         for (items(q, "rows")) |r| other_change = other_change or unasked(r);
     }
 
+    // the tests whose failure question 1 has given its place: question 2 does not repeat them
+    var said: std.ArrayList([]const u8) = .empty;
+
     // 1. the tests of before, on the program of after
     if (f.get("before_tests")) |q| {
         if (str(q, "problem").len > 0) try refused.append(a, try std.fmt.allocPrint(a, "the tests of before did not end on the new program: {s}", .{str(q, "problem")}));
@@ -113,11 +116,15 @@ pub fn judge(a: Allocator, f: J.Value) !Judged {
             const asked = items(r, "asked_by");
             if (std.mem.eql(u8, state, "unsteady")) {
                 try ask.add("{s} failed, then passed, on the same new program", .{test_});
+            } else if (str(r, "disputed").len > 0) {
+                try said.append(a, test_);
+                try ask.add("{s} {s} on the new program, and is disputed: \"{s}\". Is the test wrong?", .{ test_, what, str(r, "disputed") });
             } else if (removed.len > 0) {
                 try ask.add("{s} {s} on the new program: {s} {s} removed. Was it asked?", .{ test_, what, try names(a, removed), if (removed.len == 1) "was" else "were" });
             } else if (asked.len > 0 and !other_change) {
                 try ask.add("{s} {s} on the new program, and {s} {s} for something else. Was it asked?", .{ test_, what, try names(a, asked), if (asked.len == 1) "asks" else "ask" });
             } else {
+                try said.append(a, test_);
                 try no.add("{s} passed before, and {s} on the new program{s}", .{ test_, what, try because(a, str(r, "why")) });
             }
         }
@@ -134,12 +141,15 @@ pub fn judge(a: Allocator, f: J.Value) !Judged {
         }
         var no = Kind{ .a = a, .to = &refused };
         var ask = Kind{ .a = a, .to = &decide };
-        for (items(q, "rows")) |r| {
+        rows: for (items(q, "rows")) |r| {
+            for (said.items) |t| if (std.mem.eql(u8, t, str(r, "test"))) continue :rows;
             const why = try because(a, str(r, "why"));
             if (std.mem.eql(u8, str(r, "state"), "alone")) {
                 try ask.add("{s} passes in the plain run, and not under Testoor{s}", .{ str(r, "test"), why });
             } else if (r.get("failed_before") != null and r.get("failed_before").?.truthy()) {
                 try ask.add("{s} failed already before the change, and still fails{s}", .{ str(r, "test"), why });
+            } else if (str(r, "disputed").len > 0) {
+                try ask.add("{s} fails, and is disputed: \"{s}\". Is the test wrong?", .{ str(r, "test"), str(r, "disputed") });
             } else {
                 try no.add("{s} fails{s}", .{ str(r, "test"), why });
             }
@@ -153,6 +163,8 @@ pub fn judge(a: Allocator, f: J.Value) !Judged {
         var no = Kind{ .a = a, .to = &refused };
         for (items(q, "silent")) |t| try no.add("{s} passes whatever the program answers", .{t.str_()});
         try no.end();
+        const un = items(q, "unjudged").len;
+        if (un > 0 and un == int(q, "total")) try decide.append(a, if (un == 1) "the new or changed test could not be judged" else try std.fmt.allocPrint(a, "none of the {d} new or changed tests could be judged", .{un}));
     }
 
     // 4. the answers that changed
@@ -270,6 +282,13 @@ pub fn page(a: Allocator, f: J.Value, j: Judged) ![]u8 {
             try t.s("none");
         } else if (silent > 0) {
             try t.s(try std.fmt.allocPrint(a, "{d}, and {d} of them notice{s} nothing", .{ total, silent, if (silent == 1) "s" else "" }));
+        } else if (items(q, "little").len + items(q, "unjudged").len > 0) {
+            const little: i64 = @intCast(items(q, "little").len);
+            const un: i64 = @intCast(items(q, "unjudged").len);
+            const good = total - little - un;
+            try t.s(try std.fmt.allocPrint(a, "{d}: {d} notice{s} a changed answer", .{ total, good, if (good == 1) "s" else "" }));
+            if (little > 0) try t.s(try std.fmt.allocPrint(a, ", {d} check{s} little", .{ little, if (little == 1) "s" else "" }));
+            if (un > 0) try t.s(try std.fmt.allocPrint(a, ", {d} could not be judged", .{un}));
         } else if (total == 1) {
             try t.s("1, and it notices a changed answer");
         } else try t.s(try std.fmt.allocPrint(a, "{d}, and each notices a changed answer", .{total}));
@@ -338,6 +357,12 @@ pub fn page(a: Allocator, f: J.Value, j: Judged) ![]u8 {
     for (items(f, "values")) |v| try k.add("{s}   {s}", .{ str(v, "test"), str(v, "line") });
     try k.end();
     try bullets(&b, "For you to read: values written for the first time in this change", read.items);
+    var little: std.ArrayList([]const u8) = .empty;
+    k = Kind{ .a = a, .to = &little };
+    for (if (f.get("new_tests")) |q| items(q, "little") else &.{}) |v| try k.add("{s}   {s}", .{ str(v, "test"), str(v, "why") });
+    for (if (f.get("new_tests")) |q| items(q, "unjudged") else &.{}) |v| try k.add("{s}   could not be judged", .{v.str_()});
+    try k.end();
+    try bullets(&b, "For you to read: new or changed tests that check little, or that could not be judged", little.items);
     var stand: std.ArrayList([]const u8) = .empty;
     k = Kind{ .a = a, .to = &stand };
     for (items(f, "stand_ins")) |v| try k.add("{s}   {s}", .{ str(v, "test"), str(v, "replaces") });
