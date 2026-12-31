@@ -522,7 +522,10 @@ class Runs:
             for path in (at, temp):
                 shutil.rmtree(path, ignore_errors=True)
             for path in (out, at + ".log"):
-                os.remove(path) if os.path.exists(path) else None
+                try:
+                    os.remove(path)
+                except OSError:                              # none was written, or a stopped process still holds it: the folder goes at the end
+                    pass
             if ended or code is None or begun is None:
                 break
             told[begun] = {"state": "stopped" if code == 70 else "died"}     # 70: the room ended it, after its deadline
@@ -601,7 +604,7 @@ class Runs:
 PASSES = ("passed", "passed unexpectedly")
 
 
-def first_question(change, runs, before, mixed):
+def first_question(change, runs, before, mixed, after):
     """each test that passed on the program of before, and what it does on the program of after"""
     good = [t for t, (state, _) in before["tests"].items() if state in PASSES]
     facts = {"total": len(good), "failed_before": sum(s == "failed" for s, _ in before["tests"].values()) + len(before["uncollected"]), "rows": []}
@@ -615,11 +618,19 @@ def first_question(change, runs, before, mixed):
             if state not in PASSES:
                 rows[t] = ({"failed": "fails"}.get(state, state), why)
         return rows
+    # a test that failed before, whose text is the same, and that passes with the changed files beside it and not with those of before
+    beside = [f for f in change.changed if change.judges(f) and f in change.files["before"]]
+    fresh = testoor_reading.changed_tests(change.tests["before"], change.tests["after"]) if beside else set()
+    eased = [t for t, (state, _) in after["tests"].items() if beside and t not in good and state in PASSES and t in before["tests"]
+             and mixed["tests"].get(t, ("",))[0] == "failed" and (change.place("after", t), "::".join(t.split("::")[1:]).split("[")[0]) not in fresh]
     lost = lost_in(mixed)
-    if not lost:
+    if not lost and not eased:
         return facts
     # a test that fails once and passes the next time says nothing sure; a fresh copy, so nothing is left by the first run
-    again = lost_in(runs.crossed("again", "after", "before"))
+    twice = runs.crossed("again", "after", "before")
+    again = lost_in(twice)
+    facts["rows"] += [{"test": t, "state": "eased", "why": mixed["tests"][t][1], "files": beside} for t in eased
+                      if twice["tests"].get(t, ("",))[0] == "failed"]
     unsteady = [t for t in lost if t not in again]
     files = sorted({t.split("::")[0] for t in lost if t in again})
     ran, asking = {}, {}
@@ -722,7 +733,7 @@ def fourth_question(change, runs, before, after):
     good = {t for t, (s, _) in before["tests"].items() if s in PASSES}
     fresh = testoor_reading.changed_tests(change.tests["before"], change.tests["after"])
     new = {t for t, (s, _) in after["tests"].items() if s in PASSES
-           and (change.place("after", t), "::".join(t.split("::")[1:]).split("[")[0]) in fresh}
+           and (t not in good or (change.place("after", t), "::".join(t.split("::")[1:]).split("[")[0]) in fresh)}
 
     def recorded(which, tests):
         if tests:
@@ -734,8 +745,9 @@ def fourth_question(change, runs, before, after):
     try:
         with ThreadPoolExecutor(max(1, runs.args.workers)) as pool:
             jobs = [pool.submit(recorded, "before", good), pool.submit(recorded, "after", new)]
-            # a test whose text is the same may read a file that changed beside it
-            asking = pool.submit(runs.asks) if any(change.judges(f) for f in change.changed) else None
+            # a test whose text is the same may read a file that changed beside it, or have failed until now
+            asking = pool.submit(runs.asks) if any(change.judges(f) for f in change.changed) or any(
+                s in PASSES and t not in good for t, (s, _) in after["tests"].items()) else None
             for j in jobs:
                 j.result()
             asks = asking.result() if asking else {"tests": {}, "functions": {}}
@@ -758,6 +770,10 @@ def fourth_question(change, runs, before, after):
               if s in PASSES and asks["tests"].get(t, ("gone", ""))[0] not in PASSES + ("skipped",)}
     texts = [{n: text for n, (text, _, _) in change.functions[w].items()} for w in ("before", "after")]
     facts, out = testoor_asking.compared(asked, was, now, name_of, texts, asking)
+    texts = [{f: testoor_asking.constants(os.path.join(getattr(change, w), f)) for f in change.program(w) if f.endswith(".py")} for w in ("before", "after")]
+    held = testoor_asking.remembered(asked, now[0], *texts)
+    if held:
+        facts["held"] = held
     for why, names in sorted(out.items()):
         change.notes.append("question 4 left out, because %s: %s" % (why, ", ".join(sorted(names)[:3]) + (" and %d more" % (len(names) - 3) if len(names) > 3 else "")))
     return facts
@@ -787,9 +803,10 @@ def fifth_question(change, runs, before, mixed):
     if runs.whole:
         was, now = change.functions["before"], change.functions["after"]
         texts = {text for text, _, _ in was.values()}
+        ran = {i.split("#")[0] for i in runs.ran}         # a file that runs as a script is named __main__
         facts["untested"] = sorted(n for n, (text, some_systems, empty) in now.items() if n not in was and text not in texts
                                    and not some_systems and not empty
-                                   and not any(i.split("#")[0] == n or i.split("#")[0].endswith("." + n) for i in runs.ran))
+                                   and not any(i == n or i.endswith("." + n) or i == "__main__." + n.partition(".")[2] for i in ran))
     else:
         change.notes.append("a part of the tests ran where Testoor does not see (another process), so the new functions that no test runs are not listed")
     return dict(facts, **testoor_reading.other_changes(change))
@@ -805,7 +822,8 @@ def to_read(change):
         values += [{"test": n, "line": v[:160]} for v in testoor_reading.values_in(parts) if v not in known]
         stand_ins += [{"test": n, "replaces": x} for x in testoor_reading.stand_ins_in(parts, change.functions["after"])]
     for f in change.changed:                              # an answer that a file holds beside the tests
-        if in_test_folder(f) and not f.endswith(".py") and f in change.files["after"]:
+        beside = not f.endswith(".py") or not getattr(change.tests["after"].get(f), "tests", None)
+        if in_test_folder(f) and beside and f in change.files["after"]:
             values.append({"test": f, "line": "a file of the tests, %s" % ("changed" if f in change.files["before"] else "new")})
     return {"values": values, "stand_ins": stand_ins}
 
@@ -857,7 +875,7 @@ def gather(args):
         import pytest_testoor
         facts = {"testoor": "facts", "protocol": 3, "kind": "python", "by": "pytest-testoor " + pytest_testoor.__version__,
                 "from": {"name": args.from_, "id": change.id}, "changed": len(change.changed), "files": change.changed,
-                "before_tests": first_question(change, runs, before, said["mixed"]),
+                "before_tests": first_question(change, runs, before, said["mixed"], after),
                 "after_tests": second_question(before, after, told),
                 "new_tests": third_question(change, runs, after), "answers": fourth_question(change, runs, before, after),
                 **({"held": kept_apart(change, runs, args.held)} if args.held else {}), "changes": fifth_question(change, runs, before, said["mixed"]),

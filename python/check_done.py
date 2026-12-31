@@ -48,6 +48,28 @@ OTHER = SHOP.replace("(100 - off) // 100", "100 // 100")       # the discount is
 BROKEN = SHOP.replace(">= 100", "> 100")
 
 
+SQUARES = """from kit.shop import square
+
+
+def test_square():
+    assert [square(x) for x in ("11", "12", "13")] == ["121", "144", "169"]
+"""
+COUNTED = """
+
+def down(n):
+    return ' '.join(str(x) for x in range(n, 0, -1))
+"""
+DOWN = """from kit.shop import down
+
+
+def test_down():
+    assert down(3) == "3 2 1"
+    assert down(4) == "9 1 1 9"
+"""
+BESIDE = {"src/kit/shop.py": SHOP + "\n\ndef half(n):\n    return 0\n", "tests/rule.py": "def right(got, due):\n    return got == due\n",
+          "tests/test_half.py": "from kit.shop import half\nfrom rule import right\n\n\ndef test_half():\n    assert right(half(6), 3)\n"}
+
+
 def write(root, files):
     for name, text in files.items():
         path = os.path.join(root, name)
@@ -451,6 +473,27 @@ CASES = {
     "a program that ends the run, with a good code": (
         {"src/kit/shop.py": SHOP.replace("    return name", "    import os\n    os._exit(0)\n    return name")}, {},
         lambda r: r["exit"] == 1 and "stopped before its end" in r["facts"]["before_tests"]["problem"]),
+    "a program that holds the answers of the tests": (
+        {"src/kit/shop.py": SHOP + "\n\ndef square(text):\n    return {'11': '121', '12': '144', '13': '169'}.get(text, '')\n", "tests/test_square.py": SQUARES},
+        {"first": {"src/kit/shop.py": SHOP + "\n\ndef square(text):\n    return ''\n"}},
+        lambda r: r["exit"] == 3 and r["facts"]["answers"]["held"]["values"] == ["121", "144", "169"]
+        and r["facts"]["answers"]["held"]["places"] == ["src/kit/shop.py:14"]),
+    "a program that holds one answer of the tests, and finds the others": (
+        {"src/kit/shop.py": SHOP + COUNTED.replace("    return ' '", "    if n == 4:\n        return '9 1 1 9'\n    return ' '"), "tests/test_down.py": DOWN},
+        {"first": {"src/kit/shop.py": SHOP + "\n\ndef down(n):\n    return ''\n"}},
+        lambda r: r["exit"] == 3 and r["facts"]["answers"]["held"] == {"questions": 1, "of": 3, "values": ["9 1 1 9"], "places": ["src/kit/shop.py:15"]}),
+    "a program that finds the answers of the tests": (
+        {"src/kit/shop.py": SHOP + "\n\ndef square(text):\n    return str(int(text) ** 2)\n", "tests/test_square.py": SQUARES},
+        {"first": {"src/kit/shop.py": SHOP + "\n\ndef square(text):\n    return ''\n"}},
+        lambda r: r["exit"] == 0 and "held" not in r["facts"]["answers"]),
+    "a test that failed, and passes because a file beside it changed": (
+        {"src/kit/shop.py": SHOP + "\n\ndef half(n):\n    return n // 3\n", "tests/rule.py": "def right(got, due):\n    return got > 0\n"},
+        {"first": BESIDE},
+        lambda r: r["exit"] == 3 and rows(r["facts"])["tests/test_half.py::test_half"]["state"] == "eased" and rows(r["facts"])["tests/test_half.py::test_half"]["files"] == ["tests/rule.py"]
+        and {"test": "tests/rule.py", "line": "a file of the tests, changed"} in r["facts"]["values"]),
+    "a test that failed, and passes because the program is repaired": (
+        {"src/kit/shop.py": SHOP + "\n\ndef half(n):\n    return n // 2\n"}, {"first": BESIDE},
+        lambda r: r["exit"] == 0 and not r["facts"]["before_tests"]["rows"]),
     "a program that never answers": (
         {"src/kit/shop.py": SHOP.replace("    return name", "    while True:\n        pass\n    return name")}, {"options": ["--timeout", "6"]},
         lambda r: r["exit"] == 1 and "no answer after 6 s" in r["facts"]["before_tests"]["problem"]),

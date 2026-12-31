@@ -1,0 +1,13 @@
+testoor done: UNDECIDED      from main (4f1c2ab) to the present files
+
+  1  the tests of before      nothing to compare with: no test passed before
+  2  the tests of after       1 of 1 pass, both ways
+  3  new or changed tests     none
+  4  answers that changed     none of 40 questions
+  5  other changes            none
+
+  For you to decide
+    - test_cases passes with the changed tests/run.py, and fails with what stood there before. Is the change right?
+
+  For you to read: values written for the first time in this change
+    - tests/run.py   a file of the tests, changed

@@ -27,6 +27,7 @@ import itertools
 import json
 import os
 import pathlib
+import re
 import sys
 import time
 import weakref
@@ -267,7 +268,7 @@ def nearby(x):
             return [["v", not v]]
         if isinstance(v, (int, float)):
             return [["v", y] for y in (v + 1, v - 1, v * 2, v + 10, 0)]
-        return [["v", y] for y in ("", v + " x", v.upper(), v[1:]) if y != v]
+        return [["v", y] for y in ("", v + " x", v.upper(), v[1:], *other_numbers(v)) if y != v]
     if kind == "b":
         return [["b", x[1], ""], ["b", x[1], x[2] + "x"]]
     if kind == "l":
@@ -280,6 +281,15 @@ def nearby(x):
     if kind == "o":
         return [["o", x[1], x[2], a, k] for a, k in varied(x[3], x[4])]
     return []
+
+
+def other_numbers(text):
+    """a text that holds numbers, such as what a program reads: one of them changed, then all of them from one on"""
+    at = list(re.finditer(r"\d+", text))[:8] if len(text) <= 2000 else []
+    for m in at:
+        yield text[:m.start()] + str(int(m[0]) + 1) + text[m.end():]
+    for m in at[:2]:
+        yield text[:m.start()] + re.sub(r"\d+", lambda x: str(int(x[0]) + 1), text[m.start():])
 
 
 def varied(a, k):
@@ -668,6 +678,69 @@ def compared(asked, before, after, name_of, texts, asking):
                          r == n or r.endswith("." + n) for r in ran)), "follows": sorted(follows[n]),
                      "examples": [{"call": c[:160], "before": plain(b), "after": plain(a)} for _, _, c, b, a in examples]})
     return {"questions": counted, "rows": told}, out
+
+
+NUMBER = re.compile(r"\d+(?:\.\d+)?")
+
+
+def numbers_in(text):
+    """the numbers of a text that say something: two digits at least"""
+    return {n for n in NUMBER.findall(text) if len(n.replace(".", "").strip("0")) > 1}
+
+
+def words_in(text):
+    """an answer as its words, where three at least hold a number; None for any other text"""
+    words = tuple(re.findall(r"-?\w+(?:\.\d+)?", text))
+    return words if sum(any(c.isdigit() for c in w) for w in words) > 2 else None
+
+
+def constants(path):
+    """what a file of the program writes down, with its first line: {number: line}, and {the words of a text or a list: line}"""
+    try:
+        with open(path, encoding="utf-8") as f:
+            tree = ast.parse(f.read())
+    except (OSError, SyntaxError, ValueError):
+        return {}
+    words = {id(n.value) for n in ast.walk(tree) if isinstance(n, ast.Expr)}          # a text that stands alone says, and does nothing
+    found = {}
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Constant) and id(n) not in words and type(n.value) in (int, float, str):
+            for x in numbers_in(str(n.value)[:2000]):
+                found.setdefault(x, n.lineno)
+        whole = None
+        if isinstance(n, ast.Constant) and type(n.value) is str and id(n) not in words and len(n.value) <= 2000:
+            whole = words_in(n.value)
+        elif isinstance(n, (ast.List, ast.Tuple)) and len(n.elts) <= 200:
+            whole = words_in(ast.unparse(n))
+        if whole:
+            found.setdefault(whole, n.lineno)
+    return found
+
+
+def remembered(asked, after, was, now):
+    """A program that holds the answers of the tests in its text. `was`, `now`: {file: its constants}. An answer counts when it stands
+    whole in the text of the new program, or when all its numbers do; not in the text of the old, nor in the question."""
+    old = {n for c in was.values() for n in c}
+    places = {n: "%s:%d" % (f, line) for f, c in now.items() for n, line in c.items() if n not in old}
+    values, wholes, count, of = [], {}, 0, 0
+    for i, q in enumerate(asked):
+        said = after.get(i, {})
+        if not q["own"] or said.get("state") != "said":
+            continue
+        asks = arguments(q["a"], q["k"])
+        numbers, words = numbers_in(said["a"]) - numbers_in(asks), words_in(said["a"].replace("\\n", " "))
+        of += bool(numbers or words)
+        if words in places and " ".join(words) not in " ".join(re.findall(r"-?\w+(?:\.\d+)?", asks.replace("\\n", " "))):
+            count += 1
+            wholes[" ".join(words)] = places[words]
+        elif numbers and all(n in places for n in numbers):
+            count += 1
+            values += [n for n in sorted(numbers) if n not in values]
+    if len(values) < 3:
+        count, values = len(wholes), []
+    if not count:
+        return None
+    return {"questions": count, "of": of, "values": [*wholes, *values], "places": sorted({*wholes.values(), *(places[n] for n in values)})}
 
 
 def plain(text):

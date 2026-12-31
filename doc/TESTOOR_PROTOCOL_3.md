@@ -1647,11 +1647,11 @@ asked. An absent key is a question that was not asked, and then the answer canno
 
 | key | holds | refused | undecided |
 |---|---|---|---|
-| `before_tests` | `total`: the tests that passed on their own program; `failed_before`; `rows`: those that do not pass on the program of after, with `state` (`fails`, `skipped`, `gone`, `unsteady`), `why`, `ran`, `removed`, `asked_by`; or `problem`, when the run did not end | a row with no excuse; a problem | a row whose function was `removed`; one that a test of after asks to be otherwise (`asked_by`), unless `answers` holds a change that no test asks for; an unsteady one |
+| `before_tests` | `total`: the tests that passed on their own program; `failed_before`; `rows`: those that do not pass on the program of after, with `state` (`fails`, `skipped`, `gone`, `unsteady`, `eased`), `why`, `files`, `ran`, `removed`, `asked_by`; or `problem`, when the run did not end | a row with no excuse; a problem | a row whose function was `removed`; one that a test of after asks to be otherwise (`asked_by`), unless `answers` holds a change that no test asks for; an unsteady one; an `eased` one: it failed before, its text is the same, and it passes with the changed `files` that judge and fails with those of before |
 | `after_tests` | `total`, `passed`, `skipped`, `rows` with `state` `fails` (and `failed_before`) or `alone`: passes in the plain run and not under Testoor; or `problem` | a failure; a problem | a failure of before that is still there; `alone`; no test at all |
 | `new_tests` | `total`, `silent`: the tests that pass whatever the program answers; `little`: `test` and `why`, for reading; `unjudged` | a silent one | all of them `unjudged` |
 | `held` | when `--held` was given: `total`, `passed`, and never a name; or `problem` | one that does not pass; a problem | no test in the folder |
-| `answers` | `questions`, `rows`: `function`, `changed`, `asked_by`, `follows`, `examples` of `call`, `before`, `after`; `same_program` when only tests and documents changed | | a function with neither `asked_by` nor `follows`; no question, though the program changed and has tests |
+| `answers` | `questions`, `rows`: `function`, `changed`, `asked_by`, `follows`, `examples` of `call`, `before`, `after`; `same_program` when only tests and documents changed; `held`: `questions`, `of`, `values`, `places` | | a function with neither `asked_by` nor `follows`; `held`; no question, though the program changed and has tests |
 | `changes` | `written`, `untested`, `lowered`; `settings`, `dependencies`, `checks` | | the first three; the others are shown and leave the answer as it is |
 
 A row of the first two questions may hold `disputed`, the reason of an agent that believes the test to be wrong: its failure is then undecided. `testoor dispute TEST "REASON"` writes it as a line of
@@ -1681,6 +1681,10 @@ counts when the program of before can receive it and answers the same twice, so 
 160 and 160.0 are one answer, as are two decimals that agree on twelve digits; of an object, what it shows in public counts. An answer of after that never comes (3 seconds), a program that stops, a file that no longer loads, a call that is no longer
 accepted, or one that now asks for something outside the copy, is a changed answer. `asked_by`: the tests of after that fail on the program of before and ran the function there. `follows`: the functions that passed their change on, for a function whose own text is the same.
 What was left out is named in `notes`.
+
+*A program that holds the answers.* `held` counts the questions of the tests whose answer stands in the text of the program of after. An answer counts in two ways: whole, as
+one text or one list with three numbers or more; or by its numbers of two digits or more, all written in the program, three different ones at least over all the questions. What the text of before held
+already, and what the question itself says, does not count. A table that belongs to the program looks the same, so a person decides.
 
 *The tests kept apart.* `--held FOLDER` names tests that stand outside the project. They run on the program of after with the settings of before. The page and the record say how many pass, for the agent reads them too.
 

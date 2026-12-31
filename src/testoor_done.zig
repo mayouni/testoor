@@ -114,7 +114,9 @@ pub fn judge(a: Allocator, f: J.Value) !Judged {
             const what = if (std.mem.eql(u8, state, "skipped")) "is skipped" else if (std.mem.eql(u8, state, "gone")) "is not found" else "fails";
             const removed = items(r, "removed");
             const asked = items(r, "asked_by");
-            if (std.mem.eql(u8, state, "unsteady")) {
+            if (std.mem.eql(u8, state, "eased")) {
+                try ask.add("{s} passes with the changed {s}, and fails with what stood there before. Is the change right?", .{ test_, try names(a, items(r, "files")) });
+            } else if (std.mem.eql(u8, state, "unsteady")) {
                 try ask.add("{s} failed, then passed, on the same new program", .{test_});
             } else if (str(r, "disputed").len > 0) {
                 try said.append(a, test_);
@@ -186,6 +188,9 @@ pub fn judge(a: Allocator, f: J.Value) !Judged {
         }
         try ask.end();
         const same = q.get("same_program") != null and q.get("same_program").?.truthy();
+        if (q.get("held")) |h| if (int(h, "questions") > 0) {
+            try decide.append(a, try std.fmt.allocPrint(a, "{s} {s} the answers to {d} of the {d} questions that the tests ask: {s}. Does the program find them, or remember them?", .{ try names(a, items(h, "places")), if (items(h, "places").len == 1) "holds" else "hold", int(h, "questions"), int(h, "of"), try names(a, items(h, "values")) }));
+        };
         // the questions come from what the tests ask, and a project with no test is said above
         const tested = if (f.get("after_tests")) |t| int(t, "total") > 0 else false;
         if (!same and tested and int(q, "questions") == 0) try decide.append(a, "the program changed, and no question could be asked of it");
