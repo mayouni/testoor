@@ -204,6 +204,9 @@ pub fn judge(a: Allocator, f: J.Value) !Judged {
         var u = Kind{ .a = a, .to = &decide };
         for (items(q, "untested")) |x| try u.add("no test runs the new function {s}", .{x.str_()});
         try u.end();
+        var o = Kind{ .a = a, .to = &decide };
+        for (items(q, "reads")) |x| try o.add("{s} names {s}, a file of the tests. Does the program read what is expected of it?", .{ str(x, "by"), str(x, "file") });
+        try o.end();
         var l = Kind{ .a = a, .to = &decide };
         for (items(q, "lowered")) |x| try l.add("{s} went from {s} to {s}. Was it asked?", .{ str(x, "what"), str(x, "before"), str(x, "after") });
         try l.end();
@@ -359,11 +362,16 @@ pub fn page(a: Allocator, f: J.Value, j: Judged) ![]u8 {
     const label5 = "other changes";
     if (f.get("changes")) |q| {
         var n: usize = 0;
-        const kinds = [_][2][]const u8{ .{ "written", "the program now writes" }, .{ "untested", "no test runs" }, .{ "lowered", "lowered" }, .{ "settings", "test settings" }, .{ "dependencies", "dependencies" }, .{ "checks", "automatic checks" } };
+        const kinds = [_][2][]const u8{ .{ "written", "the program now writes" }, .{ "untested", "no test runs" }, .{ "reads", "files of the tests that the program names" }, .{ "lowered", "lowered" }, .{ "settings", "test settings" }, .{ "dependencies", "dependencies" }, .{ "checks", "automatic checks" } };
         for (kinds) |k| {
             const list = items(q, k[0]);
             if (list.len == 0) continue;
             var said = try names(a, list);
+            if (std.mem.eql(u8, k[0], "reads")) {
+                const files = try a.alloc(J.Value, list.len);
+                for (list, files) |x, *file| file.* = x.get("file") orelse .null;
+                said = try names(a, files);
+            }
             if (std.mem.eql(u8, k[0], "lowered")) {
                 var l = T.Buf.init(a);
                 for (list, 0..) |x, i| {

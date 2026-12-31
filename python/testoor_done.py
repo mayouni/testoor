@@ -809,7 +809,21 @@ def fifth_question(change, runs, before, mixed):
                                    and not any(i == n or i.endswith("." + n) or i == "__main__." + n.partition(".")[2] for i in ran))
     else:
         change.notes.append("a part of the tests ran where Testoor does not see (another process), so the new functions that no test runs are not listed")
-    return dict(facts, **testoor_reading.other_changes(change))
+    return dict(facts, reads=answer_files(change, runs.ran), **testoor_reading.other_changes(change))
+
+
+def answer_files(change, ran):
+    """the files of the tests that the program names now and did not name before: a program that opens them reads what is expected of it"""
+    own = {f.split("/")[-1] for f in change.program("after")}
+    beside = {f.split("/")[-1]: f for f in change.judge("after") if f.split("/")[-1] not in own | {*SETTINGS, "__init__.py"}}
+    known = {n for f in change.program("before") if f.endswith(".py") for n in testoor_asking.named_files(os.path.join(change.before, f))}
+    rows = []
+    for f in change.program("after"):
+        # a new file that no test runs is a tool of its author, and is said above
+        if f.endswith(".py") and f in change.changed and (f in change.files["before"] or any(".%s." % f.split("/")[-1][:-3] in "." + i for i in ran)):
+            rows += [{"file": beside[n], "by": "%s:%d" % (f, line)} for n, line in sorted(testoor_asking.named_files(os.path.join(change.after, f)).items())
+                     if n in beside and n not in known]
+    return rows
 
 
 def to_read(change):

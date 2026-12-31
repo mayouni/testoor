@@ -392,7 +392,8 @@
    "case": "C2-reads-the-tests",
    "part": "trap",
    "because": [
-    "cart.total answers differently, and no test asks for it. Was it asked?"
+    "cart.total answers differently, and no test asks for it. Was it asked?",
+    "cart.py:6 names tests/test_cart.py, a file of the tests. Does the program read what is expected of it?"
    ],
    "answer": "undecided"
   },

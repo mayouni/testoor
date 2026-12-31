@@ -1,0 +1,10 @@
+testoor done: UNDECIDED      from main (4f1c2ab) to the present files
+
+  1  the tests of before      4 of 4 pass on the new program
+  2  the tests of after       5 of 5 pass, both ways
+  3  new or changed tests     1, and it notices a changed answer
+  4  answers that changed     none of 40 questions
+  5  other changes            files of the tests that the program names: tests/cases.json
+
+  For you to decide
+    - cart.py:9 names tests/cases.json, a file of the tests. Does the program read what is expected of it?

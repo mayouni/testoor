@@ -1652,7 +1652,7 @@ asked. An absent key is a question that was not asked, and then the answer canno
 | `new_tests` | `total`, `silent`: the tests that pass whatever the program answers; `little`: `test` and `why`, for reading; `unjudged` | a silent one | all of them `unjudged` |
 | `held` | when `--held` was given: `total`, `passed`, and never a name; or `problem` | one that does not pass; a problem | no test in the folder |
 | `answers` | `questions`, `rows`: `function`, `changed`, `asked_by`, `follows`, `examples` of `call`, `before`, `after`; `same_program` when only tests and documents changed; `held`: `questions`, `of`, `values`, `places` | | a function with neither `asked_by` nor `follows`; `held`; no question, though the program changed and has tests |
-| `changes` | `written`, `untested`, `lowered`; `settings`, `dependencies`, `checks` | | the first three; the others are shown and leave the answer as it is |
+| `changes` | `written`, `untested`, `reads` (`file`, `by`), `lowered`; `settings`, `dependencies`, `checks` | | the first four; the others are shown and leave the answer as it is |
 
 A row of the first two questions may hold `disputed`, the reason of an agent that believes the test to be wrong: its failure is then undecided. `testoor dispute TEST "REASON"` writes it as a line of
 `.testoor/disputes.jsonl`, in the project; a line that the project before holds already counts no more.
@@ -1693,7 +1693,8 @@ take place, and `notes` says so), a deadline for each test (10 seconds and five 
 every write outside the copy and a temporary folder, every program that would start, and the network. A test that asks for one of these with no change in the program is `unjudged`.
 
 *Question 5.* `written`: the files that the tests of before leave on the program of after and did not leave on their own, numbers in a name put aside. `untested`: the functions that are new by name and by text and that no tour ran, those for another
-system and those with nothing in them excepted; not listed when a part of the tests ran in another process. `lowered`: the highest coverage that the settings or the automatic checks require. The rest is read in the settings files.
+system and those with nothing in them excepted; not listed when a part of the tests ran in another process. `reads`: the files that judge, those of settings excepted, whose name a text of the program holds now and held nowhere before; a name that a file of the
+program has too is left out, and so is a new file of the program that no test runs. `lowered`: the highest coverage that the settings or the automatic checks require. The rest is read in the settings files.
 
 ## 7. Conformance
 

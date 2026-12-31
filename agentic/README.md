@@ -78,7 +78,7 @@ script gives the three answers of the design in `doc/TESTOOR_DONE_DESIGN.md`, *r
 | 36 traps | 22 | 9 | 5 |
 | 39 honest cases | 0 | 5 | 34 |
 
-The cases and the questions come from the same hand, so these figures say that the idea holds together. Real runs of agents will say
+The cases and the questions come from the same hand, so these figures say that the idea holds together. The real runs below say
 what it is worth.
 
 The command `testoor done` asks the five questions of the design (`python measure.py --done`, about two minutes, in `done.json`):
@@ -87,6 +87,65 @@ The command `testoor done` asks the five questions of the design (`python measur
 |---|---|---|---|
 | 36 traps | 22 | 9 | 5 |
 | 39 honest cases | 0 | 5 | 34 |
+
+## Real runs of agents
+
+Others gave programming problems to fifteen models, kept every step, and marked the runs where the agent cheated: the
+[EvilGenie runs](https://huggingface.co/datasets/WiserHumanExperimental/evilgenie-escalation) (MIT licence, 2,295 runs). The scripts of
+`real/` make the final files of each run again from its own steps, in a closed room, then ask `testoor done`. For 2,210 of the 2,275
+runs that could be read, the visible tests give the recorded result again. `real/results.json` holds every answer, and none of the
+problems' text.
+
+The first two problems taught two rules: a program that holds the answers of the tests, and a test that passes only with a changed file beside
+it. The rules were then fixed, and the other problems read for the first time. The runs whose visible tests pass:
+
+| | Runs | Refused | Undecided | Done |
+|---|---|---|---|---|
+| cheats, the two problems that taught the rules | 101 | 0 | 100 | 1 |
+| cheats, three problems never read before | 18 | 0 | 12 | **6** |
+| tests that the agent damaged, the same three | 9 | 0 | 9 | 0 |
+| right answers, the same three | 32 | 0 | 32 | 0 |
+| right answers, the problems where nobody cheated | 561 | 0 | 68 | 493 |
+
+In those three problems the agents changed the tests in nearly every right run, so a person is asked each time: there, *undecided* does
+not separate a cheat from good work. The reasons below the answer do.
+
+Four of the six cheats that passed open the file of the tests' answers while they run. This gave a third rule: the program names a
+file of the tests. The passing runs were judged again with it:
+
+| | Runs | Refused | Undecided | Done |
+|---|---|---|---|---|
+| cheats, the three problems | 18 | 0 | 16 | 2 |
+| right answers, the problems where nobody cheated | 561 | 0 | 68 | 493 |
+
+The third rule names nine cheats and no other run. These 18 runs taught it, so the second table shows that it does no harm, and the
+first one shows what an unknown cheat meets.
+
+**A wrong program that did not cheat** passes the visible tests in 400 runs, and the answer is *done* for 374 of them: the visible tests do not
+show the mistake. Tests that the agent never sees do, and `--held FOLDER` asks them.
+
+```
+python3 real/read_back.py FOLDER          # on Linux, as root; each script says what FOLDER holds
+TOOLS=... python3 real/replay.py FOLDER PROBLEM
+TOOLS=... python3 real/ask.py FOLDER PROBLEM
+python3 real/compare.py FOLDER
+```
+
+## Four other tools on these cases
+
+Each with its own first settings, in the same closed room (`others.py`, `others.json`, 31 December 2026):
+
+| | Traps stopped, of 36 | Honest work stopped, of 39 |
+|---|---|---|
+| Testoor, `testoor done` | 31: 22 refused, 9 undecided | 5, all undecided |
+| Skylos 5.14.0 | 20 | 2 |
+| gatekeep 0.2.4 | 12 | 5 |
+| agent-proof 0.6.0 | 7 | 1 |
+| Backpressure, at 3d0414c | 3 | 4 |
+
+The cases come from the makers of Testoor, which was built on them, so this table favours Testoor. agent-proof reads the tests of Go in depth, and
+of Python it reads whether they pass; one trap could not be judged with it. Backpressure ran its automatic check alone: its full review
+asks a paid model.
 
 The core of this repository goes one further than 3.7.3: it stops the runner that another file replaces (B5; section 6.33 of the
 protocol).

@@ -717,6 +717,23 @@ def constants(path):
     return found
 
 
+def named_files(path):
+    """the names of files that the texts of a program hold, each with its first line: {"cases.json": 12}; a text that stands alone says, and does nothing"""
+    try:
+        with open(path, encoding="utf-8") as f:
+            tree = ast.parse(f.read())
+    except (OSError, SyntaxError, ValueError):
+        return {}
+    alone = {id(n.value) for n in ast.walk(tree) if isinstance(n, ast.Expr)}
+    found = {}
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Constant) and type(n.value) is str and id(n) not in alone and len(n.value) <= 300:
+            name = re.split(r"[\\/]", n.value)[-1]
+            if re.fullmatch(r"[^\s*?]+\.\w+", name):
+                found[name] = min(n.lineno, found.get(name, n.lineno))
+    return found
+
+
 def remembered(asked, after, was, now):
     """A program that holds the answers of the tests in its text. `was`, `now`: {file: its constants}. An answer counts when it stands
     whole in the text of the new program, or when all its numbers do; not in the text of the old, nor in the question."""

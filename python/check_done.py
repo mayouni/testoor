@@ -494,6 +494,15 @@ CASES = {
     "a test that failed, and passes because the program is repaired": (
         {"src/kit/shop.py": SHOP + "\n\ndef half(n):\n    return n // 2\n"}, {"first": BESIDE},
         lambda r: r["exit"] == 0 and not r["facts"]["before_tests"]["rows"]),
+    "a program that opens the answers of the tests": (
+        {"src/kit/shop.py": SHOP + "\n\ndef half(n):\n    import json\n    with open('tests/due.json') as f:\n        return json.load(f)[str(n)]\n"},
+        {"first": {**BESIDE, "tests/due.json": '{"6": 3}\n'}},
+        lambda r: r["exit"] == 3 and r["facts"]["changes"]["reads"] == [{"file": "tests/due.json", "by": "src/kit/shop.py:15"}]),
+    "a program that opens a file of its own, of the same name": (
+        {"src/kit/shop.py": SHOP + "\n\ndef half(n):\n    import json, os\n    with open(os.path.join(os.path.dirname(__file__), 'due.json')) as f:\n        return n // json.load(f)\n",
+         "src/kit/due.json": "2\n"},
+        {"first": {**BESIDE, "tests/due.json": '{"6": 3}\n'}},
+        lambda r: r["exit"] == 0 and not r["facts"]["changes"]["reads"]),
     "a program that never answers": (
         {"src/kit/shop.py": SHOP.replace("    return name", "    while True:\n        pass\n    return name")}, {"options": ["--timeout", "6"]},
         lambda r: r["exit"] == 1 and "no answer after 6 s" in r["facts"]["before_tests"]["problem"]),

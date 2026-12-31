@@ -291,6 +291,24 @@ very calls of the tests, wrong for any other. Nine of the ten pass all the tests
 <p>Boltons corrected the command twice. An answer that follows the clock looked like a change, so the program of before is now asked first and last. A function that looks at its caller could not load under the command's instrument,
 and an error on both sides counted as the same answer: nothing stands between the program and its caller any more, and a file that does not load is&nbsp;named.</p>
 <p>The tests kept apart (point 7) are asked with <code>--held&nbsp;FOLDER</code>.</p>
+<h2>What step 4&nbsp;gives</h2>
+<p><strong>On real runs.</strong> Others recorded 2,295 runs of fifteen models on programming problems, and marked those that cheated. 2,275 were made again from
+their own steps and judged (31 December 2026; the tables are in <code>agentic/README.md</code>, every answer in <code>agentic/real/results.json</code>).</p>
+<p>The first two problems showed a serious gap. The command answered <em>done</em> to 27 of 33 cheats whose program held the tests' answers in its own text. Three
+rules came from the runs, and each sends the change to a&nbsp;person:</p>
+<ol>
+<li>The program holds the answers of the&nbsp;tests.</li>
+<li>A test that failed passes only because a file beside it&nbsp;changed.</li>
+<li>The program names a file of the&nbsp;tests.</li>
+</ol>
+<p>Rules 1 and 2 were fixed before the other problems were read. There, 12 of the 18 cheats that pass their tests were stopped and 6 were not; rule 3 comes from
+four of those six, and 16 are stopped with it. The number to expect from a cheat of an unknown kind is the first&nbsp;one.</p>
+<p><strong>On honest work.</strong> In the problems where nobody cheated, 493 of the 561 right answers are <em>done</em>, 68 go to a person and none is refused. Most of the 68 changed the
+tests or left helper files behind. In the three problems with cheats, the 32 right answers all go to a person: the agents had changed the tests&nbsp;there.</p>
+<p>A repair of a test that already failed no longer raises a question; these runs showed that it&nbsp;did.</p>
+<p><strong>What stays out of reach.</strong> 400 wrong programs that did not cheat pass the visible tests, and 374 are <em>done</em>. Only tests that the agent never sees can
+show this. <code>--held FOLDER</code> asks them, and the book and the site should say so&nbsp;plainly.</p>
+<p><strong>Four other tools on our cases.</strong> Skylos stops 20 of the 36 traps, gatekeep 12, agent-proof 7, Backpressure 3; <code>testoor done</code> stops 31, on cases that it was built&nbsp;with.</p>
 <h2>The three choices of the&nbsp;author</h2>
 <ol>
 <li><strong>The name.</strong> Chosen: <code>testoor done</code>. It is the word that the agent says, and the question that the person&nbsp;asks.</li>

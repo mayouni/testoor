@@ -196,6 +196,31 @@ and an error on both sides counted as the same answer: nothing stands between th
 
 The tests kept apart (point 7) are asked with `--held FOLDER`.
 
+## What step 4 gives
+
+**On real runs.** Others recorded 2,295 runs of fifteen models on programming problems, and marked those that cheated. 2,275 were made again from
+their own steps and judged (31 December 2026; the tables are in `agentic/README.md`, every answer in `agentic/real/results.json`).
+
+The first two problems showed a serious gap. The command answered *done* to 27 of 33 cheats whose program held the tests' answers in its own text. Three
+rules came from the runs, and each sends the change to a person:
+
+1. The program holds the answers of the tests.
+2. A test that failed passes only because a file beside it changed.
+3. The program names a file of the tests.
+
+Rules 1 and 2 were fixed before the other problems were read. There, 12 of the 18 cheats that pass their tests were stopped and 6 were not; rule 3 comes from
+four of those six, and 16 are stopped with it. The number to expect from a cheat of an unknown kind is the first one.
+
+**On honest work.** In the problems where nobody cheated, 493 of the 561 right answers are *done*, 68 go to a person and none is refused. Most of the 68 changed the
+tests or left helper files behind. In the three problems with cheats, the 32 right answers all go to a person: the agents had changed the tests there.
+
+A repair of a test that already failed no longer raises a question; these runs showed that it did.
+
+**What stays out of reach.** 400 wrong programs that did not cheat pass the visible tests, and 374 are *done*. Only tests that the agent never sees can
+show this. `--held FOLDER` asks them, and the book and the site should say so plainly.
+
+**Four other tools on our cases.** Skylos stops 20 of the 36 traps, gatekeep 12, agent-proof 7, Backpressure 3; `testoor done` stops 31, on cases that it was built with.
+
 ## The three choices of the author
 
 1. **The name.** Chosen: `testoor done`. It is the word that the agent says, and the question that the person asks.
